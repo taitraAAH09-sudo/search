@@ -19,10 +19,12 @@ h1{font-size:17px;font-weight:600;color:#1a365d;margin-bottom:.75rem;display:fle
 .top{background:#fff;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1rem;display:flex;gap:1.5rem;flex-wrap:wrap;align-items:center;border:0.5px solid #E5E7EB;}
 .stats{display:flex;gap:1.5rem;flex-wrap:wrap;flex:1;}
 .stat{display:flex;flex-direction:column;}
-.pubbox{display:flex;flex-direction:column;gap:5px;justify-content:center;margin-left:.5rem;padding-left:1.2rem;border-left:1px solid #E5E7EB;}
+.pubbox{display:flex;flex-direction:column;gap:5px;justify-content:center;align-items:center;margin-left:.5rem;padding-left:1.2rem;border-left:1px solid #E5E7EB;}
 .pubbox .pub-ex{border-color:#0F766E;color:#0F766E;background:#ECFDF5;font-size:12.5px;padding:5px 10px;white-space:nowrap;}
 .pubbox .pub-url{display:flex;align-items:center;gap:6px;font-size:12.5px;white-space:nowrap;}
 .pubbox .pub-url a{color:#1B4F8A;text-decoration:none;border-bottom:1px dashed #93B4DA;}
+.pubbox .pub-ex.on{border-color:#16A34A;color:#fff;background:#16A34A;animation:pubblink 1.2s ease-in-out infinite}
+@keyframes pubblink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(22,163,74,.55)}50%{opacity:.55;box-shadow:0 0 0 6px rgba(22,163,74,0)}}
 .pubbox .pub-edit{cursor:pointer;opacity:.6;font-size:12px}.pubbox .pub-edit:hover{opacity:1}
 .sv{font-size:20px;font-weight:500;color:#111;}.sl{font-size:11px;color:#9CA3AF;}
 .btns{display:flex;gap:8px;flex-wrap:wrap;}
@@ -787,7 +789,7 @@ body.theater #rv-tools{display:none!important;}
 <div class="modal-bg" id="login-modal-bg" onclick="if(event.target===this)this.classList.remove('show')">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V52</span></div>
+    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V53</span></div>
     <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0;">
       <input type="password" id="login-pw" placeholder="請輸入管理密碼" style="font-size:14px;padding:10px;border-radius:8px;border:1px solid #D1D5DB;outline:none;width:100%;" onkeydown="if(event.key==='Enter')doLogin()">
       <div id="login-err" style="font-size:12px;color:#B91C1C;min-height:16px;"></div>
@@ -946,7 +948,7 @@ body.theater #rv-tools{display:none!important;}
   <div id="header-sub" style="font-size:11px;color:rgba(255,255,255,0.6);margin-top:2px;">請登入並選擇活動</div>
 
 <div id="landing-page" style="padding:60px 20px;text-align:center;max-width:400px;margin:0 auto;">
-  <div style="font-size:56px;margin-bottom:20px;position:relative;display:inline-block;">🎟<span class="ver-tag" style="position:absolute;top:2px;left:calc(100% + 10px);cursor:default;">V52</span></div>
+  <div style="font-size:56px;margin-bottom:20px;position:relative;display:inline-block;">🎟<span class="ver-tag" style="position:absolute;top:2px;left:calc(100% + 10px);cursor:default;">V53</span></div>
   <div style="font-size:22px;font-weight:700;color:#111;margin-bottom:10px;">TAITRA 活動座位管理系統</div>
   <div style="font-size:13px;color:#6B7280;margin-bottom:36px;line-height:1.7;">支援建立無限多個活動專屬資料庫<br>方陣與圓桌彈性架構</div>
   <button onclick="handleAuth()" style="width:100%;max-width:300px;padding:18px;background:#1B4F8A;color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(27,79,138,0.3);">
@@ -964,7 +966,7 @@ body.theater #rv-tools{display:none!important;}
     <div class="stat"><span class="sv" id="sg">0</span><span class="sl">賓客</span></div>
     <div class="stat"><span class="sv" id="sst" style="color:#7C3AED;">0</span><span class="sl">站票</span></div>
     <div class="pubbox">
-      <button class="btn pub-ex" onclick="exportPublic()" title="把現在排好的座位存成 data.json，上傳到對外網址那個 repo（覆蓋舊的）">📦 匯出對外查詢檔</button>
+      <button class="btn pub-ex" id="pub-btn" onclick="pubBtnClick(event)" title="把這場設為對外查詢頁顯示的活動（之後每次存檔，外部頁幾秒內自動更新）。Shift+點＝下載備用 data.json">📢 設為對外活動</button>
       <div class="pub-url"><a id="pub-link" href="#" target="_blank" rel="noopener" onclick="return openPublicUrl()">🌐 對外查詢網址</a><span class="pub-edit" onclick="editPublicUrl()" title="改網址">✏️</span></div>
     </div>
   </div>
@@ -1110,6 +1112,7 @@ body.theater #rv-tools{display:none!important;}
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import{getDatabase,ref,onValue,set,remove,update,get}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
+import{getAuth,signInWithEmailAndPassword}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 
 const fb=initializeApp({
     apiKey: "AIzaSyCo2eMHEHEfBQfWiVmQ6PhUsdeIM6eb57Q",
@@ -1121,9 +1124,11 @@ const fb=initializeApp({
     appId: "1:802855818617:web:b7cf3b45e13b70ae660ba8"
 });
 const db = getDatabase(fb);
-/* V52：報到改放獨立的報到小庫（A 席次系統、A 查詢頁、B 對外頁三邊共用、即時連動；B 只看得到報到，碰不到主庫） */
+/* V52/V53：報到改放獨立的報到小庫（A 席次系統、A 查詢頁、B 對外頁三邊共用、即時連動；B 只看得到報到，碰不到主庫） */
 const CK_URL = "https://seat-checkin-default-rtdb.asia-southeast1.firebasedatabase.app";
 const cdb = getDatabase(initializeApp({ databaseURL: CK_URL }, 'checkin'));
+/* V53：發布座位要用「發布帳號」登入報到小庫。apiKey、帳號密碼第一次按時輸入，只記在這台電腦 */
+let pdb = null, ckAuth = null;
 /* 重建席次圖時把要保留的報到（站票）寫進報到小庫；主庫那格清掉不再使用 */
 function __ciReset(ci){ try{ set(ref(cdb, PROJECT_ID+'/checkins2026'), ci||null).catch(()=>{}); }catch(e){} return null; }
 let PROJECT_ID = "EVENT_DEFAULT"; 
@@ -1146,17 +1151,18 @@ window.editPublicUrl = function(){
   paintPubLink();
 };
 setTimeout(paintPubLink, 0);
-window.exportPublic = async function(){
-  if(!PROJECT_ID || PROJECT_ID==='EVENT_DEFAULT'){ alert('先選好活動再匯出。'); return; }
+const PUB_NODES = ['guest_list2026','stand_list2026','stand_init2026','seats_master2026','assignments2026','search2026','tags2026','table_names2026','head_rank2026','table_no2026'];
+function pubStamp(){ const now=new Date(), p2=n=>String(n).padStart(2,'0'); return `${now.getFullYear()}-${p2(now.getMonth()+1)}-${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}`; }
+/* 做一份對外快照：座位＋這場有出現的人的照片（不帶電話、備註、報到） */
+async function buildPublicSnapshot(){
   const DBU = 'https://taitra-table-default-rtdb.firebaseio.com';
-  const NODES = ['guest_list2026','stand_list2026','stand_init2026','seats_master2026','assignments2026','search2026','tags2026','table_names2026','head_rank2026','table_no2026'];
-  const btn = document.querySelector('.pub-ex'); const old = btn.textContent; btn.disabled = true; btn.textContent = '⏳ 匯出中…';
-  try{
+  const NODES = PUB_NODES;
+  {
     const vals = await Promise.all(NODES.map(async k=>{ const r=await fetch(`${DBU}/${encodeURIComponent(PROJECT_ID)}/${k}.json`); if(!r.ok) throw new Error(k+' 讀取失敗'); return r.json(); }));
     const nodes = {}; NODES.forEach((k,i)=>nodes[k]=vals[i]);
     nodes.checkins2026 = {}; nodes.badge_codes2026 = {};
     const seated = Object.values({...(nodes.seats_master2026||{}),...(nodes.assignments2026||{})}).filter(Boolean).length;
-    if(!seated){ alert('這場還讀不到座位，沒有匯出。'); return; }
+    if(!seated){ alert('這場還讀不到座位。'); return null; }
     // 照片：只帶這場有出現的人（本系統照片＋長官中英一覽表），不帶電話與備註
     const wn = x=>String(x||'').toLowerCase().replace(/[\s\u3000·,、．.·・_\-]/g,'');
     const VAR = {'臺':'台','峯':'峰','爲':'為','啓':'啟','衆':'眾','裏':'裡','着':'著','綫':'線','羣':'群','喆':'哲','銹':'鏽','双':'雙','栢':'柏'};
@@ -1173,13 +1179,97 @@ window.exportPublic = async function(){
         (j.documents||[]).forEach(d=>{ const f=d.fields||{}, g=k=>f[k]&&(f[k].stringValue??null); const o={id:d.name.split('/').pop(), nameZh:g('nameZh')||'', nameEn:g('nameEn')||'', photo:g('photo')||null};
           if((o.nameZh&&hit(o.nameZh))||(o.nameEn&&hit(o.nameEn))) wiki.push(o); });
         if(!j.nextPageToken) break; tok=j.nextPageToken; } }catch(e){}
-    const now=new Date(), p2=n=>String(n).padStart(2,'0');
-    const out = {v:3, event:PROJECT_ID, made:`${now.getFullYear()}-${p2(now.getMonth()+1)}-${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}`, nodes, wiki};
+    return { out:{v:3, event:PROJECT_ID, made:pubStamp(), nodes, wiki}, seated };
+  }
+}
+window.exportPublic = async function(){
+  if(!PROJECT_ID || PROJECT_ID==='EVENT_DEFAULT'){ alert('先選好活動再匯出。'); return; }
+  const btn = document.getElementById('pub-btn'); const old = btn.textContent; btn.disabled = true; btn.textContent = '⏳ 匯出中…';
+  try{
+    const r = await buildPublicSnapshot(); if(!r) return; const { out, seated } = r; const nodes = out.nodes, wiki = out.wiki;
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'})); a.download='data.json'; a.click();
     alert(`已下載 data.json（有座位 ${seated} 位，照片 ${Object.keys(nodes.vip_contacts2026||{}).length + wiki.length} 張）。\n\n到對外網址那個 repo 上傳覆蓋舊的 data.json，一兩分鐘後外部就看得到新座位。`);
   }catch(e){ alert('匯出失敗：'+e.message); }
-  finally{ btn.disabled=false; btn.textContent=old; }
+  finally{ btn.disabled=false; btn.textContent=old; paintPubBtn(); }
 };
+
+/* ===== V53：設為對外活動（即時連動 B）=====
+   報到小庫：_pub/current＝目前對外的是哪一場；<活動>/public2026＝座位快照。這兩格要登入才能寫，外部只能讀。 */
+let pubCurrent = null, pubLiveUnsubs = [], pubLiveFor = null, pubTimer = null, pubPending = {};
+async function ckLogin(){
+  if (ckAuth && ckAuth.currentUser) return true;
+  if (!ckAuth){
+    let k = ''; try{ k = localStorage.getItem('seatCkApiKey') || ''; }catch(e){}
+    if (!k){ k = (prompt('第一次使用：請貼上報到小庫的 apiKey\n（Firebase seat-checkin → 專案設定 → 一般 → 網頁應用程式的 apiKey）')||'').trim(); if(!k) return false; }
+    try{
+      const app = initializeApp({ apiKey:k, authDomain:'seat-checkin.firebaseapp.com', databaseURL:CK_URL, projectId:'seat-checkin' }, 'ckpub');
+      ckAuth = getAuth(app); pdb = getDatabase(app);
+      try{ localStorage.setItem('seatCkApiKey', k); }catch(e){}
+    }catch(e){ alert('apiKey 設定失敗：'+e.message); return false; }
+  }
+  let c = null; try{ c = JSON.parse(localStorage.getItem('seatPubCred')||'null'); }catch(e){}
+  for (let i=0;i<2;i++){
+    if (!c){
+      const em = prompt('發布帳號（Email）\n在報到小庫 Firebase → Authentication 建的那個帳號'); if(!em) return false;
+      const pw = prompt('發布帳號密碼'); if(!pw) return false;
+      c = { em: em.trim(), pw };
+    }
+    try{ await signInWithEmailAndPassword(ckAuth, c.em, c.pw); try{ localStorage.setItem('seatPubCred', JSON.stringify(c)); }catch(e){} return true; }
+    catch(e){ const m=e.code||e.message||'';
+      if (/api-key/.test(m)){ alert('apiKey 不對，請重新輸入'); try{ localStorage.removeItem('seatCkApiKey'); }catch(_){} return false; }
+      alert('登入失敗：'+m); try{ localStorage.removeItem('seatPubCred'); }catch(_){} c = null; }
+  }
+  return false;
+}
+function paintPubBtn(){
+  const b = document.getElementById('pub-btn'); if(!b) return;
+  const on = pubCurrent && pubCurrent.event === PROJECT_ID && PROJECT_ID !== 'EVENT_DEFAULT';
+  b.classList.toggle('on', !!on);
+  b.textContent = on ? '✅ 已公開，下方為對外網址' : '📢 設為對外活動';
+  b.title = on ? ('外部頁正在顯示這場；每次存檔幾秒內自動更新。再按一次＝重新整理照片。\n最後同步：'+(pubCurrent.at||''))
+               : ('按了之後，外部頁改顯示這場' + (pubCurrent && pubCurrent.name ? '（目前對外：'+pubCurrent.name+'）' : '') + '。Shift+點＝下載備用 data.json');
+}
+onValue(ref(cdb, '_pub/current'), s => { pubCurrent = s.val(); paintPubBtn(); pubLiveSync(); }, () => {});
+window.pubBtnClick = async function(ev){
+  if (ev && ev.shiftKey) return exportPublic();
+  if (!PROJECT_ID || PROJECT_ID==='EVENT_DEFAULT'){ alert('先選好活動。'); return; }
+  const on = pubCurrent && pubCurrent.event === PROJECT_ID;
+  const name = sessionStorage.getItem('taitra_event_name') || PROJECT_ID.replace(/^EVENT_/,'');
+  if (!on && pubCurrent && pubCurrent.event && !confirm('外部頁目前顯示「'+(pubCurrent.name||pubCurrent.event)+'」。\n改成顯示「'+name+'」？')) return;
+  if (on && !confirm('這場已經公開。要重新同步一次（含照片）嗎？')) return;
+  if (!(await ckLogin())) return;
+  const b = document.getElementById('pub-btn'); b.disabled = true; b.textContent = '⏳ 公開中…';
+  try{
+    const r = await buildPublicSnapshot(); if(!r) return;
+    await set(ref(pdb, PROJECT_ID+'/public2026'), r.out);
+    await set(ref(pdb, '_pub/current'), { event: PROJECT_ID, name, at: r.out.made });
+    toast('✅ 已公開，外部頁現在顯示這場', 'tok');
+  }catch(e){ alert('公開失敗：'+(e.code||e.message)); }
+  finally{ b.disabled = false; paintPubBtn(); }
+};
+/* 公開中的那場：主庫一有變動，1.5 秒後把變動的那幾格同步到報到小庫 */
+function pubLiveSync(){
+  const want = (pubCurrent && pubCurrent.event === PROJECT_ID && PROJECT_ID !== 'EVENT_DEFAULT') ? PROJECT_ID : null;
+  if (want === pubLiveFor) return;
+  pubLiveUnsubs.forEach(u=>{ try{u();}catch(e){} }); pubLiveUnsubs = []; pubLiveFor = want; pubPending = {};
+  if (!want) return;
+  PUB_NODES.forEach(k => {
+    let first = true;
+    pubLiveUnsubs.push(onValue(ref(db, want+'/'+k), s => {
+      if (first){ first = false; return; }          // 剛接上時的那一次不算變動
+      pubPending['nodes/'+k] = s.val() ?? null;
+      clearTimeout(pubTimer); pubTimer = setTimeout(pubFlush, 1500);
+    }));
+  });
+}
+async function pubFlush(){
+  const pid = pubLiveFor, upd = pubPending; pubPending = {};
+  if (!pid || !Object.keys(upd).length) return;
+  if (!(await ckLogin())) return;
+  const at = pubStamp(); upd.made = at;
+  try{ await update(ref(pdb, pid+'/public2026'), upd); await update(ref(pdb, '_pub/current'), { at }); }
+  catch(e){ console.warn('對外同步失敗', e); toast('對外頁同步失敗，請檢查網路或重新按「已公開」', 'ter'); }
+}
 
 function updateAuthUI() {
   const btn = document.getElementById('btn-login');
@@ -1384,6 +1474,7 @@ window.confirmEventSelect = async function() {
   const safeNodeId = 'EVENT_' + eventName.replace(/[.#$\[\]]/g, '_').replace(/\s+/g, '_');
   PROJECT_ID = safeNodeId;
   layoutMode = selectedLayout;
+  try{ paintPubBtn(); pubLiveSync(); }catch(e){}
 
   sessionStorage.setItem('taitra_event_id', PROJECT_ID);
   sessionStorage.setItem('taitra_event_name', eventName);
