@@ -789,7 +789,7 @@ body.theater #rv-tools{display:none!important;}
 <div class="modal-bg" id="login-modal-bg" onclick="if(event.target===this)this.classList.remove('show')">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V53</span></div>
+    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V56</span></div>
     <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0;">
       <input type="password" id="login-pw" placeholder="請輸入管理密碼" style="font-size:14px;padding:10px;border-radius:8px;border:1px solid #D1D5DB;outline:none;width:100%;" onkeydown="if(event.key==='Enter')doLogin()">
       <div id="login-err" style="font-size:12px;color:#B91C1C;min-height:16px;"></div>
@@ -948,7 +948,7 @@ body.theater #rv-tools{display:none!important;}
   <div id="header-sub" style="font-size:11px;color:rgba(255,255,255,0.6);margin-top:2px;">請登入並選擇活動</div>
 
 <div id="landing-page" style="padding:60px 20px;text-align:center;max-width:400px;margin:0 auto;">
-  <div style="font-size:56px;margin-bottom:20px;position:relative;display:inline-block;">🎟<span class="ver-tag" style="position:absolute;top:2px;left:calc(100% + 10px);cursor:default;">V53</span></div>
+  <div style="font-size:56px;margin-bottom:20px;position:relative;display:inline-block;">🎟<span class="ver-tag" style="position:absolute;top:2px;left:calc(100% + 10px);cursor:default;">V56</span></div>
   <div style="font-size:22px;font-weight:700;color:#111;margin-bottom:10px;">TAITRA 活動座位管理系統</div>
   <div style="font-size:13px;color:#6B7280;margin-bottom:36px;line-height:1.7;">支援建立無限多個活動專屬資料庫<br>方陣與圓桌彈性架構</div>
   <button onclick="handleAuth()" style="width:100%;max-width:300px;padding:18px;background:#1B4F8A;color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(27,79,138,0.3);">
@@ -1129,6 +1129,8 @@ const CK_URL = "https://seat-checkin-default-rtdb.asia-southeast1.firebasedataba
 const cdb = getDatabase(initializeApp({ databaseURL: CK_URL }, 'checkin'));
 /* V53：發布座位要用「發布帳號」登入報到小庫。apiKey、帳號密碼第一次按時輸入，只記在這台電腦 */
 let pdb = null, ckAuth = null;
+const CK_PUB_EMAIL = "seatadmin@seat-checkin.app";   /* V55：發布帳號固定用這個（不需要是真的信箱），只要輸入密碼 */
+const CK_APIKEY_DEFAULT = "AIzaSyAjiqZOznVjj6kQvbqpH_C48lvVskDlmPs";   /* V54：預設寫好，不用每台電腦貼；萬一不對才會跳框請你貼 */
 /* 重建席次圖時把要保留的報到（站票）寫進報到小庫；主庫那格清掉不再使用 */
 function __ciReset(ci){ try{ set(ref(cdb, PROJECT_ID+'/checkins2026'), ci||null).catch(()=>{}); }catch(e){} return null; }
 let PROJECT_ID = "EVENT_DEFAULT"; 
@@ -1200,9 +1202,10 @@ async function ckLogin(){
   if (ckAuth && ckAuth.currentUser) return true;
   if (!ckAuth){
     let k = ''; try{ k = localStorage.getItem('seatCkApiKey') || ''; }catch(e){}
+    if (!k && !sessionStorage.getItem('ckDefaultBad')) k = CK_APIKEY_DEFAULT;
     if (!k){ k = (prompt('第一次使用：請貼上報到小庫的 apiKey\n（Firebase seat-checkin → 專案設定 → 一般 → 網頁應用程式的 apiKey）')||'').trim(); if(!k) return false; }
     try{
-      const app = initializeApp({ apiKey:k, authDomain:'seat-checkin.firebaseapp.com', databaseURL:CK_URL, projectId:'seat-checkin' }, 'ckpub');
+      const app = initializeApp({ apiKey:k, authDomain:'seat-checkin.firebaseapp.com', databaseURL:CK_URL, projectId:'seat-checkin' }, 'ckpub'+Date.now());
       ckAuth = getAuth(app); pdb = getDatabase(app);
       try{ localStorage.setItem('seatCkApiKey', k); }catch(e){}
     }catch(e){ alert('apiKey 設定失敗：'+e.message); return false; }
@@ -1210,14 +1213,13 @@ async function ckLogin(){
   let c = null; try{ c = JSON.parse(localStorage.getItem('seatPubCred')||'null'); }catch(e){}
   for (let i=0;i<2;i++){
     if (!c){
-      const em = prompt('發布帳號（Email）\n在報到小庫 Firebase → Authentication 建的那個帳號'); if(!em) return false;
-      const pw = prompt('發布帳號密碼'); if(!pw) return false;
-      c = { em: em.trim(), pw };
+      const pin = prompt('組長分機'); if(!pin) return false;
+      c = { em: CK_PUB_EMAIL, pw: 'seat' + pin.trim() };   /* Firebase 密碼至少 6 碼，所以實際密碼＝seat＋分機 */
     }
     try{ await signInWithEmailAndPassword(ckAuth, c.em, c.pw); try{ localStorage.setItem('seatPubCred', JSON.stringify(c)); }catch(e){} return true; }
     catch(e){ const m=e.code||e.message||'';
-      if (/api-key/.test(m)){ alert('apiKey 不對，請重新輸入'); try{ localStorage.removeItem('seatCkApiKey'); }catch(_){} return false; }
-      alert('登入失敗：'+m); try{ localStorage.removeItem('seatPubCred'); }catch(_){} c = null; }
+      if (/api-key/.test(m)){ alert('apiKey 不對，請再按一次，貼上正確的 apiKey'); try{ localStorage.removeItem('seatCkApiKey'); sessionStorage.setItem('ckDefaultBad','1'); }catch(_){} ckAuth = null; pdb = null; return false; }
+      alert(/invalid-credential|wrong-password|user-not-found/.test(m) ? '分機不對' : '登入失敗：'+m); try{ localStorage.removeItem('seatPubCred'); }catch(_){} c = null; }
   }
   return false;
 }
