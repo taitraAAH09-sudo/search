@@ -789,7 +789,7 @@ body.theater #rv-tools{display:none!important;}
 <div class="modal-bg" id="login-modal-bg" onclick="if(event.target===this)this.classList.remove('show')">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V57</span></div>
+    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V58</span></div>
     <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0;">
       <input type="password" id="login-pw" placeholder="請輸入管理密碼" style="font-size:14px;padding:10px;border-radius:8px;border:1px solid #D1D5DB;outline:none;width:100%;" onkeydown="if(event.key==='Enter')doLogin()">
       <div id="login-err" style="font-size:12px;color:#B91C1C;min-height:16px;"></div>
@@ -948,7 +948,7 @@ body.theater #rv-tools{display:none!important;}
   <div id="header-sub" style="font-size:11px;color:rgba(255,255,255,0.6);margin-top:2px;">請登入並選擇活動</div>
 
 <div id="landing-page" style="padding:60px 20px;text-align:center;max-width:400px;margin:0 auto;">
-  <div style="font-size:56px;margin-bottom:20px;position:relative;display:inline-block;">🎟<span class="ver-tag" style="position:absolute;top:2px;left:calc(100% + 10px);cursor:default;">V57</span></div>
+  <div style="font-size:56px;margin-bottom:20px;position:relative;display:inline-block;">🎟<span class="ver-tag" style="position:absolute;top:2px;left:calc(100% + 10px);cursor:default;">V58</span></div>
   <div style="font-size:22px;font-weight:700;color:#111;margin-bottom:10px;">TAITRA 活動座位管理系統</div>
   <div style="font-size:13px;color:#6B7280;margin-bottom:36px;line-height:1.7;">支援建立無限多個活動專屬資料庫<br>方陣與圓桌彈性架構</div>
   <button onclick="handleAuth()" style="width:100%;max-width:300px;padding:18px;background:#1B4F8A;color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(27,79,138,0.3);">
@@ -1174,7 +1174,7 @@ async function buildPublicSnapshot(){
     const hit = n=>{ const k=vn(wn(n)); return k.length>=2 && hay.includes(k); };
     try{ const r=await fetch(`${DBU}/vip_contacts2026.json`); const Lc=r.ok?await r.json():{}; const keep={};
       Object.entries(Lc||{}).forEach(([k,v])=>{ if(v&&hit(v.name||k)&&(v.photo||v.photoCache)) keep[k]={name:v.name||k, photo:v.photo||v.photoCache}; });
-      nodes.vip_contacts2026 = keep; }catch(e){}
+      nodes.photos2026 = keep; }catch(e){}   /* V58：對外快照用中性名稱 */
     let wiki = [];
     try{ const FS='https://firestore.googleapis.com/v1/projects/all-vip-wiki/databases/(default)/documents/officers', KEY='AIzaSyACg1t8jLtW2zIvNCDUhJPzU_SJ5vV6LUE'; let tok='';
       for(let i=0;i<30;i++){ const r=await fetch(`${FS}?pageSize=300&key=${KEY}${tok?'&pageToken='+encodeURIComponent(tok):''}`); if(!r.ok) break; const j=await r.json();
@@ -1190,7 +1190,7 @@ window.exportPublic = async function(){
   try{
     const r = await buildPublicSnapshot(); if(!r) return; const { out, seated } = r; const nodes = out.nodes, wiki = out.wiki;
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'})); a.download='data.json'; a.click();
-    alert(`已下載 data.json（有座位 ${seated} 位，照片 ${Object.keys(nodes.vip_contacts2026||{}).length + wiki.length} 張）。\n\n到對外網址那個 repo 上傳覆蓋舊的 data.json，一兩分鐘後外部就看得到新座位。`);
+    alert(`已下載 data.json（有座位 ${seated} 位，照片 ${Object.keys(nodes.photos2026||{}).length + wiki.length} 張）。\n\n到對外網址那個 repo 上傳覆蓋舊的 data.json，一兩分鐘後外部就看得到新座位。`);
   }catch(e){ alert('匯出失敗：'+e.message); }
   finally{ btn.disabled=false; btn.textContent=old; paintPubBtn(); }
 };
