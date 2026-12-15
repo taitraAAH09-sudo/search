@@ -787,7 +787,7 @@ body.theater #rv-tools{display:none!important;}
 <div class="modal-bg" id="login-modal-bg" onclick="if(event.target===this)this.classList.remove('show')">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V51</span></div>
+    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V52</span></div>
     <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0;">
       <input type="password" id="login-pw" placeholder="請輸入管理密碼" style="font-size:14px;padding:10px;border-radius:8px;border:1px solid #D1D5DB;outline:none;width:100%;" onkeydown="if(event.key==='Enter')doLogin()">
       <div id="login-err" style="font-size:12px;color:#B91C1C;min-height:16px;"></div>
@@ -946,7 +946,7 @@ body.theater #rv-tools{display:none!important;}
   <div id="header-sub" style="font-size:11px;color:rgba(255,255,255,0.6);margin-top:2px;">請登入並選擇活動</div>
 
 <div id="landing-page" style="padding:60px 20px;text-align:center;max-width:400px;margin:0 auto;">
-  <div style="font-size:56px;margin-bottom:20px;position:relative;display:inline-block;">🎟<span class="ver-tag" style="position:absolute;top:2px;left:calc(100% + 10px);cursor:default;">V51</span></div>
+  <div style="font-size:56px;margin-bottom:20px;position:relative;display:inline-block;">🎟<span class="ver-tag" style="position:absolute;top:2px;left:calc(100% + 10px);cursor:default;">V52</span></div>
   <div style="font-size:22px;font-weight:700;color:#111;margin-bottom:10px;">TAITRA 活動座位管理系統</div>
   <div style="font-size:13px;color:#6B7280;margin-bottom:36px;line-height:1.7;">支援建立無限多個活動專屬資料庫<br>方陣與圓桌彈性架構</div>
   <button onclick="handleAuth()" style="width:100%;max-width:300px;padding:18px;background:#1B4F8A;color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(27,79,138,0.3);">
@@ -1121,6 +1121,11 @@ const fb=initializeApp({
     appId: "1:802855818617:web:b7cf3b45e13b70ae660ba8"
 });
 const db = getDatabase(fb);
+/* V52：報到改放獨立的報到小庫（A 席次系統、A 查詢頁、B 對外頁三邊共用、即時連動；B 只看得到報到，碰不到主庫） */
+const CK_URL = "https://seat-checkin-default-rtdb.asia-southeast1.firebasedatabase.app";
+const cdb = getDatabase(initializeApp({ databaseURL: CK_URL }, 'checkin'));
+/* 重建席次圖時把要保留的報到（站票）寫進報到小庫；主庫那格清掉不再使用 */
+function __ciReset(ci){ try{ set(ref(cdb, PROJECT_ID+'/checkins2026'), ci||null).catch(()=>{}); }catch(e){} return null; }
 let PROJECT_ID = "EVENT_DEFAULT"; 
 const ADMIN_PWD = "taitra2026";
 let isAdmin = false;
@@ -1458,7 +1463,15 @@ window.confirmEventSelect = async function() {
     if(masterLoaded)refreshAll();
   }));
 
-  activeListeners.push(onValue(ref(db, PROJECT_ID+'/checkins2026'), snap=>{
+  (async()=>{ try{
+    const pid=PROJECT_ID, mk=ref(cdb, pid+'/migrated2026');
+    if((await get(mk)).val()) return;
+    const old=(await get(ref(db, pid+'/checkins2026'))).val();
+    const cur=(await get(ref(cdb, pid+'/checkins2026'))).val()||{};
+    if(old) await set(ref(cdb, pid+'/checkins2026'), Object.assign({}, old, cur));
+    await set(mk, Date.now());
+  }catch(e){ console.warn('舊報到搬移失敗', e); } })();
+  activeListeners.push(onValue(ref(cdb, PROJECT_ID+'/checkins2026'), snap=>{
     const d=snap.val()||{};
     if(!window.checkins)window.checkins={};
     Object.keys(window.checkins).forEach(k=>delete window.checkins[k]);
@@ -1689,7 +1702,7 @@ function removeStand(g){
   if(!standInit){ standingLegacy().forEach(x=>{ if(!stand.includes(x)) stand.push(x); }); standInit=true; }
   const i=stand.indexOf(g); if(i>-1) stand.splice(i,1);
   if(!Object.values(asgn).includes(g)){ const j=guests.indexOf(g); if(j>-1) guests.splice(j,1); }
-  const k=standKey(g); if(window.checkins&&window.checkins[k]){ delete window.checkins[k]; set(ref(db, PROJECT_ID+'/checkins2026/'+k), null).catch(()=>{}); }
+  const k=standKey(g); if(window.checkins&&window.checkins[k]){ delete window.checkins[k]; set(ref(cdb, PROJECT_ID+'/checkins2026/'+k), null).catch(()=>{}); }
   refreshAll(); saveStand(); scheduleSave();
 }
 /* V38：站票直接改名（不用先排進座位）。名單、站票報到、報到號碼、信箱都跟著搬到新名字 */
@@ -1710,7 +1723,7 @@ async function renameStand(oldN, raw){
   if(ci){
     const data=Object.assign({},ci,{name:nu});
     window.checkins[kn]=data; delete window.checkins[ko];
-    try{ await set(ref(db, PROJECT_ID+'/checkins2026/'+kn), data); await set(ref(db, PROJECT_ID+'/checkins2026/'+ko), null); }
+    try{ await set(ref(cdb, PROJECT_ID+'/checkins2026/'+kn), data); await set(ref(cdb, PROJECT_ID+'/checkins2026/'+ko), null); }
     catch(e){ toast('報到紀錄搬移失敗，請檢查網路','ter'); }
   }
   if((typeof emailOf==='function'&&emailOf(oldN))||(typeof codeOf==='function'&&codeOf(oldN))) await window.migratePerson(oldN, nu);
@@ -1727,7 +1740,7 @@ function keepStanding(){
 }
 window.toggleStandCheckin=async function(name){
   if(!name||!PROJECT_ID) return;
-  const k=standKey(name), r=ref(db, PROJECT_ID+'/checkins2026/'+k);
+  const k=standKey(name), r=ref(cdb, PROJECT_ID+'/checkins2026/'+k);
   if(!window.checkins) window.checkins={};
   try{
     if(window.checkins[k]){
@@ -3393,7 +3406,7 @@ window.saveNameEdit=function(){
   }
   guests.sort();
   const ci=window.checkins&&window.checkins[code];
-  if(ci){ ci.name=newName; set(ref(db, PROJECT_ID+'/checkins2026/'+code+'/name'), newName).catch(()=>{}); }
+  if(ci){ ci.name=newName; set(ref(cdb, PROJECT_ID+'/checkins2026/'+code+'/name'), newName).catch(()=>{}); }
   toast(dupAt?('已更新（座位 '+dupAt+' 也叫這個名字）'):movedToSrch?'已更名，原本的完整名稱已放進搜尋欄':(oldName?'已更名':'已新增並指派'), dupAt?'tin':'tok');
   refreshAll(); scheduleSave(); openModal(code);
 };
@@ -3700,7 +3713,7 @@ window.toggleModalCheckin=async function(){
   const code=modalCode;
   const now=new Date();
   const time=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
-  const r=ref(db, PROJECT_ID+'/checkins2026/'+code);
+  const r=ref(cdb, PROJECT_ID+'/checkins2026/'+code);
   if(window.checkins&&window.checkins[code]){ await set(r, null); delete window.checkins[code]; }
   else { const data={time,name:asgn[code]||''}; await set(r,data); if(!window.checkins) window.checkins={}; window.checkins[code]=data; }
   refreshAll(); openModal(code);
@@ -4106,7 +4119,7 @@ async function processExcelFile(file) {
       pillars2026: isRound && Object.keys(pillars).length ? { ...pillars } : null,
       stage2026: isRound && stagePos ? stagePos : null,
       room2026: isRound && roomSize ? roomSize : null,
-      checkins2026: stKeep.ci   // 座位報到清掉，站票報到保留
+      checkins2026: __ciReset(stKeep.ci)   // 座位報到清掉，站票報到保留
     });
     await resetGuestsFromDb();
 
@@ -4174,7 +4187,7 @@ window.applyLayout = async function() {
             tags2026: null,
             seats2026: null,
             table_names2026: null, // 同步清除舊桌名，避免跟新格局殘留並存
-            checkins2026: stKeep.ci,
+            checkins2026: __ciReset(stKeep.ci),
             venue_shape2026: mode === 'round' ? layoutShapePick : null,
             pillars2026: mode === 'round' && Object.keys(pillars).length ? { ...pillars } : null,
             stage2026: mode === 'round' && stagePos ? stagePos : null,
@@ -4287,7 +4300,7 @@ function rosterDragStart(e){
 window.addEventListener('resize', placeRoster);
 async function rosterCheckin(code){
   if (!asgn[code]) return;
-  const r = ref(db, PROJECT_ID + '/checkins2026/' + code);
+  const r = ref(cdb, PROJECT_ID + '/checkins2026/' + code);
   if (!window.checkins) window.checkins = {};
   try {
     if (window.checkins[code]) {
@@ -7378,7 +7391,7 @@ window.rsApply = async function () {
             search2026: Object.keys(newSrch).length ? newSrch : null,
             guest_list2026: stKeep.all.length ? stKeep.all : null,
             stand_list2026: stKeep.list.length ? stKeep.list : null, stand_init2026: true,
-            checkins2026: stKeep.ci,
+            checkins2026: __ciReset(stKeep.ci),
             emails2026: Object.keys(finalEmails).length ? fbSafe(finalEmails) : null,
             badge_codes2026: Object.keys(badgeCodes).length ? fbSafe(badgeCodes) : null,
             ticket2026: ticketTpl || null, mailtpl2026: mailTpl || null,
