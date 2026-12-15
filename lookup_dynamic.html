@@ -278,7 +278,7 @@ textarea.wk-input { min-height:76px; resize:vertical; line-height:1.6; }
 
 <div class="header">
   <div class="top-row">
-    <div class="header-tag">TAITRA · Event Lookup · V8</div>
+    <div class="header-tag">TAITRA · Event Lookup · V9</div>
     <div class="lang-switch">
       <button type="button" class="lang-btn" data-lang="zh-TW" onclick="setLang('zh-TW')">中文</button>
       <button type="button" class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
@@ -783,6 +783,9 @@ const fb=initializeApp({
 
 const db=getDatabase(fb);
 const DB_URL="https://taitra-table-default-rtdb.firebaseio.com";
+/* V9：報到改放獨立的報到小庫，A 席次系統／A 查詢頁／B 對外頁三邊共用、即時連動 */
+const CK_URL="https://seat-checkin-default-rtdb.asia-southeast1.firebasedatabase.app";
+const cdb=getDatabase(initializeApp({databaseURL:CK_URL},'checkin'));
 
 // 從網址讀取活動代碼：?event=EVENT_xxx
 const params=new URLSearchParams(window.location.search);
@@ -964,7 +967,7 @@ onValue(ref(db,PROJECT_ID+'/table_no2026'),snap=>{
   if(loaded){ updateStats(); refreshMain(); }
 });
 
-onValue(ref(db,PROJECT_ID+'/checkins2026'),snap=>{
+onValue(ref(cdb,PROJECT_ID+'/checkins2026'),snap=>{
   CHECKINS={};
   const d=snap.val()||{};
   Object.entries(d).forEach(([c,v])=>{ CHECKINS[c]=v; });
@@ -975,7 +978,10 @@ onValue(ref(db,PROJECT_ID+'/checkins2026'),snap=>{
 },()=>{
   loaded=true;
   setConn(false);
+  refreshMain();
 });
+/* 報到小庫一直沒回應時，座位查詢照常能用（只是報到狀態先不顯示） */
+setTimeout(()=>{ if(!loaded){ loaded=true; updateStats(); refreshMain(); } },5000);
 
 onValue(ref(db,PROJECT_ID+'/badge_codes2026'),snap=>{
   BADGE_MAP={};
@@ -1097,7 +1103,7 @@ window.doSearch=function(){
 window.toggleCheckin=async function(code, checkIn){
   const now=new Date();
   const time=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
-  const url=`${DB_URL}/${PROJECT_ID}/checkins2026/${encodeURIComponent(code)}.json`;
+  const url=`${CK_URL}/${encodeURIComponent(PROJECT_ID)}/checkins2026/${encodeURIComponent(code)}.json`;
   if(checkIn){
     await fetch(url,{method:'PUT',headers:{'Content-Type':'application/json'},
       body:JSON.stringify(isStand(code)?{time,name:nameOf(code),standing:true}:{time,name:DATA[code]||''})});
