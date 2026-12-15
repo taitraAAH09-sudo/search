@@ -789,7 +789,7 @@ body.theater #rv-tools{display:none!important;}
 <div class="modal-bg" id="login-modal-bg" onclick="if(event.target===this)this.classList.remove('show')">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V56</span></div>
+    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V57</span></div>
     <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0;">
       <input type="password" id="login-pw" placeholder="請輸入管理密碼" style="font-size:14px;padding:10px;border-radius:8px;border:1px solid #D1D5DB;outline:none;width:100%;" onkeydown="if(event.key==='Enter')doLogin()">
       <div id="login-err" style="font-size:12px;color:#B91C1C;min-height:16px;"></div>
@@ -948,7 +948,7 @@ body.theater #rv-tools{display:none!important;}
   <div id="header-sub" style="font-size:11px;color:rgba(255,255,255,0.6);margin-top:2px;">請登入並選擇活動</div>
 
 <div id="landing-page" style="padding:60px 20px;text-align:center;max-width:400px;margin:0 auto;">
-  <div style="font-size:56px;margin-bottom:20px;position:relative;display:inline-block;">🎟<span class="ver-tag" style="position:absolute;top:2px;left:calc(100% + 10px);cursor:default;">V56</span></div>
+  <div style="font-size:56px;margin-bottom:20px;position:relative;display:inline-block;">🎟<span class="ver-tag" style="position:absolute;top:2px;left:calc(100% + 10px);cursor:default;">V57</span></div>
   <div style="font-size:22px;font-weight:700;color:#111;margin-bottom:10px;">TAITRA 活動座位管理系統</div>
   <div style="font-size:13px;color:#6B7280;margin-bottom:36px;line-height:1.7;">支援建立無限多個活動專屬資料庫<br>方陣與圓桌彈性架構</div>
   <button onclick="handleAuth()" style="width:100%;max-width:300px;padding:18px;background:#1B4F8A;color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(27,79,138,0.3);">
@@ -1228,7 +1228,7 @@ function paintPubBtn(){
   const on = pubCurrent && pubCurrent.event === PROJECT_ID && PROJECT_ID !== 'EVENT_DEFAULT';
   b.classList.toggle('on', !!on);
   b.textContent = on ? '✅ 已公開，下方為對外網址' : '📢 設為對外活動';
-  b.title = on ? ('外部頁正在顯示這場；每次存檔幾秒內自動更新。再按一次＝重新整理照片。\n最後同步：'+(pubCurrent.at||''))
+  b.title = on ? ('外部頁正在顯示這場；每次存檔幾秒內自動更新。點一下可「重新同步」或「取消公開」。\n最後同步：'+(pubCurrent.at||''))
                : ('按了之後，外部頁改顯示這場' + (pubCurrent && pubCurrent.name ? '（目前對外：'+pubCurrent.name+'）' : '') + '。Shift+點＝下載備用 data.json');
 }
 onValue(ref(cdb, '_pub/current'), s => { pubCurrent = s.val(); paintPubBtn(); pubLiveSync(); }, () => {});
@@ -1238,7 +1238,7 @@ window.pubBtnClick = async function(ev){
   const on = pubCurrent && pubCurrent.event === PROJECT_ID;
   const name = sessionStorage.getItem('taitra_event_name') || PROJECT_ID.replace(/^EVENT_/,'');
   if (!on && pubCurrent && pubCurrent.event && !confirm('外部頁目前顯示「'+(pubCurrent.name||pubCurrent.event)+'」。\n改成顯示「'+name+'」？')) return;
-  if (on && !confirm('這場已經公開。要重新同步一次（含照片）嗎？')) return;
+  if (on){ pubMenu(); return; }
   if (!(await ckLogin())) return;
   const b = document.getElementById('pub-btn'); b.disabled = true; b.textContent = '⏳ 公開中…';
   try{
@@ -1249,6 +1249,43 @@ window.pubBtnClick = async function(ev){
   }catch(e){ alert('公開失敗：'+(e.code||e.message)); }
   finally{ b.disabled = false; paintPubBtn(); }
 };
+/* V57：按綠色「已公開」→ 小選單：重新同步／取消公開 */
+function pubMenu(){
+  let m = document.getElementById('pub-menu'); if (m){ m.remove(); return; }
+  const b = document.getElementById('pub-btn'), r = b.getBoundingClientRect();
+  m = document.createElement('div'); m.id = 'pub-menu';
+  m.style.cssText = `position:fixed;left:${r.left}px;top:${r.bottom+6}px;min-width:${r.width}px;background:#fff;border:1px solid #D1D5DB;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:6px;z-index:9999;display:flex;flex-direction:column;gap:4px;font-size:13px`;
+  const item = (txt, color, fn) => { const x = document.createElement('button'); x.textContent = txt;
+    x.style.cssText = `border:none;background:transparent;text-align:left;padding:8px 10px;border-radius:7px;cursor:pointer;color:${color};font-weight:600`;
+    x.onmouseenter = () => x.style.background = '#F3F4F6'; x.onmouseleave = () => x.style.background = 'transparent';
+    x.onclick = () => { m.remove(); fn(); }; m.appendChild(x); };
+  item('🔄 重新同步（含照片）', '#065F46', pubResync);
+  item('⛔ 取消公開', '#B91C1C', pubCancel);
+  document.body.appendChild(m);
+  setTimeout(() => document.addEventListener('click', function off(e){ if(!m.contains(e.target) && e.target!==b){ m.remove(); document.removeEventListener('click', off); } }), 0);
+}
+async function pubResync(){
+  if (!(await ckLogin())) return;
+  const b = document.getElementById('pub-btn'); b.disabled = true; b.textContent = '⏳ 同步中…';
+  try{
+    const r = await buildPublicSnapshot(); if(!r) return;
+    await set(ref(pdb, PROJECT_ID+'/public2026'), r.out);
+    await update(ref(pdb, '_pub/current'), { at: r.out.made });
+    toast('🔄 已重新同步（含照片）', 'tok');
+  }catch(e){ alert('同步失敗：'+(e.code||e.message)); }
+  finally{ b.disabled = false; paintPubBtn(); }
+}
+async function pubCancel(){
+  const name = (pubCurrent && pubCurrent.name) || PROJECT_ID;
+  if (!confirm('取消公開「'+name+'」？\n對外頁會立刻變成「目前沒有公開中的活動」。\n（座位、報到資料都不會刪，之後可以再公開）')) return;
+  if (!(await ckLogin())) return;
+  try{
+    const pid = pubCurrent && pubCurrent.event;
+    await set(ref(pdb, '_pub/current'), null);
+    if (pid) await set(ref(pdb, pid+'/public2026'), null);   // 對外快照一起收掉，外面讀不到
+    toast('⛔ 已取消公開', 'tin');
+  }catch(e){ alert('取消失敗：'+(e.code||e.message)); }
+}
 /* 公開中的那場：主庫一有變動，1.5 秒後把變動的那幾格同步到報到小庫 */
 function pubLiveSync(){
   const want = (pubCurrent && pubCurrent.event === PROJECT_ID && PROJECT_ID !== 'EVENT_DEFAULT') ? PROJECT_ID : null;
