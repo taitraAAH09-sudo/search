@@ -377,17 +377,19 @@ body.dkm .dk-main{background:#2B4A75;color:#fff;}
 .dash-list-h b{color:#FBBF24;font-size:15px;}
 .dash-row{display:flex;align-items:center;gap:12px;background:#16273F;border-radius:12px;padding:10px 12px;margin:0 16px 8px;}
 .dash-row .c{font-family:"DM Mono",monospace;font-size:13px;color:#FBBF24;min-width:52px;}
+.dash-grp{display:flex;justify-content:space-between;align-items:baseline;margin:14px 16px 8px;padding-bottom:6px;border-bottom:1px solid #24395A;font-size:14px;font-weight:700;color:var(--gc);}
+.dash-grp b{font-size:13px;}
 .dash-row .n{flex:1;min-width:0;font-size:15px;font-weight:700;color:#fff;}
 .dash-row .n small{display:block;font-size:11.5px;font-weight:400;color:#9FB2CB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .dash-row button{height:38px;padding:0 14px;border:none;border-radius:9px;background:#1F7A4A;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;}
-@media (min-width:900px){ .dash-row{margin:0 0 8px;} .dash-list-h{padding:0 0 10px;} body.dkm .dash-tiles{grid-template-columns:repeat(2,minmax(0,1fr));} }
+@media (min-width:900px){ .dash-row{margin:0 0 8px;} .dash-list-h{padding:0 0 4px;} .dash-grp{margin:14px 0 8px;} body.dkm .dash-tiles{grid-template-columns:repeat(2,minmax(0,1fr));} }
 </style>
 </head>
 <body>
 
 <div class="header">
   <div class="top-row">
-    <div class="header-tag">TAITRA · Event Lookup · V13</div>
+    <div class="header-tag">TAITRA · Event Lookup · V14</div>
 <div class="sw-col">
     <div class="lang-switch">
       <button type="button" class="lang-btn" data-lang="zh-TW" onclick="setLang('zh-TW')">中文</button>
@@ -527,7 +529,7 @@ body.dkm .dk-main{background:#2B4A75;color:#fff;}
     <span class="chip st">站票 <b id="st-stand-sub" style="color:#5B3BB0">0 / 0</b></span>
   </div>
   <div class="sum-foot">空位 <span id="st-empty">0</span>・總席數 <span id="st-total">0</span>・點標籤看名單／席次圖</div>
-  <div class="tools"><button onclick="openBadgeAdmin()">🏷️ 證件編號對照</button><button onclick="openWikiAdmin()">👤 照片／聯絡方式</button><button onclick="exportCheckinReport()">📋 報到報告</button></div>
+  <div class="tools"><button onclick="openWikiAdmin()">👤 照片／聯絡方式</button><button onclick="exportCheckinReport()">📋 報到報告</button></div>
   <span hidden id="st-ceremony"></span><span hidden id="st-vphoto"></span><span hidden id="st-vcall"></span><span hidden id="st-stand"></span>
 </div>
 
@@ -1236,12 +1238,20 @@ function dashPaint(){
   });
 }
 function dashHome(){
-  const list=Object.keys(DATA).filter(c=>DATA[c]&&tagLv(c)>=1&&!CHECKINS[c]);
-  if(!list.length) return '<div class="hint"><div class="hint-icon">🎉</div><div>唱名貴賓全部到齊<br>輸入姓名、單位、座位或報到號碼即可查詢</div></div>';
-  return `<div class="dash-list-h"><span>唱名貴賓・還沒報到</span><b>${list.length} 位</b></div>`+list.map(c=>{
-    const lines=String(DATA[c]).split(/\n/).map(x=>x.trim()).filter(Boolean), nm=lines.length>1?lines[lines.length-1]:lines[0], org=lines.length>1?lines.slice(0,-1).join(' '):'';
-    return `<div class="dash-row"><span class="c">${escH(c)}</span><span class="n">${escH(nm)}${org?`<small>${escH(org)}</small>`:''}</span><button onclick="toggleCheckin('${c}',true)">報到</button></div>`;
-  }).join('');
+  const row=c=>{ const lines=String(DATA[c]).split(/\n/).map(x=>x.trim()).filter(Boolean), nm=lines.length>1?lines[lines.length-1]:lines[0], org=lines.length>1?lines.slice(0,-1).join(' '):'';
+    return `<div class="dash-row"><span class="c">${escH(c)}</span><span class="n">${escH(nm)}${org?`<small>${escH(org)}</small>`:''}</span><button onclick="toggleCheckin('${c}',true)">報到</button></div>`; };
+  /* 揭幕 → 合影 → 唱名，各自只列還沒報到的人（照座位順序） */
+  const G=[[3,'揭幕貴賓','#F87171'],[2,'合影貴賓','#E879F9'],[1,'唱名貴賓','#FBBF24']];
+  let html='', miss=0, tagged=0;
+  G.forEach(([lv,lb,gc])=>{
+    const all=Object.keys(DATA).filter(c=>DATA[c]&&tagLv(c)===lv); if(!all.length) return; tagged+=all.length;
+    const out=all.filter(c=>!CHECKINS[c]); miss+=out.length;
+    html+= out.length ? `<div class="dash-list-h"><span><b style="color:${gc};font-size:14px">${lb}</b>・還沒報到</span><b>${out.length} 位</b></div>`+out.map(row).join('')
+                      : `<div class="dash-list-h"><span><b style="color:${gc};font-size:14px">${lb}</b></span><span style="color:#4ADE80">✓ 全部到齊</span></div>`;
+  });
+  if(!tagged) return '<div class="hint"><div class="hint-icon">🔍</div><div>這場還沒有標記揭幕／合影／唱名貴賓<br>輸入姓名、單位、座位或報到號碼即可查詢</div></div>';
+  if(!miss) return '<div class="hint"><div class="hint-icon">🎉</div><div>揭幕、合影、唱名貴賓全部到齊<br>輸入姓名、單位、座位或報到號碼即可查詢</div></div>';
+  return html;
 }
 window.toggleCheckin=async function(code, checkIn){
   
