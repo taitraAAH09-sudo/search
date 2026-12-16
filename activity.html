@@ -51,7 +51,7 @@ h1{font-size:17px;font-weight:600;color:#1a365d;margin-bottom:.75rem;display:fle
 .venue{background:#fff;border:0.5px solid #E5E7EB;border-radius:12px;padding:1rem;overflow-x:auto;margin-bottom:1rem;width:100%;min-height:200px;}
 .stage{text-align:center;font-size:11px;color:#9CA3AF;letter-spacing:2px;border:0.5px solid #E5E7EB;border-radius:6px;padding:4px;margin-bottom:.6rem;}
 
-/* ── 方陣專屬樣式 ── */
+/* ── 一般專屬樣式 ── */
 .zone-header-row{display:flex;margin-bottom:4px;width:max-content;min-width:100%;}
 .vrow{width:max-content!important;min-width:100%;}
 .zh{text-align:center;font-size:10px;font-weight:600;padding:2px 0;border-radius:4px;}
@@ -528,52 +528,67 @@ body.theater #rv-tools{display:none!important;}
 @media (max-width:600px){.nt-p{flex-wrap:wrap;}.nt-mail{flex:1 1 100%;}}
 #layout-modal-bg .modal{max-height:94vh;overflow-y:auto;}
 #layout-modal-bg.wide .modal{max-width:760px;}
+/* V62 選活動：年份看板 */
+.es-page{width:100%;max-width:1240px;padding:28px 32px 40px;box-sizing:border-box;}
+.es-head{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;margin-bottom:20px;}
+.es-title{flex:0 0 auto;min-width:180px;padding-top:4px;}
+.es-new{flex:1 1 460px;background:#F6F8FB;border:1px solid #E1E6EE;border-radius:16px;padding:14px 16px;}
+.es-new-row{display:flex;gap:8px;flex-wrap:wrap;}
+.es-new-row input{flex:1 1 220px;min-width:0;height:44px;border:1.5px solid #D1D5DB;border-radius:10px;padding:0 12px;font-size:15px;outline:none;background:#fff;}
+.es-new-row input:focus{border-color:#1B4F8A;}
+.es-seg{display:flex;gap:6px;}
+.es-seg button{height:44px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;}
+.es-go{height:44px;padding:0 18px;border:none;border-radius:10px;background:#1B4F8A;color:#fff;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.es-search{flex:0 1 260px;display:flex;align-items:center;gap:8px;height:44px;border:1px solid #D1D5DB;border-radius:12px;padding:0 12px;margin-top:4px;}
+.es-search input{border:none;outline:none;font-size:14px;flex:1;min-width:0;background:transparent;}
+.es-board{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;}
+.es-col{flex:1 1 300px;min-width:0;background:#F3F4F6;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;}
+.es-col.old{flex:0.75 1 260px;}
+.es-yh{display:flex;justify-content:space-between;align-items:baseline;padding:0 2px 6px;}
+.es-yh b{font-size:24px;font-weight:900;color:#111;}
+.es-yh span{font-size:12.5px;color:#6B7280;}
+.es-lb{font-size:11.5px;font-weight:700;color:#7A8594;letter-spacing:1px;margin:4px 2px 0;}
+.es-card{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E3E6EB;border-radius:12px;padding:11px 10px 11px 14px;cursor:pointer;text-align:left;width:100%;box-sizing:border-box;font-family:inherit;}
+.es-card:hover{border-color:#9DB6D6;background:#F7F9FC;}
+.es-card.cur{border:2px solid #1B4F8A;}
+.es-card .nm{flex:1;min-width:0;}
+.es-card .nm b{display:block;font-size:15px;font-weight:700;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.es-card .nm i{display:block;font-style:normal;font-size:12px;color:#7A8594;margin-top:2px;}
+.es-tag{flex-shrink:0;font-size:12px;font-weight:700;border-radius:6px;padding:3px 8px;}
+.es-tag.g{color:#1B4F8A;background:#EBF1F9;}
+.es-tag.r{color:#17643C;background:#E4F1E9;}
+.es-tag.u{color:#9CA3AF;background:#F3F4F6;}
+.es-x{flex-shrink:0;width:28px;height:28px;border:none;border-radius:6px;background:#FDECEC;color:#DC2626;font-size:15px;cursor:pointer;visibility:hidden;}
+.es-card:hover .es-x{visibility:visible;}
+@media (hover:none){ .es-x{visibility:visible;background:transparent;color:#C4CAD3;} }
+@media (max-width:640px){ .es-page{padding:20px 14px 32px;} .es-search{flex:1 1 100%;} }
 </style>
 </head>
 <body>
 <div id="dtt"></div>
 
-<div class="modal-bg" id="event-select-bg" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center;">
-  <div style="background:#fff;border-radius:16px;padding:28px 24px;width:90%;max-width:400px;box-shadow:0 8px 32px rgba(0,0,0,0.2);">
-    <div style="font-size:18px;font-weight:700;color:#111;margin-bottom:6px;">選擇或建立活動</div>
-    <div style="font-size:12px;color:#6B7280;margin-bottom:20px;">選擇後可隨時從右上角切換</div>
-
-    <div style="margin-bottom:14px;">
-      <label style="font-size:12px;font-weight:700;color:#374151;display:block;margin-bottom:6px;">活動名稱 (將自動產生專屬資料庫)</label>
-      <input type="text" id="event-name-input" placeholder="例如：2026 台灣國際醫療展" maxlength="30"
-        style="width:100%;padding:10px 12px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:14px;outline:none;">
-      <div style="font-size:11px;color:#1B4F8A;margin-top:6px;font-weight:500;">💡 提示：輸入相同名稱會載入舊有資料，輸入新名稱則建立全新且乾淨的資料庫。</div>
-      <div id="recent-events-box" style="margin-top:10px;display:none;">
-        <div style="font-size:11.5px;font-weight:700;color:#374151;margin-bottom:6px;">🕘 最近使用（點一下帶入，避免打錯字又生一個新資料庫）</div>
-        <div id="recent-events-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
-        <div style="display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap;">
-          <button id="all-events-toggle" type="button" onclick="toggleAllEvents()"
-            style="background:none;border:none;color:#1B4F8A;font-size:11.5px;cursor:pointer;padding:0;text-decoration:underline;display:none;">顯示全部活動 ▾</button>
-          <span id="event-total-count" style="font-size:11px;color:#9CA3AF;"></span>
+<div class="modal-bg" id="event-select-bg" style="display:none;position:fixed;inset:0;background:#fff;z-index:999;overflow-y:auto;align-items:flex-start;justify-content:center;">
+  <div class="es-page">
+    <div class="es-head">
+      <div class="es-title"><div style="font-size:26px;font-weight:900;color:#111;">選擇活動</div><div style="font-size:13px;color:#6B7280;margin-top:2px;">點卡片直接進入・開過的排在各年份最上面</div></div>
+      <div class="es-new">
+        <div style="font-size:12.5px;font-weight:800;color:#111;margin-bottom:8px;">＋ 建立新活動</div>
+        <div class="es-new-row">
+          <input type="text" id="event-name-input" placeholder="新活動名稱，例如 2027 台灣國際醫療展" maxlength="30" oninput="esPaint()" onkeydown="if(event.key==='Enter')confirmEventSelect()">
+          <div class="es-seg">
+            <button id="layout-grid-btn" onclick="selectLayout('grid')" style="border:2px solid #1B4F8A;background:#EBF1F9;color:#1B4F8A;">一般</button>
+            <button id="layout-round-btn" onclick="selectLayout('round')" style="border:2px solid #E5E7EB;background:#F9FAFB;color:#6B7280;">圓桌</button>
+          </div>
+          <button id="es-go" class="es-go" onclick="confirmEventSelect()">建立並進入</button>
         </div>
-        <div id="all-events-chips" style="display:none;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
-        <div id="manage-events-hint" style="display:none;font-size:10.5px;color:#9CA3AF;margin-top:6px;">💡 點活動名稱右上角的 × 可刪除該活動的所有資料（無法復原）</div>
+        <div id="es-status" style="font-size:12px;margin-top:6px;min-height:16px;color:#6B7280;">一般＝一排一排坐（A/B/C 區）；圓桌＝晚宴一桌一桌坐</div>
+        <div id="event-select-err" style="font-size:12px;color:#E11D48;margin-top:4px;display:none;"></div>
       </div>
+      <label class="es-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="es-search" placeholder="搜尋活動" oninput="esRender()" aria-label="搜尋活動"></label>
     </div>
-
-    <div style="margin-bottom:20px;">
-      <label style="font-size:12px;font-weight:700;color:#374151;display:block;margin-bottom:8px;">座位格局 (建立新活動的預設模式)</label>
-      <div style="display:flex;gap:8px;">
-        <button id="layout-grid-btn" onclick="selectLayout('grid')"
-          style="flex:1;padding:12px;border-radius:10px;border:2px solid #1B4F8A;background:#EBF1F9;color:#1B4F8A;font-size:13px;font-weight:700;cursor:pointer;">
-          ⬜ 方陣<br><span style="font-size:10px;font-weight:400;">A/B/C 區</span>
-        </button>
-        <button id="layout-round-btn" onclick="selectLayout('round')"
-          style="flex:1;padding:12px;border-radius:10px;border:2px solid #E5E7EB;background:#F9FAFB;color:#6B7280;font-size:13px;font-weight:700;cursor:pointer;">
-          ⭕ 圓桌<br><span style="font-size:10px;font-weight:400;">晚宴桌次</span>
-        </button>
-      </div>
-    </div>
-
-    <button onclick="confirmEventSelect()" style="width:100%;padding:13px;background:#1B4F8A;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;">
-      確認進入
-    </button>
-    <div id="event-select-err" style="font-size:12px;color:#E11D48;margin-top:8px;text-align:center;display:none;"></div>
+    <div id="es-board" class="es-board"><div style="color:#9CA3AF;font-size:14px;padding:30px 4px;">活動清單載入中…</div></div>
+    <div style="font-size:11.5px;color:#9CA3AF;margin-top:14px;">卡片右邊的 × 會刪除該活動的所有資料（確認三次，無法復原）</div>
+    <div style="display:none"><div id="recent-events-box"></div><div id="recent-events-chips"></div><div id="all-events-chips"></div><button id="all-events-toggle"></button><span id="event-total-count"></span><div id="manage-events-hint"></div></div>
   </div>
 </div>
 
@@ -789,7 +804,7 @@ body.theater #rv-tools{display:none!important;}
 <div class="modal-bg" id="login-modal-bg" onclick="if(event.target===this)this.classList.remove('show')">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V59</span></div>
+    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V62</span></div>
     <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0;">
       <input type="password" id="login-pw" placeholder="請輸入管理密碼" style="font-size:14px;padding:10px;border-radius:8px;border:1px solid #D1D5DB;outline:none;width:100%;" onkeydown="if(event.key==='Enter')doLogin()">
       <div id="login-err" style="font-size:12px;color:#B91C1C;min-height:16px;"></div>
@@ -827,7 +842,7 @@ body.theater #rv-tools{display:none!important;}
         <div>
           <label>排版模式</label>
           <select id="l-mode" onchange="(function(v){document.getElementById('l-grid-settings').style.display=v==='grid'?'block':'none';document.getElementById('l-round-settings').style.display=v==='round'?'block':'none';if(v==='round')pickLayoutShape();})(this.value)">
-            <option value="grid">方陣排排坐</option>
+            <option value="grid">一般排排坐</option>
             <option value="round">圓桌晚宴</option>
           </select>
         </div>
@@ -947,14 +962,11 @@ body.theater #rv-tools{display:none!important;}
 </h1>
   <div id="header-sub" style="font-size:11px;color:rgba(255,255,255,0.6);margin-top:2px;">請登入並選擇活動</div>
 
-<div id="landing-page" style="padding:60px 20px;text-align:center;max-width:400px;margin:0 auto;">
-  <div style="font-size:56px;margin-bottom:20px;position:relative;display:inline-block;">🎟<span class="ver-tag" style="position:absolute;top:2px;left:calc(100% + 10px);cursor:default;">V59</span></div>
-  <div style="font-size:22px;font-weight:700;color:#111;margin-bottom:10px;">TAITRA 活動座位管理系統</div>
-  <div style="font-size:13px;color:#6B7280;margin-bottom:36px;line-height:1.7;">支援建立無限多個活動專屬資料庫<br>方陣與圓桌彈性架構</div>
-  <button onclick="handleAuth()" style="width:100%;max-width:300px;padding:18px;background:#1B4F8A;color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(27,79,138,0.3);">
-    🔐 登入開始製作新活動
-  </button>
-  <div style="font-size:11px;color:#9CA3AF;margin-top:14px;">密碼由系統管理員提供</div>
+<div id="landing-page" style="min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px 20px;text-align:center;">
+  <div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;color:#6B7280;font-weight:700;">TAITRA<span class="ver-tag" style="cursor:default;letter-spacing:0;">V62</span></div>
+  <div style="font-size:28px;font-weight:800;color:#111;">活動座位管理系統</div>
+  <button onclick="handleAuth()" style="margin-top:8px;width:100%;max-width:320px;padding:17px;background:#1B4F8A;color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(27,79,138,0.25);">登入</button>
+  <div style="font-size:11.5px;color:#9CA3AF;">密碼由系統管理員提供</div>
 </div>
 
 <div id="main-content" style="display:none;">
@@ -1153,7 +1165,7 @@ window.editPublicUrl = function(){
   paintPubLink();
 };
 setTimeout(paintPubLink, 0);
-const PUB_NODES = ['guest_list2026','stand_list2026','stand_init2026','seats_master2026','assignments2026','search2026','tags2026','table_names2026','head_rank2026','table_no2026'];
+const PUB_NODES = ['guest_list2026','stand_list2026','stand_init2026','seats_master2026','assignments2026','search2026','tags2026','table_names2026','head_rank2026','table_no2026','badge_codes2026'];
 function pubStamp(){ const now=new Date(), p2=n=>String(n).padStart(2,'0'); return `${now.getFullYear()}-${p2(now.getMonth()+1)}-${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}`; }
 /* V59：對外快照只送「畫面上看得到的結果」——
    座位（已合併好的姓名）、站票名單、揭幕／合影／唱名標記、桌號桌名、主桌序位、搜尋用別名、每個人配好的照片。
@@ -1221,7 +1233,15 @@ function pubDerive(raw, src){
   const put = (k,name)=>{ const p=pubPhotoOf(name,src); if(!p) return; if(!pid.has(p)){ const id='p'+pid.size; pid.set(p,id); pic[id]=p; } face[k]=pid.get(p); };
   Object.entries(seat).forEach(([c,n])=>{ if(n) put(c,n); });
   stand.forEach(n=>put(pubStandKey(n),n));
-  return { seat, stand, mark, alias, rank, tbl, face, pic };
+  /* 報到號碼（號碼跟人走）：換成「這個人目前的座位／站票 → 號碼」 */
+  const no = {}, keyOf = new Map();
+  Object.entries(seat).forEach(([c,n])=>{ if(n&&!keyOf.has(n)) keyOf.set(n,c); });
+  stand.forEach(n=>{ if(!keyOf.has(n)) keyOf.set(n,pubStandKey(n)); });
+  const nn = x=>String(x).toLowerCase().replace(/\s+/g,'');
+  Object.entries(raw.badge_codes2026||{}).forEach(([bc,v])=>{ if(!v) return; let k=keyOf.get(v);
+    if(!k){ const tk=String(v).toLowerCase().split(/\s+/).filter(Boolean).map(nn); for(const [n,c] of keyOf){ const h=nn(n); if(tk.length&&tk.every(x=>h.includes(x))){ k=c; break; } } }
+    if(k&&!no[k]) no[k]=bc; });
+  return { seat, stand, mark, alias, rank, tbl, face, pic, no };
 }
 async function buildPublicSnapshot(){
   const raw = await pubFetchRaw(PROJECT_ID);
@@ -1247,7 +1267,7 @@ window.exportPublic = async function(){
 /* ===== V53：設為對外活動（即時連動 B）=====
    報到小庫：_pub/current＝目前對外的是哪一場；<活動>/public2026＝座位快照。這兩格要登入才能寫，外部只能讀。 */
 let pubCurrent = null, pubLiveUnsubs = [], pubLiveFor = null, pubTimer = null, pubRaw = null, pubLast = {};
-function pubRemember(out){ pubLast = {}; ['seat','stand','mark','alias','rank','tbl','face','pic'].forEach(k=>pubLast[k]=JSON.stringify(out[k])); }
+function pubRemember(out){ pubLast = {}; ['seat','stand','mark','alias','rank','tbl','face','pic','no'].forEach(k=>pubLast[k]=JSON.stringify(out[k])); }
 async function ckLogin(){
   if (ckAuth && ckAuth.currentUser) return true;
   if (!ckAuth){
@@ -1436,7 +1456,7 @@ window.showEventSelect = function() {
   const savedName = sessionStorage.getItem('taitra_event_name') || '';
   const lastLayout = sessionStorage.getItem('taitra_layout') || 'grid';
   window.selectLayout(lastLayout, false);
-  document.getElementById('event-name-input').value = savedName;
+  document.getElementById('event-name-input').value = savedName; try{ esPaint(); }catch(e){}
 }
 
 window.selectLayout = function(layout) {
@@ -1468,28 +1488,41 @@ function clearLocalData() {
 /* ── 最近使用的活動：event_registry 節點記每個活動的最後進入時間 ──
    另用 REST shallow 撈出資料庫根層所有 EVENT_ 節點（含還沒進過 registry 的舊活動） */
 const DB_ROOT_URL = 'https://taitra-table-default-rtdb.firebaseio.com';
-function eventChip(name, isRecent){
-  const wrap=document.createElement('span');
-  wrap.style.cssText='position:relative;display:inline-flex;';
-  const b=document.createElement('button');
-  b.type='button';
-  b.textContent=name;
-  b.style.cssText=`padding:6px 22px 6px 12px;border-radius:999px;border:1.5px solid ${isRecent?'#1B4F8A':'#E5E7EB'};background:${isRecent?'#EBF1F9':'#F9FAFB'};color:${isRecent?'#1B4F8A':'#374151'};font-size:12.5px;font-weight:700;cursor:pointer;`;
-  b.onclick=()=>{
-    document.getElementById('event-name-input').value=name;
-    document.getElementById('event-name-input').focus();
-  };
-  const x=document.createElement('button');
-  x.type='button';
-  x.textContent='×';
-  x.title='刪除此活動的所有資料';
-  x.style.cssText='position:absolute;right:3px;top:50%;transform:translateY(-50%);width:15px;height:15px;border-radius:50%;background:#CBD5E1;color:#fff;font-size:10px;line-height:1;border:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;';
-  x.onmouseenter=()=>{x.style.background='#EF4444';};
-  x.onmouseleave=()=>{x.style.background='#CBD5E1';};
-  x.onclick=(e)=>{ e.stopPropagation(); deleteEventNode(name); };
-  wrap.appendChild(b); wrap.appendChild(x);
-  return wrap;
-}
+let _esNodes=new Set(), _esList=[], _esLayout={};
+const esNode=n=>'EVENT_'+String(n).replace(/[.#$\[\]]/g,'_').replace(/\s+/g,'_');
+const esEsc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function esWhen(ts){ if(!ts) return ''; const d=new Date(ts), now=new Date(), p=n=>String(n).padStart(2,'0');
+  const day=Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
+  if(day<=0) return '今天 '+p(d.getHours())+':'+p(d.getMinutes()); if(day===1) return '昨天'; if(day<7) return day+' 天前'; return (d.getMonth()+1)+'/'+d.getDate(); }
+window.esPick=function(i){ const e=_esList[i]; if(!e) return; document.getElementById('event-name-input').value=e.name; if(_esLayout[e.node]) selectLayout(_esLayout[e.node]); confirmEventSelect(); };
+window.esDel=function(ev,i){ ev.stopPropagation(); const e=_esList[i]; if(e) deleteEventNode(e.name); };
+window.esRender=function(){
+  const box=document.getElementById('es-board'); if(!box) return;
+  const q=(document.getElementById('es-search').value||'').trim().toLowerCase();
+  const cur=sessionStorage.getItem('taitra_event_id')||'';
+  const groups={};
+  _esList.forEach((e,i)=>{ if(q&&!e.name.toLowerCase().includes(q)) return; const y=(e.name.match(/20\d\d/)||[])[0]||'更早'; (groups[y]=groups[y]||[]).push(i); });
+  const years=Object.keys(groups).sort((a,b)=>a==='更早'?1:b==='更早'?-1:b.localeCompare(a));
+  if(!years.length){ box.innerHTML=`<div style="color:#9CA3AF;font-size:14px;padding:30px 4px;">${_esList.length?'找不到符合的活動，可以在上面直接建立新活動':'還沒有任何活動，在上面建立第一個吧'}</div>`; return; }
+  const card=i=>{ const e=_esList[i], lay=_esLayout[e.node];
+    const tag=lay==='round'?'<span class="es-tag r">圓桌</span>':lay==='grid'?'<span class="es-tag g">一般</span>':'<span class="es-tag u">…</span>';
+    const sub=e.t?esWhen(e.t)+(e.node===cur?'・上次開的':''):'';
+    return `<div class="es-card${e.node===cur?' cur':''}" role="button" tabindex="0" onclick="esPick(${i})" onkeydown="if(event.key==='Enter')esPick(${i})"><span class="nm"><b>${esEsc(e.name)}</b>${sub?`<i>${sub}</i>`:''}</span>${tag}<button class="es-x" title="刪除此活動的所有資料" aria-label="刪除「${esEsc(e.name)}」" onclick="esDel(event,${i})">×</button></div>`; };
+  box.innerHTML=years.map(y=>{
+    const ids=groups[y], opened=ids.filter(i=>_esList[i].t).sort((a,b)=>_esList[b].t-_esList[a].t), rest=ids.filter(i=>!_esList[i].t).sort((a,b)=>_esList[a].name.localeCompare(_esList[b].name,'zh-Hant'));
+    return `<div class="es-col${y==='更早'?' old':''}"><div class="es-yh"><b>${y}</b><span>${ids.length} 個</span></div>`+
+      (opened.length&&rest.length?'<div class="es-lb">最近開過</div>':'')+opened.map(card).join('')+
+      (opened.length&&rest.length?'<div class="es-lb">其他</div>':'')+rest.map(card).join('')+'</div>';
+  }).join('');
+};
+window.esPaint=function(){
+  const v=(document.getElementById('event-name-input').value||'').trim();
+  const st=document.getElementById('es-status'), go=document.getElementById('es-go');
+  if(!st||!go) return;
+  if(!v){ st.style.color='#6B7280'; st.textContent='一般＝一排一排坐（A/B/C 區）；圓桌＝晚宴一桌一桌坐'; go.textContent='建立並進入'; return; }
+  if(_esNodes.has(esNode(v))){ st.style.color='#047857'; st.textContent='✓ 已經有這個活動，會開啟原本的資料'; go.textContent='開啟「'+v+'」'; }
+  else { st.style.color='#B45309'; st.textContent='＋ 會建立一個全新的空白活動（請確認沒有打錯字）'; go.textContent='建立並進入'; }
+};
 window.deleteEventNode=async function(name){
   if(!confirm(`【第 1 次確認】確定要刪除「${name}」嗎？\n這會清空該活動的所有座位資料。`)) return;
   if(!confirm(`【第 2 次確認】真的要刪除「${name}」嗎？\n刪除後無法復原。`)) return;
@@ -1524,28 +1557,19 @@ async function loadRecentEvents(){
       fetch(DB_ROOT_URL+'/.json?shallow=true').then(r=>r.json()).catch(()=>null)
     ]);
     const reg=regRes||{};
-    const allNames=Object.keys(rootRes||{})
-      .filter(k=>k.startsWith('EVENT_')&&k!=='EVENT_DEFAULT')
-      .map(k=>k.replace(/^EVENT_/,'').replace(/_/g,' '));
-    // 最近三個：依 registry 時間排序；registry 沒有的活動排在「全部」清單
-    const recent=Object.entries(reg).sort((a,b)=>b[1]-a[1]).map(([n])=>n).slice(0,3);
-    const box=document.getElementById('recent-events-box');
-    const rc=document.getElementById('recent-events-chips');
-    const ac=document.getElementById('all-events-chips');
-    const tg=document.getElementById('all-events-toggle');
-    const cnt=document.getElementById('event-total-count');
-    const hint=document.getElementById('manage-events-hint');
-    rc.innerHTML=''; ac.innerHTML='';
-    recent.forEach(n=>rc.appendChild(eventChip(n,true)));
-    const others=allNames.filter(n=>!recent.includes(n)).sort();
-    others.forEach(n=>ac.appendChild(eventChip(n,false)));
-    const total=new Set([...recent,...allNames]).size;
-    tg.dataset.total=total;
-    tg.textContent=(ac.style.display==='flex'?'收合 ▴':`顯示全部活動（共 ${total} 個）▾`);
-    tg.style.display=others.length?'inline':'none';
-    cnt.textContent=(!others.length&&total)?`共 ${total} 個活動`:'';
-    hint.style.display=total?'block':'none';
-    box.style.display=(recent.length||others.length)?'block':'none';
+    const nodes=Object.keys(rootRes||{}).filter(k=>k.startsWith('EVENT_')&&k!=='EVENT_DEFAULT');
+    const byNode={};
+    Object.entries(reg).forEach(([n,t])=>{ const k=esNode(n); if(!byNode[k]||t>byNode[k].t) byNode[k]={name:n,node:k,t}; });
+    nodes.forEach(k=>{ if(!byNode[k]) byNode[k]={name:k.replace(/^EVENT_/,'').replace(/_/g,' '),node:k,t:0}; });
+    _esList=Object.values(byNode).filter(e=>nodes.includes(e.node)||e.t);
+    _esNodes=new Set([...nodes, ...Object.keys(byNode)]);
+    esRender(); esPaint();
+    /* 一般／圓桌：跟進入活動時同一套規則（座位碼含 _T、T、H 開頭＝圓桌） */
+    await Promise.all(_esList.filter(e=>!_esLayout[e.node]).map(e=>
+      fetch(DB_ROOT_URL+'/'+encodeURIComponent(e.node)+'/seats_master2026.json?shallow=true').then(r=>r.json()).then(d=>{
+        const ks=Object.keys(d||{}); _esLayout[e.node]=ks.some(k=>k.includes('_T')||k.startsWith('T')||k.startsWith('H'))?'round':'grid';
+      }).catch(()=>{})));
+    esRender();
   }catch(e){ /* 清單載不到不影響主功能 */ }
 }
 loadRecentEvents();
@@ -1582,7 +1606,7 @@ window.confirmEventSelect = async function() {
   document.getElementById('main-title').textContent = '🎟 ' + eventName;
   document.title = eventName + ' · 座位系統';
   const sub = document.getElementById('header-sub');
-  if (sub) sub.textContent = '資料庫節點: ' + PROJECT_ID + ' · ' + (selectedLayout === 'round' ? '圓桌模式' : '方陣模式');
+  if (sub) sub.textContent = '資料庫節點: ' + PROJECT_ID + ' · ' + (selectedLayout === 'round' ? '圓桌模式' : '一般模式');
 
   document.getElementById('event-select-bg').style.display = 'none';
   document.getElementById('btn-switch-event').style.display = '';
@@ -3377,7 +3401,7 @@ window.rvExportDocPPT = async function () {
 
 let theaterZoom = 1; // 劇院模式縮放倍率，100% = 剛好符合螢幕
 function buildGridVenue(keys, wrap) {
-    document.querySelector('.stage').textContent = 'STAGE / 舞台 (方陣排座模式)';
+    document.querySelector('.stage').textContent = 'STAGE / 舞台 (一般排座模式)';
     document.querySelector('.stage').style.display = '';
     let maxRow = 0; const zoneSet = new Set(), maxSeatPerZone = {};
 
@@ -3481,7 +3505,7 @@ window.openModal = function(code){
   clearLocator();
   modalCode=code;
   const g=asgn[code]||'', occ=occupied[code], tag=tags[code]||'';
-  document.getElementById('m-code').innerHTML=`<span class="bz ${layoutMode==='round'?'bzb':'bza'}">${layoutMode==='round'?'圓桌':'方陣'}</span> 座位 ${code}`;
+  document.getElementById('m-code').innerHTML=`<span class="bz ${layoutMode==='round'?'bzb':'bza'}">${layoutMode==='round'?'圓桌':'一般'}</span> 座位 ${code}`;
   document.getElementById('m-name').textContent=occ?'（佔用中）':g||'（空位）';
   document.getElementById('m-name-view').style.display='';
   document.getElementById('m-name-editor').style.display='none';
@@ -3772,7 +3796,7 @@ function paintZoomUI(){
 function applyTheaterZoom(){
   const vr=document.getElementById('vr');
   const th=document.body.classList.contains('theater');
-  // 圓桌模式座位是固定像素，用 CSS zoom 整體縮放；方陣模式直接重算格子大小（字才不會糊）
+  // 圓桌模式座位是固定像素，用 CSS zoom 整體縮放；一般模式直接重算格子大小（字才不會糊）
   vr.style.zoom=''; // 圓桌模式改由桌位圖本身縮放
   paintZoomUI();
 }
@@ -4178,7 +4202,7 @@ async function processExcelFile(file) {
       Object.entries(roundExtra.emails).forEach(([k, m]) => { const nm = Object.values(newAssign).find(n => ekey(n) === k); if (nm) xlsPut(nm, m, ''); });
       Object.entries(roundExtra.codes).forEach(([cd, nm]) => xlsPut(nm, '', cd));
     }
-    // 本系統匯出的方陣 Excel 會多一張「報到名單」分頁（賓客／Email／報到號碼）
+    // 本系統匯出的一般 Excel 會多一張「報到名單」分頁（賓客／Email／報到號碼）
     if (wb.Sheets['報到名單']) {
       const rr = XLSX.utils.sheet_to_json(wb.Sheets['報到名單'], { header: 1, defval: '' });
       const hi = rr.findIndex(r => r.some(v => String(v).trim() === '賓客'));
@@ -4197,14 +4221,14 @@ async function processExcelFile(file) {
       return;
     }
 
-    // 自動偵測排版模式：座位碼含 _T 或 H 開頭 → 圓桌，否則 → 方陣
+    // 自動偵測排版模式：座位碼含 _T 或 H 開頭 → 圓桌，否則 → 一般
     const sampleCodes = Object.keys(newMaster);
     const isRound = sampleCodes.some(c => c.includes('_T') || /^H\d/.test(c));
     const detectedLayout = isRound ? 'round' : 'grid';
 
     const ok = confirm(
       `解析完成（Sheet: ${sheetName}）\n` +
-      `排版模式：${isRound ? '⭕ 圓桌' : '⬜ 方陣'}\n` +
+      `排版模式：${isRound ? '⭕ 圓桌' : '⬜ 一般'}\n` +
       `座位格局：${totalMaster} 格\n` +
       `賓客資料：${totalAssign} 筆\n` +
       (totalTags > 0 ? `標記資料：${totalTags} 筆\n` : '') +
@@ -4308,7 +4332,7 @@ async function processExcelFile(file) {
     });
     await resetGuestsFromDb();
 
-    showExcelStatus(`✅ 寫入完成！${totalAssign} 筆賓客 / ${totalMaster} 格座位（${isRound ? '圓桌' : '方陣'}模式）` + (conflicts.length ? `；信箱 ${mailSwapped} 位改用 Excel、${conflicts.length - mailSwapped} 位保留原本` : '') + (codeKept ? `；${codeKept} 位維持原本的報到號碼` : ''), 'ok');
+    showExcelStatus(`✅ 寫入完成！${totalAssign} 筆賓客 / ${totalMaster} 格座位（${isRound ? '圓桌' : '一般'}模式）` + (conflicts.length ? `；信箱 ${mailSwapped} 位改用 Excel、${conflicts.length - mailSwapped} 位保留原本` : '') + (codeKept ? `；${codeKept} 位維持原本的報到號碼` : ''), 'ok');
     toast('🎉 座位架構已由 Excel 建立完成！', 'tok');
     shapeAsked[PROJECT_ID] = false; setTimeout(maybeAskShape, 400);
     document.getElementById('layout-modal-bg').classList.remove('show');
@@ -6544,7 +6568,7 @@ window.downloadCardsPPT = async function () {
 };
 
 // ═══════════════ 📨 報到號碼／提醒信寄送 ═══════════════
-// 劇院型（方陣）：一人一封，附他自己的號碼卡。圓桌型：一桌一封（不列同桌名單，只寫桌次），附這桌每個人的號碼卡。
+// 劇院型（一般）：一人一封，附他自己的號碼卡。圓桌型：一桌一封（不列同桌名單，只寫桌次），附這桌每個人的號碼卡。
 // 模板兩組，存在雲端 mail_templates2026/{grid|round}/{1|2}，所有活動、所有同事共用。
 let mailAtts = [];                  // [{ name, type, size, data(base64) }]，只用在這次，不存雲端
 const mailSent = {};                // mail_sent2026：p_<人> / t_<桌> → 產生信件的時間
@@ -7393,7 +7417,7 @@ window.cdResetCardText = async function () {
 })();
 
 // ═══════════════ 📋 名單匯入（自動排座）═══════════════
-// 收集好的名單 Excel（每張格式都不一樣）→ 系統自己找欄位 → 你確認 → 照 Excel 順序排進方陣座位
+// 收集好的名單 Excel（每張格式都不一樣）→ 系統自己找欄位 → 你確認 → 照 Excel 順序排進一般座位
 const RS_FIELDS = [
     ['unitZh', '單位（中）'], ['nameZh', '姓名（中）'], ['titleZh', '職稱（中）'],
     ['unitEn', '單位（英）'], ['nameEn', '姓名（英）'], ['titleEn', '職稱（英）'],
@@ -7547,7 +7571,7 @@ window.rsApply = async function () {
     if (!isAdmin) { toast('請先登入', 'ter'); return; }
     const { out } = rsList(), st = rsSeats(out.length);
     if (!out.length || !st.order.length) { toast('沒有可匯入的名單或沒填每排座位數', 'ter'); return; }
-    if (!confirm('將建立方陣座位：每排 ' + st.zones.join('＋') + '，共 ' + st.rows + ' 排\n照 Excel 順序、前排優先排入 ' + Math.min(out.length, st.order.length) + ' 位賓客' + (out.length > st.order.length ? '（' + (out.length - st.order.length) + ' 位放未分配）' : '') + '。\n\n⚠ 會覆寫「' + PROJECT_ID + '」目前的座位與分配（報到號碼、信箱、號碼卡設定會保留）。\n確定嗎？')) return;
+    if (!confirm('將建立一般座位：每排 ' + st.zones.join('＋') + '，共 ' + st.rows + ' 排\n照 Excel 順序、前排優先排入 ' + Math.min(out.length, st.order.length) + ' 位賓客' + (out.length > st.order.length ? '（' + (out.length - st.order.length) + ' 位放未分配）' : '') + '。\n\n⚠ 會覆寫「' + PROJECT_ID + '」目前的座位與分配（報到號碼、信箱、號碼卡設定會保留）。\n確定嗎？')) return;
     const ZK = 'ABCDEFGH', newMaster = {}, newAssign = {}, newSrch = {};
     st.zones.forEach((c, zi) => { for (let r = 1; r <= st.rows; r++) for (let s = 1; s <= c; s++) newMaster[ZK[zi] + r + '-' + s] = ''; });
     const extra = [];
