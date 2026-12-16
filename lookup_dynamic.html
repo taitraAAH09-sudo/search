@@ -389,7 +389,7 @@ body.dkm .dk-main{background:#2B4A75;color:#fff;}
 
 <div class="header">
   <div class="top-row">
-    <div class="header-tag">TAITRA · Event Lookup · V18</div>
+    <div class="header-tag">TAITRA · Event Lookup · V19</div>
 <div class="sw-col">
     <div class="lang-switch">
       <button type="button" class="lang-btn" data-lang="zh-TW" onclick="setLang('zh-TW')">中文</button>
@@ -1026,6 +1026,9 @@ onValue(ref(db,PROJECT_ID+'/search2026'),snap=>{
   if(loaded) refreshMain();
 });
 
+/* 席次系統座位視窗人工按的「大使館／辦事處」：賓客名稱 → true／false */
+let AMBMARK={};
+onValue(ref(db,PROJECT_ID+'/amb2026'),snap=>{ AMBMARK=snap.val()||{}; if(loaded){ try{ ambPaint(); }catch(e){} if(_lastMain) _lastMain(); } });
 onValue(ref(db,PROJECT_ID+'/tags2026'),snap=>{
   TAGS={};
   const d=snap.val()||{};
@@ -1224,7 +1227,9 @@ function ambCodes(){
   const ambTxt=x=>!DOM_RE.test(x)&&(EMB_RE.test(x)||(OFF_RE.test(x)&&(CTRY_RE.test(x)||/Office in Taipei|Representative Office|Trade Office/i.test(x))));
   const wk=(WIKI||[]).filter(r=>ambTxt([r.titleZh,r.companyZh,r.titleEn,r.companyEn].join(' '))).map(r=>_vnorm(_wnorm(r.nameZh))).filter(n=>n.length>=2&&/[\u4e00-\u9fff]/.test(n));
   const is=t=>!DOM_RE.test(t)&&(ambTxt(t)||(()=>{ const h=_vnorm(_wnorm(t)); return wk.some(n=>h.includes(n)); })());
-  return Object.keys(DATA).filter(c=>DATA[c]&&is(DATA[c]+' '+(SRCH[c]||''))).concat(Object.keys(STAND).filter(k=>is(STAND[k])));
+  const mk=n=>String(n||'').trim().replace(/[.#$\[\]\/\x00-\x1f\x7f]/g,'_').slice(0,700);
+  const pick=(n,t)=>{ const o=AMBMARK[mk(n)]; return (o===true||o===false)?o:is(t); };
+  return Object.keys(DATA).filter(c=>DATA[c]&&pick(DATA[c],DATA[c]+' '+(SRCH[c]||''))).concat(Object.keys(STAND).filter(k=>pick(STAND[k],STAND[k])));
 }
 function ambPaint(){ const l=ambCodes(); const el=document.getElementById('st-amb-sub'); if(el) el.textContent=l.filter(c=>CHECKINS[c]).length+' / '+l.length; }
 window.openAmbList=function(){
