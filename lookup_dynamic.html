@@ -389,7 +389,7 @@ body.dkm .dk-main{background:#2B4A75;color:#fff;}
 
 <div class="header">
   <div class="top-row">
-    <div class="header-tag">TAITRA · Event Lookup · V14</div>
+    <div class="header-tag">TAITRA · Event Lookup · V17</div>
 <div class="sw-col">
     <div class="lang-switch">
       <button type="button" class="lang-btn" data-lang="zh-TW" onclick="setLang('zh-TW')">中文</button>
@@ -397,7 +397,7 @@ body.dkm .dk-main{background:#2B4A75;color:#fff;}
     </div>
     <div class="mode-switch" role="group" aria-label="版面">
       <button type="button" class="mode-btn" data-mode="normal" onclick="setMode('normal')">一般</button>
-      <button type="button" class="mode-btn" data-mode="dash" onclick="setMode('dash')">總控</button>
+      <button type="button" class="mode-btn" data-mode="dash" onclick="setMode('dash')">總控點名</button>
     </div>
     </div>
   </div>
@@ -519,6 +519,7 @@ body.dkm .dk-main{background:#2B4A75;color:#fff;}
     <button class="dt" onclick="openCeremonyList(null,'photo')"><span class="dt-h">合影<em id="dt-p-s"></em></span><b id="dt-p">0 / 0</b><i><u id="dt-p-b" style="background:#E879F9"></u></i></button>
     <button class="dt" onclick="openVenueView('call')"><span class="dt-h">唱名<em id="dt-v-s"></em></span><b id="dt-v">0 / 0</b><i><u id="dt-v-b" style="background:#FBBF24"></u></i></button>
     <div class="dt st"><span class="dt-h">站票<em id="dt-s-s"></em></span><b id="dt-s">0 / 0</b><i><u id="dt-s-b" style="background:#A78BFA"></u></i></div>
+    <button class="dt" onclick="openAmbList()"><span class="dt-h">大使／辦事處<em id="dt-a-s"></em></span><b id="dt-a">0 / 0</b><i><u id="dt-a-b" style="background:#2DD4BF"></u></i></button>
   </div>
   <div class="sum-top"><span class="sum-lbl">整體報到</span><span class="sum-val"><b id="st-checkin">0%</b><span id="st-checkin-sub">0 / 0</span></span></div>
   <div class="sum-bar"><i id="st-bar"></i></div>
@@ -526,6 +527,7 @@ body.dkm .dk-main{background:#2B4A75;color:#fff;}
     <button class="chip" onclick="openCeremonyList(null,'ceremony')">揭幕 <b id="st-ceremony-sub" style="color:#B4232A">0 / 0</b></button>
     <button class="chip" onclick="openCeremonyList(null,'photo')">合影 <b id="st-vphoto-sub" style="color:#9A2CA0">0 / 0</b></button>
     <button class="chip" onclick="openVenueView('call')">唱名 <b id="st-vcall-sub" style="color:#8A5A00">0 / 0</b></button>
+    <button class="chip" onclick="openAmbList()">大使 <b id="st-amb-sub" style="color:#0F766E">0 / 0</b></button>
     <span class="chip st">站票 <b id="st-stand-sub" style="color:#5B3BB0">0 / 0</b></span>
   </div>
   <div class="sum-foot">空位 <span id="st-empty">0</span>・總席數 <span id="st-total">0</span>・點標籤看名單／席次圖</div>
@@ -972,7 +974,7 @@ function updateStats(){
   document.getElementById('st-empty').textContent=empty;
   document.getElementById('st-checkin').textContent=checkinPct+'%';
   document.getElementById('st-checkin-sub').textContent=checkinCount+' / '+filled;
-  document.getElementById('st-bar').style.width=checkinPct+'%'; setTimeout(()=>{ try{ dashPaint(); }catch(e){} },0);
+  document.getElementById('st-bar').style.width=checkinPct+'%'; setTimeout(()=>{ try{ ambPaint(); }catch(e){} try{ dashPaint(); }catch(e){} },0);
   document.getElementById('st-ceremony').textContent=ceremonyPct+'%';
   document.getElementById('st-ceremony-sub').textContent=ceremonyCheckin+' / '+ceremonyTotal;
   const stK=Object.keys(STAND), stIn=stK.filter(c=>CHECKINS[c]).length;
@@ -1216,6 +1218,24 @@ function showUndo(code){
   document.getElementById('undo').classList.add('show');
   clearTimeout(_undoTm); _undoTm=setTimeout(hideUndo,8000);
 }
+const AMB_RE=/大使|辦事處|代表處|使館|Embassy|Ambassador|Representative Office|Trade Office|Office in Taipei/i;
+/* 大使／辦事處：座位文字或搜尋別名本身有寫，或在長官中英一覽表裡這個人的單位、職稱是使館／辦事處 */
+function ambCodes(){
+  const wk=(WIKI||[]).filter(r=>{ const x=[r.titleZh,r.companyZh,r.titleEn,r.companyEn].join(' '); return AMB_RE.test(x)&&!/經濟部|貿易署|外交部|內政部|交通部|文化部|農業部|衛福部|僑委會|國發會|行政院|立法院|總統府|市政府|縣政府|區公所|議會|外貿協會|貿協|TAITRA/i.test(x); }).map(r=>_vnorm(_wnorm(r.nameZh))).filter(n=>n.length>=2&&/[一-鿿]/.test(n));
+  const DOM_RE=/經濟部|貿易署|外交部|內政部|交通部|文化部|農業部|衛福部|僑委會|國發會|行政院|立法院|總統府|市政府|縣政府|區公所|議會|外貿協會|貿協|TAITRA/i;   /* 國內單位的辦事處不算 */
+  const is=t=>!DOM_RE.test(t)&&(AMB_RE.test(t)||(()=>{ const h=_vnorm(_wnorm(t)); return wk.some(n=>h.includes(n)); })());
+  return Object.keys(DATA).filter(c=>DATA[c]&&is(DATA[c]+' '+(SRCH[c]||''))).concat(Object.keys(STAND).filter(k=>is(STAND[k])));
+}
+function ambPaint(){ const l=ambCodes(); const el=document.getElementById('st-amb-sub'); if(el) el.textContent=l.filter(c=>CHECKINS[c]).length+' / '+l.length; }
+window.openAmbList=function(){
+  if(!loaded) return;
+  const card=c=>{ const p=parseSeatCode(c), nm=nameOf(c), done=CHECKINS[c];
+    return `<div class="result-card ${done?'is-checked':''} ${p.stand?'is-stand':''}"><div class="seat-badge badge-${p.color}"><div class="badge-zone">${p.badgeTop}</div><div class="badge-seat">${p.badgeBot}</div></div><div class="card-info"><div class="card-name">${escH(nm)}</div><div class="card-seat${p.stand?' stand':''}">${p.seatLine}</div></div><button class="checkin-btn ${done?'done':''}" onclick="toggleCheckin('${c}',${!done})">${done?t('btn_checked'):t('btn_checkin')}</button></div>`; };
+  const r=()=>{ _lastMain=r; const l=ambCodes(), out=l.filter(c=>!CHECKINS[c]), inn=l.filter(c=>CHECKINS[c]);
+    document.getElementById('main').innerHTML=`<div class="cer-bar"><span class="cer-tab on" style="cursor:default;">大使／辦事處</span><span style="font-family:'DM Mono',monospace;font-size:11.5px;color:var(--ink-2);">已報到 ${inn.length} / ${l.length}</span><button class="cer-back" onclick="backToSearch()">${t('cer_back')}</button></div>`+
+      (l.length?`<div class="result-count">還沒報到在前、已報到在後</div><div class="result-list">${out.concat(inn).map(card).join('')}</div>`:'<div class="no-result">這場沒有找到大使或辦事處的貴賓</div>'); };
+  r(); window.scrollTo({top:0,behavior:'smooth'});
+};
 let DASH=(function(){ try{ return localStorage.getItem('lookup_mode')==='dash'; }catch(e){ return false; } })();
 function paintModeBtns(){ document.body.classList.toggle('dkm',DASH); document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('on',(b.dataset.mode==='dash')===DASH)); }
 window.setMode=function(m){ DASH=(m==='dash'); try{ localStorage.setItem('lookup_mode',DASH?'dash':'normal'); }catch(e){} paintModeBtns(); try{ dashPaint(); }catch(e){} if(loaded){ if(_lastMain) _lastMain(); else doSearch(); } };
@@ -1227,7 +1247,7 @@ function dashPaint(){
   const arc=document.getElementById('dash-arc'); arc.setAttribute('stroke-dasharray',(pct*2.765).toFixed(1)+' 277'); arc.style.opacity=pct?1:0;
   document.getElementById('dash-n').textContent=a+' / '+b;
   document.getElementById('dash-left').innerHTML=b-a>0?'還有 <b>'+(b-a)+' 位</b>未到':'全部到齊';
-  [['dt-c','st-ceremony-sub'],['dt-p','st-vphoto-sub'],['dt-v','st-vcall-sub'],['dt-s','st-stand-sub']].forEach(([d,sid])=>{
+  [['dt-c','st-ceremony-sub'],['dt-p','st-vphoto-sub'],['dt-v','st-vcall-sub'],['dt-s','st-stand-sub'],['dt-a','st-amb-sub']].forEach(([d,sid])=>{
     const [x,y]=ab(sid); document.getElementById(d).textContent=x+' / '+y;
     document.getElementById(d+'-b').style.width=(y?Math.round(x/y*100):0)+'%';
     const st=document.getElementById(d+'-s');
@@ -1928,7 +1948,7 @@ const _wikiApp=initializeApp({
 },'vip-wiki');
 const wdb=getFirestore(_wikiApp);
 onSnapshot(collection(wdb,'officers'),snap=>{
-  WIKI=snap.docs.map(d=>({id:d.id,nameZh:d.data().nameZh||'',nameEn:d.data().nameEn||'',photo:d.data().photo||null}));
+  WIKI=snap.docs.map(d=>({id:d.id,nameZh:d.data().nameZh||'',nameEn:d.data().nameEn||'',photo:d.data().photo||null,companyZh:d.data().companyZh||'',titleZh:d.data().titleZh||'',companyEn:d.data().companyEn||'',titleEn:d.data().titleEn||''})); try{ ambPaint(); }catch(e){}
   WIKI_READY=true; WIKI_ERR=false; _wikiCache={};
   if(loaded) refreshMain();
   if(_wkOpen()) wikiAdminSearch();
