@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>座位查詢</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@400;500;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
@@ -14,7 +14,7 @@
   --gold: #8B6914; --gold-light: #FBF5E6;
   --red: #B33A2A;
 }
-body { font-family:"Noto Serif TC",serif; background:var(--bg); color:var(--ink); min-height:100vh; -webkit-font-smoothing:antialiased; }
+body { font-family:"Noto Sans TC",sans-serif; padding-bottom:96px; background:var(--bg); color:var(--ink); min-height:100vh; -webkit-font-smoothing:antialiased; }
 
 .header { background:var(--accent); padding:20px 20px 16px; position:sticky; top:0; z-index:50; box-shadow:0 2px 12px rgba(0,0,0,0.15); }
 .header-tag { font-family:"DM Mono",monospace; font-size:9px; letter-spacing:2px; color:rgba(255,255,255,0.55); text-transform:uppercase; margin-bottom:4px; }
@@ -272,13 +272,71 @@ textarea.wk-input { min-height:76px; resize:vertical; line-height:1.6; }
 .wk-src { font-family:"DM Mono",monospace; font-size:9px; padding:1px 5px; border-radius:20px; background:rgba(255,255,255,0.16); opacity:.8; }
 
 .footer { text-align:center; padding:20px; font-family:"DM Mono",monospace; font-size:10px; color:var(--ink-3); border-top:1px solid var(--rule); margin-top:8px; letter-spacing:.5px; }
+
+/* 新版面 */
+.sum{margin:14px 14px 0;background:#fff;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--rule);}
+.sum-top{display:flex;justify-content:space-between;align-items:baseline;}
+.sum-lbl{font-size:13px;font-weight:700;}
+.sum-val{font-family:"DM Mono",monospace;font-size:13px;color:var(--ink-3);display:flex;gap:10px;align-items:baseline;}
+.sum-val b{font-size:20px;color:var(--green);}
+.sum-bar{height:8px;border-radius:4px;background:#E6E2DA;overflow:hidden;}
+.sum-bar i{display:block;height:100%;width:0;background:var(--green);transition:width .4s;}
+.sum-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.chip{border:1px solid #E3DED4;background:#FBFAF7;border-radius:999px;padding:7px 11px;font:inherit;font-size:12.5px;color:var(--ink);cursor:pointer;}
+.chip b{font-family:"DM Mono",monospace;font-weight:500;margin-left:2px;}
+.chip.st{cursor:default;}
+.chip:not(.st):hover{border-color:var(--accent);}
+.sum-foot{font-size:11px;color:var(--ink-3);}
+.tools{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:10px;}
+.tools button{flex:1 1 auto;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:9px;padding:8px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;}
+.search-input{height:52px;font-size:17px!important;border-radius:14px!important;}
+.card-no{display:inline-block;margin-top:4px;font-family:"DM Mono",monospace;font-size:12px;color:var(--accent);background:var(--accent-light);border-radius:6px;padding:1px 7px;}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:10px;padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--rule);}
+.dk{flex:1;height:52px;border:1.5px solid var(--accent);border-radius:14px;background:#fff;color:var(--accent);font:inherit;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;}
+.dk-main{background:var(--accent);color:#fff;}
+.undo{position:fixed;left:0;right:0;bottom:0;z-index:61;display:none;align-items:center;gap:10px;background:#E4F1E9;border-top:2px solid var(--green);padding:14px 16px calc(18px + env(safe-area-inset-bottom));min-height:76px;box-sizing:border-box;}
+.undo.show{display:flex;}
+.undo-ok{width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.undo-t{flex:1;font-size:13.5px;color:#17643C;}
+.undo button{border:none;background:none;font:inherit;font-size:14px;font-weight:700;color:#17643C;text-decoration:underline;cursor:pointer;padding:6px;}
+.big{background:#fff;border-radius:20px;overflow:hidden;border:1px solid var(--rule);margin:4px 16px 14px;}
+.big-seat{background:var(--accent);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;}
+.big-seat.stand{background:#5B3BB0;}
+.big-cap{font-size:12px;color:rgba(255,255,255,.75);letter-spacing:2px;}
+.big-z{font-family:"Noto Serif TC",serif;font-weight:900;font-size:40px;line-height:1.1;}
+.big-rs{font-family:"Noto Serif TC",serif;font-weight:900;font-size:26px;line-height:1.15;text-align:right;}
+.big-hint{font-size:12px;color:rgba(255,255,255,.8);text-align:right;margin-top:2px;}
+.big-body{padding:18px 20px;display:flex;gap:16px;align-items:center;}
+.big-ph{width:96px;height:120px;border-radius:14px;background:#E9EEF5;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#9AA9BD;font-size:40px;}
+.big-ph img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;}
+.big-nm{font-size:24px;font-weight:900;line-height:1.25;}
+.big-org{font-size:14px;color:var(--ink-2);margin-top:4px;}
+.big-tags{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center;}
+.big-tags span{font-size:12px;font-weight:700;color:#fff;border-radius:6px;padding:2px 8px;}
+.big-tags .card-no{margin-top:0;}
+.big-btn{display:block;width:calc(100% - 40px);margin:0 20px 20px;height:64px;border:none;border-radius:16px;background:var(--green);color:#fff;font:inherit;font-size:22px;font-weight:900;letter-spacing:4px;cursor:pointer;}
+.big-btn.done{background:#fff;color:var(--green);border:2px solid var(--green);font-size:18px;letter-spacing:1px;}
+/* 電腦：左欄統計、右欄結果，搜尋列置中 */
+@media (min-width:900px){
+  body{padding-bottom:0;}
+  .dock{display:none;}
+  .header{padding-left:max(24px,calc((100% - 1200px) / 2));padding-right:max(24px,calc((100% - 1200px) / 2));}
+  .wrap{display:grid;grid-template-columns:320px minmax(0,1fr);gap:24px;max-width:1200px;margin:0 auto;padding:20px 24px;box-sizing:border-box;align-items:start;}
+  .sum{margin:0;}
+  #main{min-width:0;}
+  .result-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0 0 32px;}
+  .result-count{padding-left:0!important;}
+  .big{max-width:640px;margin:4px 0 14px;}
+  .cer-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));padding:8px 0 36px;}
+  .undo{left:auto;right:24px;bottom:24px;width:440px;border:1px solid #BFDFCB;border-radius:14px;min-height:0;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.15);}
+}
 </style>
 </head>
 <body>
 
 <div class="header">
   <div class="top-row">
-    <div class="header-tag">TAITRA · Event Lookup · V9</div>
+    <div class="header-tag">TAITRA · Event Lookup · V11</div>
     <div class="lang-switch">
       <button type="button" class="lang-btn" data-lang="zh-TW" onclick="setLang('zh-TW')">中文</button>
       <button type="button" class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
@@ -292,30 +350,10 @@ textarea.wk-input { min-height:76px; resize:vertical; line-height:1.6; }
   <div class="search-wrap">
     <span class="s-icon">🔍</span>
     <input type="text" class="search-input" id="search"
-      data-i18n-ph="search_ph" placeholder="搜尋姓名、單位或座位編號…（可用空格分隔多個關鍵字）"
+      data-i18n-ph="search_ph" placeholder="搜尋姓名、單位、座位或報到號碼"
       oninput="doSearch()" autocomplete="off"
       autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search" />
     <button class="clear-btn" id="clear-btn" onclick="clearSearch()">✕</button>
-  </div>
-  <button class="scan-btn2" data-i18n="btn_scan" onclick="startScan()">📷 相機掃描名牌／名片 找座位</button>
-  <button class="scan-btn2" data-i18n="btn_badge_admin" style="margin-top:8px;opacity:.85;" onclick="openBadgeAdmin()">🏷️ 建立證件編號對照表</button>
-  <button class="scan-btn2" data-i18n="btn_wiki_admin" style="margin-top:8px;opacity:.85;" onclick="openWikiAdmin()">👤 貴賓聯絡人／照片管理</button>
-  <input type="file" id="scan-input" accept="image/*" capture="environment" style="display:none"
-    onchange="handleScanFile(this.files[0])">
-</div>
-
-<div id="scan-overlay">
-  <div class="spinner"></div>
-  <div id="scan-status" data-i18n="scan_preparing">準備中…</div>
-</div>
-
-<div id="cam-overlay">
-  <video id="cam-video" autoplay playsinline muted></video>
-  <div class="cam-frame"><div class="scanline"></div></div>
-  <div class="cam-hint" data-i18n-html="cam_hint">只需框住<b>姓名</b>那一行即可，不用整張證件、靠近對正、避免反光</div>
-  <div class="cam-btns">
-    <button class="cam-cancel" data-i18n="cam_cancel" onclick="stopCamera()">✕ 取消</button>
-    <button class="cam-shoot" data-i18n="cam_shoot" onclick="captureFrame()">📸 辨識框內文字</button>
   </div>
 </div>
 
@@ -411,55 +449,31 @@ textarea.wk-input { min-height:76px; resize:vertical; line-height:1.6; }
   </div>
 </div>
 
-<div class="stats-bar" id="stats-bar" style="display:none">
-  <div class="stat">
-    <div class="stat-num" id="st-checkin" style="color:var(--green);">0%</div>
-    <div class="stat-lbl" data-i18n="stat_checkin">整體報到率</div>
-    <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--ink-3);margin-top:2px;" id="st-checkin-sub">0 / 0</div>
+<div class="wrap">
+<div class="sum" id="stats-bar" style="display:none">
+  <div class="sum-top"><span class="sum-lbl">整體報到</span><span class="sum-val"><b id="st-checkin">0%</b><span id="st-checkin-sub">0 / 0</span></span></div>
+  <div class="sum-bar"><i id="st-bar"></i></div>
+  <div class="sum-chips">
+    <button class="chip" onclick="openCeremonyList(null,'ceremony')">揭幕 <b id="st-ceremony-sub" style="color:#B4232A">0 / 0</b></button>
+    <button class="chip" onclick="openCeremonyList(null,'photo')">合影 <b id="st-vphoto-sub" style="color:#9A2CA0">0 / 0</b></button>
+    <button class="chip" onclick="openVenueView('call')">唱名 <b id="st-vcall-sub" style="color:#8A5A00">0 / 0</b></button>
+    <span class="chip st">站票 <b id="st-stand-sub" style="color:#5B3BB0">0 / 0</b></span>
   </div>
-  <div class="stat clickable" onclick="openCeremonyList(null,'ceremony')">
-    <div class="stat-num" id="st-ceremony" style="color:#DC2626;">0%</div>
-    <div class="stat-lbl" data-i18n="stat_ceremony">合影貴賓報到率</div>
-    <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--ink-3);margin-top:2px;" id="st-ceremony-sub">0 / 0</div>
-    <div class="stat-tap" data-i18n="stat_tap">👆 點我看名單</div>
-  </div>
-  <div class="stat clickable" onclick="openCeremonyList(null,'photo')">
-    <div class="stat-num" id="st-vphoto" style="color:#C026D3;">0%</div>
-    <div class="stat-lbl" data-i18n="stat_vphoto">合影貴賓報到率</div>
-    <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--ink-3);margin-top:2px;" id="st-vphoto-sub">0 / 0</div>
-    <div class="stat-tap" data-i18n="stat_tap">👆 點我看名單</div>
-  </div>
-  <div class="stat clickable" onclick="openVenueView('call')">
-    <div class="stat-num" id="st-vcall" style="color:#CA8A04;">0%</div>
-    <div class="stat-lbl" data-i18n="stat_vcall">唱名貴賓報到率</div>
-    <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--ink-3);margin-top:2px;" id="st-vcall-sub">0 / 0</div>
-    <div class="stat-tap" data-i18n="stat_tap_map">🗺 看全場席次圖</div>
-  </div>
-  <div class="stat">
-    <div class="stat-num" id="st-stand" style="color:#6D28D9;">0%</div>
-    <div class="stat-lbl" data-i18n="stat_stand">站票報到</div>
-    <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--ink-3);margin-top:2px;" id="st-stand-sub">0 / 0</div>
-  </div>
-  <div class="stat">
-    <div class="stat-num" id="st-empty" style="color:var(--gold);">0</div>
-    <div class="stat-lbl" data-i18n="stat_empty">空位數</div>
-  </div>
-  <div class="stat">
-    <div class="stat-num" id="st-total" style="color:var(--accent);">0</div>
-    <div class="stat-lbl" data-i18n="stat_total">總席數</div>
-  </div>
-</div>
-
-<div style="padding:0 16px 14px;background:var(--white);border-bottom:1px solid var(--rule);">
-  <button data-i18n="btn_report" onclick="exportCheckinReport()"
-    style="width:100%;padding:13px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Noto Serif TC',serif;display:flex;align-items:center;justify-content:center;gap:8px;">
-    📋 一鍵生成報到報告表
-  </button>
+  <div class="sum-foot">空位 <span id="st-empty">0</span>・總席數 <span id="st-total">0</span>・點標籤看名單／席次圖</div>
+  <div class="tools"><button onclick="openBadgeAdmin()">🏷️ 證件編號對照</button><button onclick="openWikiAdmin()">👤 照片／聯絡方式</button><button onclick="exportCheckinReport()">📋 報到報告</button></div>
+  <span hidden id="st-ceremony"></span><span hidden id="st-vphoto"></span><span hidden id="st-vcall"></span><span hidden id="st-stand"></span>
 </div>
 
 <div id="main">
   <div class="hint"><div class="hint-icon">⏳</div><div data-i18n="loading">載入資料中…</div></div>
 </div>
+
+</div>
+<div class="dock">
+  <button class="dk dk-main" onclick="openCeremonyList(null,'ceremony')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.5-5.2 6.5-5.2s5.7 1.6 6.5 5.2M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .6 3.2 2.3 3.5 5.2"/></svg>揭幕名單</button>
+  <button class="dk" onclick="openVenueView('call')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>全場席次圖</button>
+</div>
+<div class="undo" id="undo"><span class="undo-ok">✓</span><span class="undo-t" id="undo-t"></span><button onclick="undoCheckin()">復原</button></div>
 
 <div class="footer" id="footer" data-i18n="footer_default">TAITRA · 座位查詢系統</div>
 
@@ -471,7 +485,7 @@ const I18N = {
 "zh-TW":{
   doc_title_suffix:"座位查詢",
   conn_connecting:"連線中…", conn_ok:"已連線 · 即時同步", conn_err:"連線失敗", conn_waiting:"等待活動參數",
-  search_ph:"搜尋姓名、單位或座位編號…（可用空格分隔多個關鍵字）",
+  search_ph:"搜尋姓名、單位、座位或報到號碼",
   btn_scan:"📷 相機掃描名牌／名片 找座位",
   btn_badge_admin:"🏷️ 建立證件編號對照表",
   btn_report:"📋 一鍵生成報到報告表",
@@ -514,14 +528,14 @@ const I18N = {
   cer_back:"← 回搜尋",
   cer_none_out:"🎉 合影貴賓全部到齊",
   cer_title_c:"🎖 揭幕貴賓", cer_empty_c:"這場活動還沒有標記揭幕貴賓（請到席次圖系統標記）",
-  cer_map_title_c:"🗺 揭幕貴賓座位方陣", cer_none_out_c:"🎉 揭幕貴賓全部到齊", cer_none_in_c:"目前還沒有揭幕貴賓報到",
+  cer_map_title_c:"🗺 揭幕貴賓座位圖", cer_none_out_c:"🎉 揭幕貴賓全部到齊", cer_none_in_c:"目前還沒有揭幕貴賓報到",
   cer_none_in:"目前還沒有合影貴賓報到",
   cer_empty:"這場活動還沒有標記任何合影貴賓（請到席次圖系統標記）",
   cer_arrived:"已報到",
   cer_same_name:n=>`⚠ 資料庫同名 ${n} 位，請確認照片`,
   cer_fuzzy_match:"⚠ 姓名模糊比對，請確認照片是否正確",
   cer_addphoto:"✎ 照片／聯絡",
-  cer_map_title:"🗺 合影貴賓座位方陣",
+  cer_map_title:"🗺 合影貴賓座位圖",
   cer_map_hint:"只供檢視（報到請按下面照片卡）／可左右拉動，右邊 − ＋ 每次調 10%，這支手機會記住",
   cer_map_sz_s:"縮小 10%", cer_map_sz_l:"放大 10%", cer_map_sz_r:"點一下回到 100%",
   cer_map_on:"已報到",
@@ -563,7 +577,7 @@ const I18N = {
   loading:"載入資料中…", footer_default:"TAITRA · 座位查詢系統", last_sync:"最後同步",
   err_no_event_title:"缺少活動參數",
   err_no_event_msg:"請從前台系統點擊「🔍 手機查詢」按鈕進入，<br>或確認網址包含 ?event=活動代碼",
-  hint_search:"輸入姓名、單位或座位編號<br>即可查詢",
+  hint_search:"輸入姓名、單位、座位或報到號碼<br>即可查詢",
   res_count:n=>`找到 ${n} 筆結果`,
   res_none:kw=>`🔍 找不到「${kw}」相關座位`,
   lbl_seat_code:"座位編號：", lbl_empty_seat:"（空位）",
@@ -890,6 +904,7 @@ function updateStats(){
   document.getElementById('st-empty').textContent=empty;
   document.getElementById('st-checkin').textContent=checkinPct+'%';
   document.getElementById('st-checkin-sub').textContent=checkinCount+' / '+filled;
+  document.getElementById('st-bar').style.width=checkinPct+'%';
   document.getElementById('st-ceremony').textContent=ceremonyPct+'%';
   document.getElementById('st-ceremony-sub').textContent=ceremonyCheckin+' / '+ceremonyTotal;
   const stK=Object.keys(STAND), stIn=stK.filter(c=>CHECKINS[c]).length;
@@ -1074,6 +1089,7 @@ window.doSearch=function(){
   const kwE=terms.map(esc).join('|');
   const re=new RegExp(`(${kwE})`,'gi');
 
+  if(results.length===1){ main.innerHTML=bigCard(results[0][0],results[0][1]); return; }
   let html=`<div class="result-count">${t('res_count',results.length)}</div><div class="result-list">`;
   results.forEach(([code,name])=>{
     const p=parseSeatCode(code);
@@ -1088,7 +1104,7 @@ window.doSearch=function(){
       <div class="card-info">
         <div class="card-name">${hn}${badgeSeatHits[code]?`<span class="match-tag high">🏷️ ${badgeSeatHits[code]}</span>`:''}</div>${(()=>{const al=srchLines(code,name,terms);return al.length?`<div class="card-alt">${al.map(l=>escH(l).replace(re,'<mark>$1</mark>')).join('\n')}</div>`:'';})()}
         <div class="card-seat${p.stand?' stand':''}">${p.seatLine}</div>
-        ${p.sub?`<div class="card-zone">${escH(p.sub)}</div>`:''}
+        ${p.sub?`<div class="card-zone">${escH(p.sub)}</div>`:''}${noOf(code)?`<span class="card-no">報到號碼 ${escH(noOf(code))}</span>`:''}
       </div>
       <button class="checkin-btn ${CHECKINS[code]?'done':''}"
         onclick="toggleCheckin('${code}',${!CHECKINS[code]})">
@@ -1100,7 +1116,40 @@ window.doSearch=function(){
   main.innerHTML=html;
 };
 
+function noOf(c){ const n=nameOf(c); if(!n) return ''; const k=Object.keys(BADGE_MAP).find(b=>BADGE_MAP[b]===n); return k||''; }
+function bigCard(code,name){
+  const p=parseSeatCode(code), done=CHECKINS[code], v=findVip(name);
+  const m=code.match(/^([A-Za-z]+)(\d+)-(\d+)$/);
+  let top;
+  if(p.stand) top=`<div><div class="big-cap">座位</div><div class="big-z">站票</div></div><div class="big-hint">這位沒有座位</div>`;
+  else if(m) top=`<div><div class="big-cap">座位</div><div class="big-z">${m[1]} 區</div></div><div><div class="big-rs">${m[2]} 排 ${m[3]} 席</div><div class="big-hint">從舞台往後第 ${m[2]} 排，左起第 ${m[3]} 位</div></div>`;
+  else top=`<div><div class="big-cap">座位</div><div class="big-rs" style="text-align:left">${escH(p.seatLine)}</div>${p.sub?`<div class="big-hint" style="text-align:left">${escH(p.sub)}</div>`:''}</div>`;
+  const lines=String(name||'').split(/\n/).map(x=>x.trim()).filter(Boolean);
+  let nm=lines.length>1?lines[lines.length-1]:(lines[0]||t('lbl_empty_seat')), org=lines.length>1?lines.slice(0,-1).join(' '):'';
+  if(lines.length===1){ const tk=nm.split(/[\s　]+/).filter(Boolean); if(tk.length>=3&&/[一-鿿]/.test(tk[tk.length-2])){ org=tk.slice(0,-2).join(' '); nm=tk.slice(-2).join(' '); } }
+  const lv=tagLv(code), TC={ceremony:'#B4232A',photo:'#9A2CA0',call:'#8A5A00'};
+  const no=noOf(code);
+  const tags=['ceremony','photo','call'].filter(k=>TAG_LV[k]<=lv).map(k=>`<span style="background:${TC[k]}">${t('vm_tag_'+k)}</span>`).join('')+(no?`<b class="card-no">報到號碼 ${escH(no)}</b>`:'');
+  const i=ctx({name});
+  const ph=v&&v.photo?`<img src="${v.photo}" alt="" onclick="showPhotoView(${i})">`:'👤';
+  return `<div class="result-count">${t('res_count',1)}</div><div class="big">
+    <div class="big-seat${p.stand?' stand':''}">${top}</div>
+    <div class="big-body"><div class="big-ph">${ph}</div><div style="min-width:0"><div class="big-nm">${escH(nm)}</div>${org?`<div class="big-org">${escH(org)}</div>`:''}${tags?`<div class="big-tags">${tags}</div>`:''}</div></div>
+    ${name?`<button class="big-btn${done?' done':''}" onclick="toggleCheckin('${code}',${!done})">${done?'✓ 已報到 '+(done.time||'')+'（再按取消）':'報到'}</button>`:''}
+  </div>`;
+}
+let _undoCode=null, _undoTm=null;
+window.undoCheckin=function(){ const c=_undoCode; hideUndo(); if(c) toggleCheckin(c,false); };
+function hideUndo(){ _undoCode=null; clearTimeout(_undoTm); document.getElementById('undo').classList.remove('show'); }
+function showUndo(code){
+  _undoCode=code; const nm=String(nameOf(code)||'').split(/\n/).pop();
+  const p=parseSeatCode(code);
+  document.getElementById('undo-t').textContent='剛剛報到：'+nm+'（'+(p.stand?'站票':p.seatLine)+'）';
+  document.getElementById('undo').classList.add('show');
+  clearTimeout(_undoTm); _undoTm=setTimeout(hideUndo,8000);
+}
 window.toggleCheckin=async function(code, checkIn){
+  if(checkIn) showUndo(code); else if(_undoCode===code) hideUndo();
   const now=new Date();
   const time=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
   const url=`${CK_URL}/${encodeURIComponent(PROJECT_ID)}/checkins2026/${encodeURIComponent(code)}.json`;
@@ -1726,7 +1775,7 @@ function renderScanResults(text){
       <div class="card-info">
         <div class="card-name">${hn}${tag}</div>
         <div class="card-seat${p.stand?' stand':''}">${p.seatLine}</div>
-        ${p.sub?`<div class="card-zone">${escH(p.sub)}</div>`:''}
+        ${p.sub?`<div class="card-zone">${escH(p.sub)}</div>`:''}${noOf(code)?`<span class="card-no">報到號碼 ${escH(noOf(code))}</span>`:''}
       </div>
       <button class="checkin-btn ${CHECKINS[code]?'done':''}"
         onclick="toggleCheckin('${code}',${!CHECKINS[code]})">
