@@ -330,16 +330,73 @@ textarea.wk-input { min-height:76px; resize:vertical; line-height:1.6; }
   .cer-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));padding:8px 0 36px;}
   .undo{left:auto;right:24px;bottom:24px;width:440px;border:1px solid #BFDFCB;border-radius:14px;min-height:0;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.15);}
 }
+
+/* 版面切換 */
+.sw-col{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;}
+.mode-switch{display:flex;background:rgba(255,255,255,0.14);border-radius:999px;padding:2px;}
+.mode-btn{border:none;background:transparent;color:rgba(255,255,255,0.7);font-size:11.5px;padding:4px 12px;border-radius:999px;cursor:pointer;font-family:inherit;}
+.mode-btn.on{background:rgba(255,255,255,0.92);color:var(--accent);font-weight:700;}
+.dash,.dash-tiles{display:none;}
+/* 總控：深色儀表板 */
+body.dkm{background:#0E1B2E;color:#E8EEF6;}
+body.dkm .header{background:#0E1B2E;box-shadow:none;border-bottom:1px solid #1E3150;}
+body.dkm .mode-btn.on{color:#0E1B2E;}
+body.dkm .sum{background:transparent;border:none;padding:0;gap:12px;}
+body.dkm .sum-top,body.dkm .sum-bar,body.dkm .sum-chips,body.dkm .sum-foot{display:none;}
+body.dkm .dash{display:flex;align-items:center;gap:18px;background:#16273F;border-radius:18px;padding:16px;}
+body.dkm .dash-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.dash-ring{position:relative;width:104px;height:104px;flex-shrink:0;}
+.dash-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"DM Mono",monospace;font-size:24px;color:#fff;}
+.dash-l{font-size:13px;color:#9FB2CB;}
+.dash-n{font-family:"DM Mono",monospace;font-size:26px;color:#fff;margin:4px 0;}
+.dash-l b{color:#FBBF24;}
+.dt{background:#16273F;border:none;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;text-align:left;color:#E8EEF6;font:inherit;cursor:pointer;}
+.dt.st{cursor:default;}
+.dt:not(.st):hover{background:#1C3150;}
+.dt-h{display:flex;justify-content:space-between;font-size:12.5px;color:#9FB2CB;}
+.dt-h em{font-style:normal;}
+.dt b{font-family:"DM Mono",monospace;font-size:20px;font-weight:500;}
+.dt i{display:block;height:5px;border-radius:3px;background:#24395A;overflow:hidden;}
+.dt u{display:block;height:100%;width:0;border-radius:3px;}
+body.dkm .tools{border-top-color:#24395A;}
+body.dkm .tools button{background:#16273F;color:#BFD3EA;border-color:#2B4A75;}
+body.dkm .result-count,body.dkm .hint{color:#9FB2CB;}
+body.dkm .result-card{background:#16273F;border-color:#24395A;box-shadow:none;}
+body.dkm .card-name{color:#fff;}
+body.dkm .card-seat{color:#8FB8E8;}
+body.dkm .card-zone,body.dkm .card-alt{color:#9FB2CB;}
+body.dkm .big{border-color:#24395A;background:#16273F;}
+body.dkm .big-nm{color:#fff;}
+body.dkm .big-org{color:#9FB2CB;}
+body.dkm .big-ph{background:#24395A;}
+body.dkm .footer{background:#0E1B2E;color:#55698A;border-top-color:#1E3150;}
+body.dkm .dock{background:#0E1B2E;border-top-color:#1E3150;}
+body.dkm .dk{background:#16273F;color:#BFD3EA;border-color:#2B4A75;}
+body.dkm .dk-main{background:#2B4A75;color:#fff;}
+.dash-list-h{display:flex;justify-content:space-between;align-items:baseline;padding:16px 16px 8px;font-size:13px;color:#9FB2CB;}
+.dash-list-h b{color:#FBBF24;font-size:15px;}
+.dash-row{display:flex;align-items:center;gap:12px;background:#16273F;border-radius:12px;padding:10px 12px;margin:0 16px 8px;}
+.dash-row .c{font-family:"DM Mono",monospace;font-size:13px;color:#FBBF24;min-width:52px;}
+.dash-row .n{flex:1;min-width:0;font-size:15px;font-weight:700;color:#fff;}
+.dash-row .n small{display:block;font-size:11.5px;font-weight:400;color:#9FB2CB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dash-row button{height:38px;padding:0 14px;border:none;border-radius:9px;background:#1F7A4A;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;}
+@media (min-width:900px){ .dash-row{margin:0 0 8px;} .dash-list-h{padding:0 0 10px;} body.dkm .dash-tiles{grid-template-columns:repeat(2,minmax(0,1fr));} }
 </style>
 </head>
 <body>
 
 <div class="header">
   <div class="top-row">
-    <div class="header-tag">TAITRA · Event Lookup · V11</div>
+    <div class="header-tag">TAITRA · Event Lookup · V13</div>
+<div class="sw-col">
     <div class="lang-switch">
       <button type="button" class="lang-btn" data-lang="zh-TW" onclick="setLang('zh-TW')">中文</button>
       <button type="button" class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+    </div>
+    <div class="mode-switch" role="group" aria-label="版面">
+      <button type="button" class="mode-btn" data-mode="normal" onclick="setMode('normal')">一般</button>
+      <button type="button" class="mode-btn" data-mode="dash" onclick="setMode('dash')">總控</button>
+    </div>
     </div>
   </div>
   <div class="header-title" id="event-title">座位查詢系統</div>
@@ -451,6 +508,16 @@ textarea.wk-input { min-height:76px; resize:vertical; line-height:1.6; }
 
 <div class="wrap">
 <div class="sum" id="stats-bar" style="display:none">
+  <div class="dash">
+    <div class="dash-ring"><svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="44" fill="none" stroke="#24395A" stroke-width="12"/><circle id="dash-arc" cx="52" cy="52" r="44" fill="none" stroke="#4ADE80" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 277" transform="rotate(-90 52 52)"/></svg><b id="dash-pct">0%</b></div>
+    <div class="dash-sum"><div class="dash-l">整體報到</div><div class="dash-n" id="dash-n">0 / 0</div><div class="dash-l" id="dash-left"></div></div>
+  </div>
+  <div class="dash-tiles">
+    <button class="dt" onclick="openCeremonyList(null,'ceremony')"><span class="dt-h">揭幕<em id="dt-c-s"></em></span><b id="dt-c">0 / 0</b><i><u id="dt-c-b" style="background:#F87171"></u></i></button>
+    <button class="dt" onclick="openCeremonyList(null,'photo')"><span class="dt-h">合影<em id="dt-p-s"></em></span><b id="dt-p">0 / 0</b><i><u id="dt-p-b" style="background:#E879F9"></u></i></button>
+    <button class="dt" onclick="openVenueView('call')"><span class="dt-h">唱名<em id="dt-v-s"></em></span><b id="dt-v">0 / 0</b><i><u id="dt-v-b" style="background:#FBBF24"></u></i></button>
+    <div class="dt st"><span class="dt-h">站票<em id="dt-s-s"></em></span><b id="dt-s">0 / 0</b><i><u id="dt-s-b" style="background:#A78BFA"></u></i></div>
+  </div>
   <div class="sum-top"><span class="sum-lbl">整體報到</span><span class="sum-val"><b id="st-checkin">0%</b><span id="st-checkin-sub">0 / 0</span></span></div>
   <div class="sum-bar"><i id="st-bar"></i></div>
   <div class="sum-chips">
@@ -473,7 +540,6 @@ textarea.wk-input { min-height:76px; resize:vertical; line-height:1.6; }
   <button class="dk dk-main" onclick="openCeremonyList(null,'ceremony')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.5-5.2 6.5-5.2s5.7 1.6 6.5 5.2M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .6 3.2 2.3 3.5 5.2"/></svg>揭幕名單</button>
   <button class="dk" onclick="openVenueView('call')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>全場席次圖</button>
 </div>
-<div class="undo" id="undo"><span class="undo-ok">✓</span><span class="undo-t" id="undo-t"></span><button onclick="undoCheckin()">復原</button></div>
 
 <div class="footer" id="footer" data-i18n="footer_default">TAITRA · 座位查詢系統</div>
 
@@ -904,7 +970,7 @@ function updateStats(){
   document.getElementById('st-empty').textContent=empty;
   document.getElementById('st-checkin').textContent=checkinPct+'%';
   document.getElementById('st-checkin-sub').textContent=checkinCount+' / '+filled;
-  document.getElementById('st-bar').style.width=checkinPct+'%';
+  document.getElementById('st-bar').style.width=checkinPct+'%'; setTimeout(()=>{ try{ dashPaint(); }catch(e){} },0);
   document.getElementById('st-ceremony').textContent=ceremonyPct+'%';
   document.getElementById('st-ceremony-sub').textContent=ceremonyCheckin+' / '+ceremonyTotal;
   const stK=Object.keys(STAND), stIn=stK.filter(c=>CHECKINS[c]).length;
@@ -1043,7 +1109,7 @@ window.doSearch=function(){
   _lastMain=null;
 
   if(!kw){
-    main.innerHTML='<div class="hint"><div class="hint-icon">🔍</div><div>'+t('hint_search')+'</div></div>';
+    if(DASH){ main.innerHTML=dashHome(); return; } main.innerHTML='<div class="hint"><div class="hint-icon">🔍</div><div>'+t('hint_search')+'</div></div>';
     return;
   }
 
@@ -1148,8 +1214,37 @@ function showUndo(code){
   document.getElementById('undo').classList.add('show');
   clearTimeout(_undoTm); _undoTm=setTimeout(hideUndo,8000);
 }
+let DASH=(function(){ try{ return localStorage.getItem('lookup_mode')==='dash'; }catch(e){ return false; } })();
+function paintModeBtns(){ document.body.classList.toggle('dkm',DASH); document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('on',(b.dataset.mode==='dash')===DASH)); }
+window.setMode=function(m){ DASH=(m==='dash'); try{ localStorage.setItem('lookup_mode',DASH?'dash':'normal'); }catch(e){} paintModeBtns(); try{ dashPaint(); }catch(e){} if(loaded){ if(_lastMain) _lastMain(); else doSearch(); } };
+paintModeBtns();
+function dashPaint(){
+  const ab=id=>{ const m=String((document.getElementById(id)||{}).textContent||'').match(/(\d+)\s*\/\s*(\d+)/); return m?[+m[1],+m[2]]:[0,0]; };
+  const [a,b]=ab('st-checkin-sub'), pct=b?Math.round(a/b*100):0;
+  document.getElementById('dash-pct').textContent=pct+'%';
+  const arc=document.getElementById('dash-arc'); arc.setAttribute('stroke-dasharray',(pct*2.765).toFixed(1)+' 277'); arc.style.opacity=pct?1:0;
+  document.getElementById('dash-n').textContent=a+' / '+b;
+  document.getElementById('dash-left').innerHTML=b-a>0?'還有 <b>'+(b-a)+' 位</b>未到':'全部到齊';
+  [['dt-c','st-ceremony-sub'],['dt-p','st-vphoto-sub'],['dt-v','st-vcall-sub'],['dt-s','st-stand-sub']].forEach(([d,sid])=>{
+    const [x,y]=ab(sid); document.getElementById(d).textContent=x+' / '+y;
+    document.getElementById(d+'-b').style.width=(y?Math.round(x/y*100):0)+'%';
+    const st=document.getElementById(d+'-s');
+    if(d==='dt-s'){ st.textContent=y?Math.round(x/y*100)+'%':''; st.style.color='#9FB2CB'; }
+    else if(!y){ st.textContent='—'; st.style.color='#55698A'; }
+    else if(x>=y){ st.textContent='全到'; st.style.color='#4ADE80'; }
+    else { st.textContent='差 '+(y-x); st.style.color='#FBBF24'; }
+  });
+}
+function dashHome(){
+  const list=Object.keys(DATA).filter(c=>DATA[c]&&tagLv(c)>=1&&!CHECKINS[c]);
+  if(!list.length) return '<div class="hint"><div class="hint-icon">🎉</div><div>唱名貴賓全部到齊<br>輸入姓名、單位、座位或報到號碼即可查詢</div></div>';
+  return `<div class="dash-list-h"><span>唱名貴賓・還沒報到</span><b>${list.length} 位</b></div>`+list.map(c=>{
+    const lines=String(DATA[c]).split(/\n/).map(x=>x.trim()).filter(Boolean), nm=lines.length>1?lines[lines.length-1]:lines[0], org=lines.length>1?lines.slice(0,-1).join(' '):'';
+    return `<div class="dash-row"><span class="c">${escH(c)}</span><span class="n">${escH(nm)}${org?`<small>${escH(org)}</small>`:''}</span><button onclick="toggleCheckin('${c}',true)">報到</button></div>`;
+  }).join('');
+}
 window.toggleCheckin=async function(code, checkIn){
-  if(checkIn) showUndo(code); else if(_undoCode===code) hideUndo();
+  
   const now=new Date();
   const time=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
   const url=`${CK_URL}/${encodeURIComponent(PROJECT_ID)}/checkins2026/${encodeURIComponent(code)}.json`;
