@@ -804,7 +804,7 @@ body.theater #rv-tools{display:none!important;}
 <div class="modal-bg" id="login-modal-bg" onclick="if(event.target===this)this.classList.remove('show')">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V65</span></div>
+    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V66</span></div>
     <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0;">
       <input type="password" id="login-pw" placeholder="請輸入管理密碼" style="font-size:14px;padding:10px;border-radius:8px;border:1px solid #D1D5DB;outline:none;width:100%;" onkeydown="if(event.key==='Enter')doLogin()">
       <div id="login-err" style="font-size:12px;color:#B91C1C;min-height:16px;"></div>
@@ -963,7 +963,7 @@ body.theater #rv-tools{display:none!important;}
   <div id="header-sub" style="font-size:11px;color:rgba(255,255,255,0.6);margin-top:2px;">請登入並選擇活動</div>
 
 <div id="landing-page" style="min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px 20px;text-align:center;">
-  <div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;color:#6B7280;font-weight:700;">TAITRA<span class="ver-tag" style="cursor:default;letter-spacing:0;">V65</span></div>
+  <div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;color:#6B7280;font-weight:700;">TAITRA<span class="ver-tag" style="cursor:default;letter-spacing:0;">V66</span></div>
   <div style="font-size:28px;font-weight:800;color:#111;">活動座位管理系統</div>
   <button onclick="handleAuth()" style="margin-top:8px;width:100%;max-width:320px;padding:17px;background:#1B4F8A;color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(27,79,138,0.25);">登入</button>
   <div style="font-size:11.5px;color:#9CA3AF;">密碼由系統管理員提供</div>
@@ -1165,7 +1165,7 @@ window.editPublicUrl = function(){
   paintPubLink();
 };
 setTimeout(paintPubLink, 0);
-const PUB_NODES = ['guest_list2026','stand_list2026','stand_init2026','seats_master2026','assignments2026','search2026','tags2026','table_names2026','head_rank2026','table_no2026','badge_codes2026'];
+const PUB_NODES = ['guest_list2026','stand_list2026','stand_init2026','seats_master2026','assignments2026','search2026','tags2026','table_names2026','head_rank2026','table_no2026','badge_codes2026','amb2026'];
 function pubStamp(){ const now=new Date(), p2=n=>String(n).padStart(2,'0'); return `${now.getFullYear()}-${p2(now.getMonth()+1)}-${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}`; }
 /* V59：對外快照只送「畫面上看得到的結果」——
    座位（已合併好的姓名）、站票名單、揭幕／合影／唱名標記、桌號桌名、主桌序位、搜尋用別名、每個人配好的照片。
@@ -1248,8 +1248,11 @@ function pubDerive(raw, src){
   const wk=(src.WIKI||[]).filter(r=>ambTxt([r.titleZh,r.companyZh,r.titleEn,r.companyEn].join(' '))).map(r=>pubVn(pubWn(r.nameZh))).filter(n=>n.length>=2&&/[\u4e00-\u9fff]/.test(n));
   const isAmb=t=>!DOM_RE.test(t)&&(ambTxt(t)||(()=>{ const h=pubVn(pubWn(t)); return wk.some(n=>h.includes(n)); })());
   const amb={};
-  Object.entries(seat).forEach(([c,n])=>{ if(n&&isAmb(n+' '+(alias[c]||''))) amb[c]=1; });
-  stand.forEach(n=>{ if(isAmb(n)) amb[pubStandKey(n)]=1; });
+  /* 人工按過「大使」鈕的以人工為準（amb2026：賓客名稱 → true／false） */
+  const man=raw.amb2026||{}, mk=n=>String(n||'').trim().replace(/[.#$\[\]\/\x00-\x1f\x7f]/g,'_').slice(0,700);
+  const pick=(n,t)=>{ const o=man[mk(n)]; return (o===true||o===false)?o:isAmb(t); };
+  Object.entries(seat).forEach(([c,n])=>{ if(n&&pick(n, n+' '+(alias[c]||''))) amb[c]=1; });
+  stand.forEach(n=>{ if(pick(n,n)) amb[pubStandKey(n)]=1; });
   return { seat, stand, mark, alias, rank, tbl, face, pic, no, amb };
 }
 async function buildPublicSnapshot(){
@@ -1755,6 +1758,10 @@ window.confirmEventSelect = async function() {
     Object.keys(emails).forEach(k => delete emails[k]); Object.assign(emails, snap.val() || {});
     ntRefresh();
   }));
+  activeListeners.push(onValue(ref(db, PROJECT_ID+'/amb2026'), snap => {
+    Object.keys(ambMark).forEach(k => delete ambMark[k]); Object.assign(ambMark, snap.val() || {});
+    paintAmbBtn();
+  }));
   activeListeners.push(onValue(ref(db, PROJECT_ID+'/badge_codes2026'), snap => {
     Object.keys(badgeCodes).forEach(k => delete badgeCodes[k]); Object.assign(badgeCodes, snap.val() || {});
     ntRefresh();
@@ -1944,7 +1951,7 @@ async function renameStand(oldN, raw){
     try{ await set(ref(cdb, PROJECT_ID+'/checkins2026/'+kn), data); await set(ref(cdb, PROJECT_ID+'/checkins2026/'+ko), null); }
     catch(e){ toast('報到紀錄搬移失敗，請檢查網路','ter'); }
   }
-  if((typeof emailOf==='function'&&emailOf(oldN))||(typeof codeOf==='function'&&codeOf(oldN))) await window.migratePerson(oldN, nu);
+  if((typeof emailOf==='function'&&emailOf(oldN))||(typeof codeOf==='function'&&codeOf(oldN))||(typeof ambMark!=='undefined'&&ambMark[ekey(oldN)]!==undefined)) await window.migratePerson(oldN, nu);
   refreshAll(); saveStand(); scheduleSave();
   toast('✏️ 已改名：'+nu.slice(0,24),'tok');
   return true;
@@ -3514,7 +3521,8 @@ window.openModal = function(code){
   clearLocator();
   modalCode=code;
   const g=asgn[code]||'', occ=occupied[code], tag=tags[code]||'';
-  document.getElementById('m-code').innerHTML=`<span class="bz ${layoutMode==='round'?'bzb':'bza'}">${layoutMode==='round'?'圓桌':'一般'}</span> 座位 ${code}`;
+  document.getElementById('m-code').innerHTML=`<span class="bz ${layoutMode==='round'?'bzb':'bza'}">${layoutMode==='round'?'圓桌':'一般'}</span> 座位 ${code}<button type="button" id="m-amb" onclick="toggleAmb()" style="display:none"></button>`;
+  paintAmbBtn();
   document.getElementById('m-name').textContent=occ?'（佔用中）':g||'（空位）';
   document.getElementById('m-name-view').style.display='';
   document.getElementById('m-name-editor').style.display='none';
@@ -6175,6 +6183,7 @@ window.dcExportPPT = async function () {
 // 報到號碼也跟「人」走：存在 badge_codes2026（號碼 → 賓客名稱），手機查詢頁打號碼就找得到他目前坐哪。
 const emails = {};       // nameKey → "a@x.com; b@y.com"
 const badgeCodes = {};   // 號碼 → 賓客名稱
+const ambMark = {};      // amb2026：賓客名稱 → true（是大使館／辦事處）／false（不是）；沒有＝自動判斷
 let ticketTpl = null;    // ticket2026：{ img, w, h, items:{ code, name, seat } }
 let mailTpl = null;      // mailtpl2026：{ subject, body, mode }
 const ekey = n => String(n || '').trim().replace(/[.#$\[\]\/\x00-\x1f\x7f]/g, '_').slice(0, 700);
@@ -7312,10 +7321,43 @@ window.ntSendAll = async function () {
 window.migratePerson = async function (a, b) {
     const ea = emailOf(a), cd = codeOf(a);
     try {
+        if (ambMark[ekey(a)] === true || ambMark[ekey(a)] === false) { await set(ref(db, PROJECT_ID + '/amb2026/' + ekey(b)), ambMark[ekey(a)]); await set(ref(db, PROJECT_ID + '/amb2026/' + ekey(a)), null); }
         if (ea) { await set(ref(db, PROJECT_ID + '/emails2026/' + ekey(b)), ea); await set(ref(db, PROJECT_ID + '/emails2026/' + ekey(a)), null); }
         if (cd) await set(ref(db, PROJECT_ID + '/badge_codes2026/' + cd), b);
         toast('報到號碼／信箱已跟著改到新名字', 'tok');
     } catch (e) { toast('號碼／信箱搬移失敗', 'ter'); }
+};
+
+/* ── 大使館／辦事處：系統先自動判斷，座位視窗右上角可人工改 ── */
+const AMB_DOM=/經濟部|貿易署|外交部|內政部|交通部|文化部|農業部|衛福部|僑委會|國發會|行政院|立法院|總統府|市政府|縣政府|區公所|議會|外貿協會|貿協|TAITRA/i;
+const AMB_EMB=/大使|使館|Embassy|Ambassador|美國在台協會|在台協會|台灣交流協會|臺灣交流協會|American Institute in Taiwan|Japan-Taiwan Exchange/i;
+const AMB_OFF=/辦事處|代表處|Office/i;
+const AMB_CTRY=/美國|日本|韓國|大韓民國|英國|法國|德國|波蘭|荷蘭|比利時|盧森堡|瑞士|瑞典|挪威|丹麥|芬蘭|冰島|義大利|西班牙|葡萄牙|奧地利|捷克|斯洛伐克|斯洛維尼亞|匈牙利|立陶宛|拉脫維亞|愛沙尼亞|愛爾蘭|希臘|土耳其|以色列|約旦|沙烏地|阿拉伯|阿聯|科威特|巴林|阿曼|卡達|印度|印尼|馬來西亞|新加坡|泰國|越南|菲律賓|馬尼拉|緬甸|柬埔寨|寮國|汶萊|蒙古|澳洲|澳大利亞|紐西蘭|加拿大|墨西哥|巴西|阿根廷|智利|秘魯|哥倫比亞|厄瓜多|俄羅斯|莫斯科|烏克蘭|南非|奈及利亞|埃及|歐盟|歐洲|貝里斯|瓜地馬拉|巴拉圭|海地|聖克里斯多福|聖露西亞|聖文森|馬紹爾|帛琉|吐瓦魯|史瓦帝尼|教廷|梵蒂岡/;
+function ambAutoTxt(x){ return !AMB_DOM.test(x)&&(AMB_EMB.test(x)||(AMB_OFF.test(x)&&(AMB_CTRY.test(x)||/Office in Taipei|Representative Office|Trade Office/i.test(x)))); }
+/* 自動判斷：名稱本身，或長官中英一覽表裡這個人的單位／職稱（一覽表第一次用到時才載入） */
+let _ambWk=null, _ambWkLoading=false;
+function ambAuto(t){
+  if(ambAutoTxt(t)) return true;
+  if(AMB_DOM.test(t)) return false;
+  if(!_ambWk){ if(!_ambWkLoading){ _ambWkLoading=true; pubPhotoSrc(false).then(src=>{ _ambWk=(src.WIKI||[]).filter(r=>ambAutoTxt([r.titleZh,r.companyZh,r.titleEn,r.companyEn].join(' '))).map(r=>pubVn(pubWn(r.nameZh))).filter(n=>n.length>=2&&/[\u4e00-\u9fff]/.test(n)); paintAmbBtn(); }).catch(()=>{ _ambWk=[]; }); } return false; }
+  const h=pubVn(pubWn(t)); return _ambWk.some(n=>h.includes(n));
+}
+function paintAmbBtn(){
+  const b=document.getElementById('m-amb'); if(!b||!modalCode) return;
+  const g=asgn[modalCode]||'', occ=occupied[modalCode];
+  if(!isAdmin||occ||!g){ b.style.display='none'; return; }
+  const o=ambMark[ekey(g)], man=(o===true||o===false), on=man?o:ambAuto(g+' '+(srch[modalCode]||''));
+  b.style.cssText='float:right;margin-top:-2px;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;'+
+    (on?'background:#0F766E;color:#fff;border:2px solid #0F766E;':'background:#fff;color:#6B7280;border:2px dashed #CBD5E1;');
+  b.textContent=(on?'✓ 大使館／辦事處':'＋ 大使館／辦事處')+(man?'（人工）':'（自動）');
+  b.title=man?'這是人工設定的；再按一次可改回來':'系統依名稱自動判斷；按一下可人工改';
+}
+window.toggleAmb=async function(){
+  if(!isAdmin||!modalCode) return;
+  const g=asgn[modalCode]; if(!g) return;
+  const auto=ambAuto(g+' '+(srch[modalCode]||'')), o=ambMark[ekey(g)], cur=(o===true||o===false)?o:auto, nv=!cur;
+  try{ await set(ref(db, PROJECT_ID+'/amb2026/'+ekey(g)), nv===auto?null:nv); toast(nv?'已標成大使館／辦事處':'已取消大使館／辦事處','tok'); }
+  catch(e){ toast('儲存失敗','ter'); }
 };
 
 // 重新上傳 Excel 時，信箱不一樣的人逐一確認
