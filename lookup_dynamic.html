@@ -389,7 +389,7 @@ body.dkm .dk-main{background:#2B4A75;color:#fff;}
 
 <div class="header">
   <div class="top-row">
-    <div class="header-tag">TAITRA · Event Lookup · V17</div>
+    <div class="header-tag">TAITRA · Event Lookup · V18</div>
 <div class="sw-col">
     <div class="lang-switch">
       <button type="button" class="lang-btn" data-lang="zh-TW" onclick="setLang('zh-TW')">中文</button>
@@ -1218,12 +1218,12 @@ function showUndo(code){
   document.getElementById('undo').classList.add('show');
   clearTimeout(_undoTm); _undoTm=setTimeout(hideUndo,8000);
 }
-const AMB_RE=/大使|辦事處|代表處|使館|Embassy|Ambassador|Representative Office|Trade Office|Office in Taipei/i;
-/* 大使／辦事處：座位文字或搜尋別名本身有寫，或在長官中英一覽表裡這個人的單位、職稱是使館／辦事處 */
 function ambCodes(){
-  const wk=(WIKI||[]).filter(r=>{ const x=[r.titleZh,r.companyZh,r.titleEn,r.companyEn].join(' '); return AMB_RE.test(x)&&!/經濟部|貿易署|外交部|內政部|交通部|文化部|農業部|衛福部|僑委會|國發會|行政院|立法院|總統府|市政府|縣政府|區公所|議會|外貿協會|貿協|TAITRA/i.test(x); }).map(r=>_vnorm(_wnorm(r.nameZh))).filter(n=>n.length>=2&&/[一-鿿]/.test(n));
-  const DOM_RE=/經濟部|貿易署|外交部|內政部|交通部|文化部|農業部|衛福部|僑委會|國發會|行政院|立法院|總統府|市政府|縣政府|區公所|議會|外貿協會|貿協|TAITRA/i;   /* 國內單位的辦事處不算 */
-  const is=t=>!DOM_RE.test(t)&&(AMB_RE.test(t)||(()=>{ const h=_vnorm(_wnorm(t)); return wk.some(n=>h.includes(n)); })());
+  /* 大使館一律算；辦事處、代表處要看得出是哪一國才算；國內單位（經濟部、市政府、議會…）不算 */
+  const DOM_RE=/經濟部|貿易署|外交部|內政部|交通部|文化部|農業部|衛福部|僑委會|國發會|行政院|立法院|總統府|市政府|縣政府|區公所|議會|外貿協會|貿協|TAITRA/i, EMB_RE=/大使|使館|Embassy|Ambassador|美國在台協會|在台協會|台灣交流協會|臺灣交流協會|American Institute in Taiwan|Japan-Taiwan Exchange/i, OFF_RE=/辦事處|代表處|Office/i, CTRY_RE=/美國|日本|韓國|大韓民國|英國|法國|德國|波蘭|荷蘭|比利時|盧森堡|瑞士|瑞典|挪威|丹麥|芬蘭|冰島|義大利|西班牙|葡萄牙|奧地利|捷克|斯洛伐克|斯洛維尼亞|匈牙利|立陶宛|拉脫維亞|愛沙尼亞|愛爾蘭|希臘|土耳其|以色列|約旦|沙烏地|阿拉伯|阿聯|科威特|巴林|阿曼|卡達|印度|印尼|馬來西亞|新加坡|泰國|越南|菲律賓|馬尼拉|緬甸|柬埔寨|寮國|汶萊|蒙古|澳洲|澳大利亞|紐西蘭|加拿大|墨西哥|巴西|阿根廷|智利|秘魯|哥倫比亞|厄瓜多|俄羅斯|莫斯科|烏克蘭|南非|奈及利亞|埃及|歐盟|歐洲|貝里斯|瓜地馬拉|巴拉圭|海地|聖克里斯多福|聖露西亞|聖文森|馬紹爾|帛琉|吐瓦魯|史瓦帝尼|教廷|梵蒂岡/;
+  const ambTxt=x=>!DOM_RE.test(x)&&(EMB_RE.test(x)||(OFF_RE.test(x)&&(CTRY_RE.test(x)||/Office in Taipei|Representative Office|Trade Office/i.test(x))));
+  const wk=(WIKI||[]).filter(r=>ambTxt([r.titleZh,r.companyZh,r.titleEn,r.companyEn].join(' '))).map(r=>_vnorm(_wnorm(r.nameZh))).filter(n=>n.length>=2&&/[\u4e00-\u9fff]/.test(n));
+  const is=t=>!DOM_RE.test(t)&&(ambTxt(t)||(()=>{ const h=_vnorm(_wnorm(t)); return wk.some(n=>h.includes(n)); })());
   return Object.keys(DATA).filter(c=>DATA[c]&&is(DATA[c]+' '+(SRCH[c]||''))).concat(Object.keys(STAND).filter(k=>is(STAND[k])));
 }
 function ambPaint(){ const l=ambCodes(); const el=document.getElementById('st-amb-sub'); if(el) el.textContent=l.filter(c=>CHECKINS[c]).length+' / '+l.length; }
