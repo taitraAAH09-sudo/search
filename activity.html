@@ -347,6 +347,22 @@ body.theater #modal-bg #m-code{cursor:move;user-select:none;touch-action:none;}
 .rv-move .rv-stage{cursor:move;touch-action:none;outline:2px dashed rgba(245,158,11,.8);outline-offset:4px;}
 .rv-srot{display:none;position:absolute;left:-12px;top:-12px;width:24px;height:24px;border-radius:50%;background:#F59E0B;color:#fff;font-size:14px;font-weight:800;align-items:center;justify-content:center;cursor:pointer;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3);letter-spacing:0;writing-mode:horizontal-tb;}
 .rv-move .rv-srot{display:flex;}
+.rv-pillar.rv-ltable{background:#FEF3C7;border:2px solid #B45309;border-radius:6px;color:#92400E;text-shadow:none;}
+.rv-pillar.rv-htable{background:radial-gradient(circle at 35% 30%,#FFFBEB,#FDE68A);border:2px solid #D97706;border-radius:50%;color:#92400E;text-shadow:none;font-size:11px;}
+#rv-furn{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:60;}
+.rv-furn-btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px;border-radius:12px;border:2px solid #D97706;background:#F59E0B;color:#fff;font-size:20px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2);}
+.rv-furn-btn b{font-size:12px;}
+.rv-furn-menu{display:none;position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.15);width:190px;}
+.rv-furn-menu.show{display:block;}
+.rv-furn-t{font-size:11px;color:#6B7280;padding:2px 4px 6px;}
+.rv-furn-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:none;background:none;border-radius:8px;font-size:14px;cursor:pointer;text-align:left;}
+.rv-furn-menu button:hover{background:#FEF3C7;}
+.fi{display:inline-block;flex:none;}
+.fi-door{width:26px;height:9px;background:#B45309;border-radius:2px;}
+.fi-pillar{width:18px;height:18px;background:repeating-linear-gradient(45deg,#9CA3AF,#9CA3AF 3px,#6B7280 3px,#6B7280 6px);border:1px solid #4B5563;border-radius:2px;}
+.fi-ltable{width:28px;height:11px;background:#FEF3C7;border:2px solid #B45309;border-radius:3px;}
+.fi-htable{width:18px;height:18px;background:#FDE68A;border:2px solid #D97706;border-radius:50%;}
+body.theater #rv-furn{display:none!important;}
 .rv-pillar.rv-door{background:linear-gradient(90deg,#B45309,#92400E);border:2px solid #78350F;border-radius:3px;font-size:12px;}
 .rv-aisle{position:absolute;z-index:0;pointer-events:none;display:flex;align-items:center;justify-content:center;color:#B45309;font-size:15px;font-weight:800;letter-spacing:4px;border:2px dashed rgba(245,158,11,.7);border-radius:6px;background:repeating-linear-gradient(45deg,rgba(245,158,11,.08) 0 12px,rgba(245,158,11,.16) 12px 24px);user-select:none;}
 .rv-aisle.v{border-top:none;border-bottom:none;border-radius:0;}
@@ -804,7 +820,7 @@ body.theater #rv-tools{display:none!important;}
 <div class="modal-bg" id="login-modal-bg" onclick="if(event.target===this)this.classList.remove('show')">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V66</span></div>
+    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V67</span></div>
     <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0;">
       <input type="password" id="login-pw" placeholder="請輸入管理密碼" style="font-size:14px;padding:10px;border-radius:8px;border:1px solid #D1D5DB;outline:none;width:100%;" onkeydown="if(event.key==='Enter')doLogin()">
       <div id="login-err" style="font-size:12px;color:#B91C1C;min-height:16px;"></div>
@@ -963,7 +979,7 @@ body.theater #rv-tools{display:none!important;}
   <div id="header-sub" style="font-size:11px;color:rgba(255,255,255,0.6);margin-top:2px;">請登入並選擇活動</div>
 
 <div id="landing-page" style="min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px 20px;text-align:center;">
-  <div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;color:#6B7280;font-weight:700;">TAITRA<span class="ver-tag" style="cursor:default;letter-spacing:0;">V66</span></div>
+  <div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;color:#6B7280;font-weight:700;">TAITRA<span class="ver-tag" style="cursor:default;letter-spacing:0;">V67</span></div>
   <div style="font-size:28px;font-weight:800;color:#111;">活動座位管理系統</div>
   <button onclick="handleAuth()" style="margin-top:8px;width:100%;max-width:320px;padding:17px;background:#1B4F8A;color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(27,79,138,0.25);">登入</button>
   <div style="font-size:11.5px;color:#9CA3AF;">密碼由系統管理員提供</div>
@@ -1024,8 +1040,8 @@ body.theater #rv-tools{display:none!important;}
 <div id="rv-tools">
   <button class="btn" id="rv-shape-btn" onclick="showShapeModal()">🏛 場地</button>
   <button class="btn rv-admin" id="rv-move-btn" onclick="toggleTableMove()">✋ 移動桌子：關</button>
-  <button class="btn rv-admin" onclick="addPillar()">＋ 柱子</button>
-  <button class="btn rv-admin" onclick="addPillar('door')">＋ 門</button>
+  <button class="btn rv-admin" onclick="rvUndo()" title="Ctrl+Z">↶ 復原</button>
+  <button class="btn rv-admin" onclick="rvRedoAct()" title="Ctrl+Y">↷ 重做</button>
   <button class="btn rv-admin" onclick="addAisle('v')">＋ 中間走道</button>
   <button class="btn rv-admin" onclick="addAisle('h')">＋ 橫向走道</button>
   <button class="btn rv-admin" onclick="resetTablePos()">🔄 依舞台自動排桌</button>
@@ -1033,7 +1049,18 @@ body.theater #rv-tools{display:none!important;}
   <button class="btn" onclick="rvExportOverviewJPG()">⬇ 全場配置 JPG</button>
   <button class="btn" onclick="rvExportDocPDF()" style="border-color:#1D3A6E;color:#1D3A6E;">⬇ 全場＋各桌 PDF</button>
   <button class="btn" onclick="rvExportDocPPT()" style="border-color:#C0392B;color:#C0392B;">⬇ 全場＋各桌 PPT</button>
-  <span class="rv-hint" id="rv-hint" style="display:none;">拖曳桌子、舞台、柱子、門、走道到實際位置（自動儲存）；移動主桌後，其他桌會自動讓位（排一律由上往下、每排桌數不變，整排往旁邊挪）；東西拖到右邊或下面邊緣外，場地會自動長大，也可以拉外框右下角 ⤡ 自己放大；舞台左上角 ⟲ 可轉成直的（放左邊或右邊牆），雙擊舞台回到上方預設；右下角橘色小方塊調大小（走道＝寬度＋長度），雙擊刪除。中間走道左右拖，沒拖過的桌子會自動跟著分兩邊。移動中座位暫時不能點。</span>
+  <span class="rv-hint" id="rv-hint" style="display:none;">拖曳桌子、舞台、家具、走道到實際位置（自動儲存）；門、柱子、長桌、高腳桌從畫面右側「＋家具」新增；拖錯了按 Ctrl+Z 復原、Ctrl+Y 重做；移動主桌後，其他一般桌會自動讓位（舞台、家具、走道不會動）；東西拖到右邊或下面邊緣外，場地會自動長大，也可以拉外框右下角 ⤡ 自己放大；舞台左上角 ⟲ 可轉成直的（放左邊或右邊牆），雙擊舞台回到上方預設；右下角橘色小方塊調大小（走道＝寬度＋長度），雙擊刪除。中間走道左右拖，沒拖過的桌子會自動跟著分兩邊。移動中座位暫時不能點。</span>
+</div>
+
+<div id="rv-furn" style="display:none;">
+  <button type="button" class="rv-furn-btn" onclick="toggleFurnMenu(event)" title="新增家具">🪑<b>＋家具</b></button>
+  <div class="rv-furn-menu" id="rv-furn-menu">
+    <div class="rv-furn-t">新增到場地左上角，再拖到實際位置</div>
+    <button type="button" onclick="addFurn('door')"><i class="fi fi-door"></i>門</button>
+    <button type="button" onclick="addFurn('pillar')"><i class="fi fi-pillar"></i>柱子</button>
+    <button type="button" onclick="addFurn('longtable')"><i class="fi fi-ltable"></i>長桌</button>
+    <button type="button" onclick="addFurn('hightable')"><i class="fi fi-htable"></i>高腳桌（圓形）</button>
+  </div>
 </div>
 
 <div class="legend">
@@ -1629,7 +1656,7 @@ window.confirmEventSelect = async function() {
   updateRefs();
   clearLocalData(); 
   venueShape=''; shapeLoaded=false; tableMoveMode=false; dcSaved={};
-  Object.keys(tablePos).forEach(k=>delete tablePos[k]); Object.keys(pillars).forEach(k=>delete pillars[k]); stagePos=null; roomSize=null; Object.keys(tableNos).forEach(k=>delete tableNos[k]); Object.keys(emails).forEach(k=>delete emails[k]); Object.keys(badgeCodes).forEach(k=>delete badgeCodes[k]); ticketTpl=null; mailTpl=null; cardNote=CARD_NOTE_DEF; Object.keys(mailSent).forEach(k=>delete mailSent[k]); Object.keys(cardText).forEach(k=>delete cardText[k]); Object.keys(cardNames).forEach(k=>delete cardNames[k]);
+  Object.keys(tablePos).forEach(k=>delete tablePos[k]); Object.keys(pillars).forEach(k=>delete pillars[k]); stagePos=null; rvClearHist(); roomSize=null; Object.keys(tableNos).forEach(k=>delete tableNos[k]); Object.keys(emails).forEach(k=>delete emails[k]); Object.keys(badgeCodes).forEach(k=>delete badgeCodes[k]); ticketTpl=null; mailTpl=null; cardNote=CARD_NOTE_DEF; Object.keys(mailSent).forEach(k=>delete mailSent[k]); Object.keys(cardText).forEach(k=>delete cardText[k]); Object.keys(cardNames).forEach(k=>delete cardNames[k]);
 
   activeListeners.forEach(unsub => { try { unsub(); } catch(e){} });
   activeListeners = [];
@@ -2110,6 +2137,54 @@ let roomSize = null;   // room2026：{w,h} 場地最小尺寸（拉外框右下�
 let stagePos = null;   // stage2026：{x,y,w,h} 舞台中心點與大小；沒設定＝上方置中
 let tableMoveMode = false, rvDragging = false, rvPendingRebuild = false;
 
+// ═══ 復原／重做（Ctrl+Z／Ctrl+Y）：記住場地配置（桌位、舞台、家具、走道、場地大小），最多 50 步 ═══
+const rvHist = [], rvRedoStack = [];
+function rvState(){ return JSON.stringify({ t: tablePos, p: pillars, s: stagePos, r: roomSize }); }
+function rvSnap(){
+    if (!isAdmin) return;
+    const st = rvState();
+    if (rvHist[rvHist.length - 1] === st) return;
+    rvHist.push(st); if (rvHist.length > 50) rvHist.shift();
+    rvRedoStack.length = 0;
+}
+function rvClearHist(){ rvHist.length = 0; rvRedoStack.length = 0; }
+let rvRestoring = false;
+async function rvRestore(from, to, label){
+    if (!isAdmin || rvRestoring || rvArranging) return;
+    if (!from.length) { toast('沒有可以' + label + '的動作了', 'tin'); return; }
+    rvRestoring = true;
+    try {
+        to.push(rvState());
+        const st = JSON.parse(from.pop());
+        const emp = o => !o || !Object.keys(o).length;
+        await update(ref(db, PROJECT_ID), {
+            table_pos2026: emp(st.t) ? null : st.t,
+            pillars2026: emp(st.p) ? null : st.p,
+            stage2026: st.s || null,
+            room2026: st.r || null
+        });
+        toast((label === '復原' ? '↶ 已復原上一步' : '↷ 已重做') + '（還可' + label + ' ' + from.length + ' 步）', 'tok');
+    } catch (e) { console.error(e); toast(label + '失敗', 'ter'); }
+    finally { rvRestoring = false; }
+}
+window.rvUndo = () => rvRestore(rvHist, rvRedoStack, '復原');
+window.rvRedoAct = () => rvRestore(rvRedoStack, rvHist, '重做');
+document.addEventListener('keydown', e => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.isComposing) return;
+    const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    if (!isAdmin || layoutMode !== 'round' || rvDragging || document.body.classList.contains('theater')) return;
+    const k = (e.key || '').toLowerCase();
+    if (k === 'z' && !e.shiftKey) { e.preventDefault(); rvUndo(); }
+    else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); rvRedoAct(); }
+});
+// 舞台還沒拖過時位置跟著場地寬度置中，場地一變寬就會跑；任何東西被移動時先把舞台固定在目前位置
+function rvPinStage(){
+    if (stagePos || !rvLastGeo || !rvLastGeo.stage) return;
+    const sg = rvLastGeo.stage;
+    stagePos = { x: Math.round(sg.x), y: Math.round(sg.y), w: Math.round(sg.w), h: Math.round(sg.h) };
+    set(ref(db, PROJECT_ID + '/stage2026'), stagePos).catch(() => {});
+}
+
 // 顯示用桌號：有手動改過（例如不要 4）就用改過的，沒有就用原本的號碼；全系統顯示都走這裡
 const tableNos = {};
 function tNoOf(tCode){
@@ -2207,7 +2282,7 @@ function rvPaintTools(){
     if (!box) return;
     const on = layoutMode === 'round' && Object.keys(seatMap).length > 0;
     box.style.display = on ? 'flex' : 'none';
-    if (!on) return;
+    if (!on) { const fu = document.getElementById('rv-furn'); if (fu) fu.style.display = 'none'; return; }
     document.getElementById('rv-shape-btn').textContent =
         '🏛 場地：' + (venueShape === 'long' ? '直式' : venueShape === 'wide' ? '橫式' : '未設定') + '（點此更換）';
     box.querySelectorAll('.rv-admin').forEach(el => el.style.display = isAdmin ? '' : 'none');
@@ -2215,6 +2290,8 @@ function rvPaintTools(){
     mv.classList.toggle('on', tableMoveMode && isAdmin);
     mv.textContent = (tableMoveMode && isAdmin) ? '✋ 移動桌子：開（完成請點此關閉）' : '✋ 移動桌子：關';
     document.getElementById('rv-hint').style.display = (tableMoveMode && isAdmin) ? '' : 'none';
+    const fu = document.getElementById('rv-furn');
+    if (fu) fu.style.display = isAdmin ? '' : 'none';
 }
 
 window.toggleTableMove = function(){
@@ -2223,20 +2300,39 @@ window.toggleTableMove = function(){
     buildVenue(Object.keys(seatMap)); refreshAll();
     toast(tableMoveMode ? '✋ 已開啟移動：直接拖曳桌子或柱子' : '已關閉移動，座位恢復可點選', 'tin');
 };
-window.addPillar = async function(kind){
+const FURN = {
+    door:      { label: '門',     data: { kind: 'door', x: 170, y: 130, w: 90, h: 26 },       tip: '右下角可拉成直的放在側牆' },
+    pillar:    { label: '柱子',   data: { x: 70, y: 130, w: 60, h: 60 },                       tip: '右下角調大小' },
+    longtable: { label: '長桌',   data: { kind: 'longtable', x: 300, y: 130, w: 180, h: 60 }, tip: '右下角可拉長或拉成直的' },
+    hightable: { label: '高腳桌', data: { kind: 'hightable', x: 240, y: 130, w: 60, h: 60 }, tip: '右下角調大小（保持圓形）' }
+};
+function furnKind(p){ return p.kind === 'door' ? 'door' : p.kind === 'longtable' ? 'longtable' : p.kind === 'hightable' ? 'hightable' : 'pillar'; }
+window.toggleFurnMenu = function(e){
+    if (e) e.stopPropagation();
+    document.getElementById('rv-furn-menu').classList.toggle('show');
+};
+document.addEventListener('click', e => {
+    const m = document.getElementById('rv-furn-menu');
+    if (m && m.classList.contains('show') && !e.target.closest('#rv-furn')) m.classList.remove('show');
+});
+window.addFurn = async function(kind){
     if (!isAdmin) return;
-    const door = kind === 'door';
-    const id = (door ? 'd' : 'p') + Date.now();
+    const f = FURN[kind] || FURN.pillar;
+    document.getElementById('rv-furn-menu').classList.remove('show');
+    rvSnap(); rvPinStage();
+    const id = ({ door: 'd', pillar: 'p', longtable: 'l', hightable: 'c' })[kind] + Date.now();
     try {
-        await set(ref(db, PROJECT_ID + '/pillars2026/' + id), door ? { kind: 'door', x: 170, y: 130, w: 90, h: 26 } : { x: 70, y: 130, w: 60, h: 60 });
+        await set(ref(db, PROJECT_ID + '/pillars2026/' + id), Object.assign({}, f.data));
         if (!tableMoveMode) { tableMoveMode = true; buildVenue(Object.keys(seatMap)); refreshAll(); }
-        toast(door ? '已新增門（在左上角），請拖到實際位置；右下角可拉成直的放在側牆' : '已新增柱子（在左上角），請拖到實際位置', 'tok');
+        toast('已新增' + f.label + '（在左上角），請拖到實際位置；' + f.tip, 'tok');
     } catch (e) { toast('新增失敗', 'ter'); }
 };
+window.addPillar = kind => addFurn(kind === 'door' ? 'door' : 'pillar');
 window.addAisle = async function(dir){
     if (!isAdmin) return;
     const board = document.querySelector('.rv-inner');
     const H = board ? parseFloat(board.style.height) : 900;
+    rvSnap(); rvPinStage();
     const id = 'a' + Date.now();
     const data = dir === 'v' ? { kind: 'aisle', dir: 'v', fx: 0.5, w: 90 } : { kind: 'aisle', dir: 'h', y: Math.round(H / 2), h: 70 };
     let relayout = false;
@@ -2374,11 +2470,13 @@ async function rvAutoArrange(silent, keepRows) {
         heads.forEach(h => { xs.push(h.x - h.r); ys.push(h.y - h.r); });
         xs.push(st.x - st.w / 2); ys.push(st.y - st.h / 2);
         rects.forEach(b => { if (b.x1 > -INF / 2) xs.push(b.x1); if (b.y1 > -INF / 2) ys.push(b.y1); });
-        const dx = Math.round((24 - Math.min(...xs)) / 10) * 10, dy = Math.round((18 - Math.min(...ys)) / 10) * 10;
+        // V67：不再把整個場地往左上收齊（以前會連舞台、柱子一起平移）；只有東西真的跑出外框（座標小於 0）才整體往內推
+        const mnx = Math.min(...xs), mny = Math.min(...ys);
+        const dx = mnx < 0 ? Math.ceil((24 - mnx) / 10) * 10 : 0, dy = mny < 0 ? Math.ceil((18 - mny) / 10) * 10 : 0;
         const pos = {};
         Object.entries(out).forEach(([c, p]) => pos[c] = { x: p.x + dx, y: p.y + dy });
         heads.forEach(h => pos[h.code] = { x: Math.round(h.x + dx), y: Math.round(h.y + dy) });
-        await set(ref(db, PROJECT_ID + '/stage2026'), { x: Math.round(st.x + dx), y: Math.round(st.y + dy), w: Math.round(st.w), h: Math.round(st.h) });
+        if (dx || dy || !stagePos) await set(ref(db, PROJECT_ID + '/stage2026'), { x: Math.round(st.x + dx), y: Math.round(st.y + dy), w: Math.round(st.w), h: Math.round(st.h) });
         if (dx || dy) {
             const np = {};
             Object.entries(pillars).forEach(([id, p]) => {
@@ -2405,7 +2503,8 @@ async function rvAutoArrange(silent, keepRows) {
 window.rvAutoArrange = rvAutoArrange;
 window.resetTablePos = async function(){
     if (!isAdmin) return;
-    if (!confirm('依目前舞台的方向和主桌的位置，把一般桌全部重新排一次？\n（已拖過的一般桌位置會被重排；主桌、柱子、門、走道不動）')) return;
+    if (!confirm('依目前舞台的方向和主桌的位置，把一般桌全部重新排一次？\n（已拖過的一般桌位置會被重排；主桌、舞台、家具、走道不動；排錯可按 Ctrl+Z 復原）')) return;
+    rvSnap();
     await rvAutoArrange();
 };
 
@@ -2434,7 +2533,7 @@ window.chooseShape = async function(s){
     if (s !== venueShape && venueShape && Object.keys(tablePos).length &&
         !confirm('換成另一種場地形狀，桌子會恢復成新形狀的預設排列（已拖曳的位置會清掉，柱子保留）。\n確定要換嗎？')) return;
     try {
-        if (s !== venueShape) await set(ref(db, PROJECT_ID + '/table_pos2026'), null);
+        if (s !== venueShape) { rvSnap(); await set(ref(db, PROJECT_ID + '/table_pos2026'), null); }
         await set(ref(db, PROJECT_ID + '/venue_shape2026'), s);
         closeShapeModal();
         toast('🏛 場地形狀：' + (s === 'long' ? '直式' : '橫式'), 'tok');
@@ -2467,7 +2566,7 @@ function rvDrag(e, el, sc, start, half, W, H, onEnd){
         el.classList.remove('rv-dragging');
         rvDragging = false;
         const moved = cur.x !== start.x || cur.y !== start.y;
-        if (moved) onEnd(cur);
+        if (moved) { rvSnap(); if (!el.classList.contains('rv-stage')) rvPinStage(); onEnd(cur); }
         if (rvPendingRebuild || (moved && (cur.y + half.h > H - 40 || cur.x + half.w > W - 40))) {
             rvPendingRebuild = false;
             buildVenue(Object.keys(seatMap)); refreshAll();
@@ -2596,6 +2695,8 @@ function buildRoundVenue(keys, wrap) {
             const up = () => {
                 rr.removeEventListener('pointermove', mv); rr.removeEventListener('pointerup', up);
                 rvDragging = false; rvPendingRebuild = false;
+                if (nw === W && nh === H) return;
+                rvSnap(); rvPinStage();
                 set(ref(db, PROJECT_ID + '/room2026'), { w: nw, h: nh }).catch(() => toast('儲存失敗', 'ter'));
             };
             rr.addEventListener('pointermove', mv); rr.addEventListener('pointerup', up);
@@ -2620,7 +2721,7 @@ function buildRoundVenue(keys, wrap) {
             rvDrag(e, stage, sc, { x: sg.x, y: sg.y }, { w: sg.w / 2, h: sg.h / 2 }, W, H, cur => saveStage({ x: cur.x, y: cur.y, w: sg.w, h: sg.h }));
         });
         stage.addEventListener('dblclick', () => {
-            if (confirm('舞台回到上方置中的預設位置？')) set(ref(db, PROJECT_ID + '/stage2026'), null);
+            if (confirm('舞台回到上方置中的預設位置？')) { rvSnap(); set(ref(db, PROJECT_ID + '/stage2026'), null); }
         });
         const rot = document.createElement('div');
         rot.className = 'rv-srot'; rot.textContent = '⟲'; rot.title = '轉向：橫的舞台↔直的舞台（放左右牆用）';
@@ -2635,7 +2736,7 @@ function buildRoundVenue(keys, wrap) {
             } else {
                 g = { x: W / 2, y: 41, w: Math.round(W * (shape === 'long' ? 0.7 : 0.45)), h: 46 };
             }
-            saveStage(g);
+            rvSnap(); saveStage(g);
         });
         stage.appendChild(rot);
         const rs = document.createElement('div');
@@ -2653,7 +2754,7 @@ function buildRoundVenue(keys, wrap) {
             const up = () => {
                 rs.removeEventListener('pointermove', mv); rs.removeEventListener('pointerup', up);
                 rvDragging = false; rvPendingRebuild = false;
-                saveStage({ x: left + nw / 2, y: top + nh / 2, w: nw, h: nh });
+                rvSnap(); saveStage({ x: left + nw / 2, y: top + nh / 2, w: nw, h: nh });
             };
             rs.addEventListener('pointermove', mv); rs.addEventListener('pointerup', up);
         });
@@ -2701,11 +2802,11 @@ function buildRoundVenue(keys, wrap) {
                 const up = () => {
                     el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
                     rvDragging = false; rvPendingRebuild = false;
-                    if (nx !== geo.x || ny !== geo.y) saveGeo(nx, ny, geo.w, geo.h);
+                    if (nx !== geo.x || ny !== geo.y) { rvSnap(); rvPinStage(); saveGeo(nx, ny, geo.w, geo.h); }
                 };
                 el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
             });
-            el.addEventListener('dblclick', () => { if (confirm('刪除這條走道？')) set(ref(db, PROJECT_ID + '/pillars2026/' + id), null); });
+            el.addEventListener('dblclick', () => { if (confirm('刪除這條走道？')) rvSnap(), set(ref(db, PROJECT_ID + '/pillars2026/' + id), null); });
             const rs = document.createElement('div');
             rs.className = 'rv-prs';
             rs.title = v ? '左右拉＝寬度、上下拉＝長度' : '左右拉＝長度、上下拉＝寬度';
@@ -2725,6 +2826,7 @@ function buildRoundVenue(keys, wrap) {
                 const up = () => {
                     rs.removeEventListener('pointermove', mv); rs.removeEventListener('pointerup', up);
                     rvDragging = false; rvPendingRebuild = false;
+                    rvSnap(); rvPinStage();
                     if (v) saveGeo(geo.x, top + nh / 2, nw, nh); else saveGeo(left + nw / 2, geo.y, nw, nh);
                 };
                 rs.addEventListener('pointermove', mv); rs.addEventListener('pointerup', up);
@@ -2738,14 +2840,14 @@ function buildRoundVenue(keys, wrap) {
     const pillarGeos = [];
     Object.entries(pillars).filter(([, p]) => p && p.kind !== 'aisle').forEach(([id, p]) => {
         const pw = +p.w || 60, ph = +p.h || 60;
-        const isDoor = p.kind === 'door';
-        pillarGeos.push({ x: +p.x, y: +p.y, w: pw, h: ph, door: isDoor });
+        const fk = furnKind(p), isDoor = fk === 'door', round = fk === 'hightable';
+        pillarGeos.push({ x: +p.x, y: +p.y, w: pw, h: ph, door: isDoor, kind: fk });
         const el = document.createElement('div');
-        el.className = 'rv-pillar' + (isDoor ? ' rv-door' : '');
+        el.className = 'rv-pillar' + ({ door: ' rv-door', longtable: ' rv-ltable', hightable: ' rv-htable', pillar: '' })[fk];
         el.style.width = pw + 'px'; el.style.height = ph + 'px';
         el.style.left = (+p.x - pw / 2) + 'px'; el.style.top = (+p.y - ph / 2) + 'px';
-        el.textContent = isDoor ? '門' : '柱';
-        el.title = moving ? '拖曳移動；右下角調整大小；雙擊刪除' : (isDoor ? '門' : '柱子');
+        el.textContent = ({ door: '門', pillar: '柱', longtable: '長桌', hightable: '高腳桌' })[fk];
+        el.title = moving ? '拖曳移動；右下角調整大小；雙擊刪除' : FURN[fk].label;
         if (moving) {
             el.addEventListener('pointerdown', e => {
                 if (e.target.classList.contains('rv-prs')) return;
@@ -2755,7 +2857,7 @@ function buildRoundVenue(keys, wrap) {
                 });
             });
             el.addEventListener('dblclick', () => {
-                if (confirm(isDoor ? '刪除這扇門？' : '刪除這根柱子？')) set(ref(db, PROJECT_ID + '/pillars2026/' + id), null);
+                if (confirm(({ door: '刪除這扇門？', pillar: '刪除這根柱子？', longtable: '刪除這張長桌？', hightable: '刪除這張高腳桌？' })[fk])) { rvSnap(); set(ref(db, PROJECT_ID + '/pillars2026/' + id), null); }
             });
             const rs = document.createElement('div');
             rs.className = 'rv-prs';
@@ -2768,11 +2870,14 @@ function buildRoundVenue(keys, wrap) {
                 const mv = ev => {
                     nw = Math.max(20, Math.round(pw + (ev.clientX - sx) / sc));
                     nh = Math.max(20, Math.round(ph + (ev.clientY - sy) / sc));
+                    if (round) nw = nh = Math.max(nw, nh);
                     el.style.width = nw + 'px'; el.style.height = nh + 'px';
                 };
                 const up = () => {
                     rs.removeEventListener('pointermove', mv); rs.removeEventListener('pointerup', up);
                     rvDragging = false;
+                    if (nw === pw && nh === ph) return;
+                    rvSnap(); rvPinStage();
                     set(ref(db, PROJECT_ID + '/pillars2026/' + id), Object.assign({}, p, { x: Math.round(left + nw / 2), y: Math.round(top + nh / 2), w: nw, h: nh }));
                 };
                 rs.addEventListener('pointermove', mv); rs.addEventListener('pointerup', up);
@@ -3269,9 +3374,17 @@ function rvPaintOverview(ctx, pw, ph) {
     });
     // 柱子
     g.pillars.forEach(p => {
-        ctx.fillStyle = p.door ? '#B45309' : '#9CA3AF'; ctx.fillRect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h);
-        ctx.strokeStyle = p.door ? '#78350F' : '#4B5563'; ctx.lineWidth = 2; ctx.strokeRect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h);
-        ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold ' + (p.door ? 15 : 18) + 'px ' + DOC_FONT; ctx.fillText(p.door ? '門' : '柱', p.x, p.y);
+        const k = p.kind || (p.door ? 'door' : 'pillar');
+        if (k === 'hightable') {
+            ctx.beginPath(); ctx.ellipse(p.x, p.y, p.w / 2, p.h / 2, 0, 0, Math.PI * 2);
+            ctx.fillStyle = '#FDE68A'; ctx.fill(); ctx.strokeStyle = '#D97706'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.fillStyle = '#92400E'; ctx.font = 'bold 13px ' + DOC_FONT; ctx.fillText('高腳桌', p.x, p.y);
+            return;
+        }
+        const C = { door: ['#B45309', '#78350F', '#FFFFFF', 15, '門'], pillar: ['#9CA3AF', '#4B5563', '#FFFFFF', 18, '柱'], longtable: ['#FEF3C7', '#B45309', '#92400E', 15, '長桌'] }[k];
+        ctx.fillStyle = C[0]; ctx.fillRect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h);
+        ctx.strokeStyle = C[1]; ctx.lineWidth = 2; ctx.strokeRect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h);
+        ctx.fillStyle = C[2]; ctx.font = 'bold ' + C[3] + 'px ' + DOC_FONT; ctx.fillText(C[4], p.x, p.y);
     });
     // 桌子
     g.tables.forEach(t => {
