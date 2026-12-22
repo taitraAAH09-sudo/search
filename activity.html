@@ -888,7 +888,7 @@ body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上�
 <div class="modal-bg" id="login-modal-bg" onclick="if(event.target===this)this.classList.remove('show')">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V75</span></div>
+    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V77</span></div>
     <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0;">
       <input type="password" id="login-pw" placeholder="請輸入管理密碼" style="font-size:14px;padding:10px;border-radius:8px;border:1px solid #D1D5DB;outline:none;width:100%;" onkeydown="if(event.key==='Enter')doLogin()">
       <div id="login-err" style="font-size:12px;color:#B91C1C;min-height:16px;"></div>
@@ -1027,7 +1027,7 @@ body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上�
   <div id="header-sub" style="font-size:11px;color:rgba(255,255,255,0.6);margin-top:2px;">請登入並選擇活動</div>
 
 <div id="landing-page" style="min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px 20px;text-align:center;">
-  <div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;color:#6B7280;font-weight:700;">TAITRA<span class="ver-tag" style="cursor:default;letter-spacing:0;">V75</span></div>
+  <div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;color:#6B7280;font-weight:700;">TAITRA<span class="ver-tag" style="cursor:default;letter-spacing:0;">V77</span></div>
   <div style="font-size:28px;font-weight:800;color:#111;">活動座位管理系統</div>
   <button onclick="handleAuth()" style="margin-top:8px;width:100%;max-width:320px;padding:17px;background:#1B4F8A;color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(27,79,138,0.25);">登入</button>
   <div style="font-size:11.5px;color:#9CA3AF;">密碼由系統管理員提供</div>
@@ -1319,7 +1319,7 @@ function pubDerive(raw, src){
     if(k&&!no[k]) no[k]=bc; });
   /* 大使／辦事處：座位文字或搜尋別名本身有寫，或在長官中英一覽表裡這個人的單位、職稱是使館／辦事處 */
   /* 大使館一律算；辦事處、代表處要看得出是哪一國才算；國內單位（經濟部、市政府、議會…）不算 */
-  const DOM_RE=/經濟部|貿易署|外交部|內政部|交通部|文化部|農業部|衛福部|僑委會|國發會|行政院|立法院|總統府|市政府|縣政府|區公所|議會|外貿協會|貿協|TAITRA/i, EMB_RE=/大使|使館|Embassy|Ambassador|美國在台協會|在台協會|台灣交流協會|臺灣交流協會|American Institute in Taiwan|Japan-Taiwan Exchange/i, OFF_RE=/辦事處|代表處|Office/i, CTRY_RE=/美國|日本|韓國|大韓民國|英國|法國|德國|波蘭|荷蘭|比利時|盧森堡|瑞士|瑞典|挪威|丹麥|芬蘭|冰島|義大利|西班牙|葡萄牙|奧地利|捷克|斯洛伐克|斯洛維尼亞|匈牙利|立陶宛|拉脫維亞|愛沙尼亞|愛爾蘭|希臘|土耳其|以色列|約旦|沙烏地|阿拉伯|阿聯|科威特|巴林|阿曼|卡達|印度|印尼|馬來西亞|新加坡|泰國|越南|菲律賓|馬尼拉|緬甸|柬埔寨|寮國|汶萊|蒙古|澳洲|澳大利亞|紐西蘭|加拿大|墨西哥|巴西|阿根廷|智利|秘魯|哥倫比亞|厄瓜多|俄羅斯|莫斯科|烏克蘭|南非|奈及利亞|埃及|歐盟|歐洲|貝里斯|瓜地馬拉|巴拉圭|海地|聖克里斯多福|聖露西亞|聖文森|馬紹爾|帛琉|吐瓦魯|史瓦帝尼|教廷|梵蒂岡/;
+  const DOM_RE=/經濟部|貿易署|外交部|內政部|交通部|文化部|農業部|衛福部|僑委會|國發會|行政院|立法院|總統府|市政府|縣政府|區公所|議會|外貿協會|貿協|TAITRA/i, EMB_RE=/大使|使館|Embassy|Ambassador|美國在台協會|在台協會|台灣交流協會|臺灣交流協會|American Institute in Taiwan|Japan-Taiwan Exchange/i, OFF_RE=/辦事處|代表處|代表部|[台臺]北協會|貿易中心|貿易投資中心|Office/i, CTRY_RE=/美國|日本|韓國|大韓民國|英國|法國|德國|波蘭|荷蘭|比利時|盧森堡|瑞士|瑞典|挪威|丹麥|芬蘭|冰島|義大利|西班牙|葡萄牙|奧地利|捷克|斯洛伐克|斯洛維尼亞|匈牙利|立陶宛|拉脫維亞|愛沙尼亞|愛爾蘭|希臘|土耳其|以色列|約旦|沙烏地|阿拉伯|阿聯|科威特|巴林|阿曼|卡達|印度|印尼|馬來西亞|新加坡|泰國|越南|菲律賓|馬尼拉|緬甸|柬埔寨|寮國|汶萊|蒙古|澳洲|澳大利亞|紐西蘭|加拿大|墨西哥|巴西|阿根廷|智利|秘魯|哥倫比亞|厄瓜多|俄羅斯|莫斯科|烏克蘭|南非|奈及利亞|埃及|歐盟|歐洲|貝里斯|瓜地馬拉|巴拉圭|海地|聖克里斯多福|聖露西亞|聖文森|馬紹爾|帛琉|吐瓦魯|史瓦帝尼|教廷|梵蒂岡/;
   const ambTxt=x=>!DOM_RE.test(x)&&(EMB_RE.test(x)||(OFF_RE.test(x)&&(CTRY_RE.test(x)||/Office in Taipei|Representative Office|Trade Office/i.test(x))));
   const wk=(src.WIKI||[]).filter(r=>ambTxt([r.titleZh,r.companyZh,r.titleEn,r.companyEn].join(' '))).map(r=>pubVn(pubWn(r.nameZh))).filter(n=>n.length>=2&&/[\u4e00-\u9fff]/.test(n));
   const isAmb=t=>!DOM_RE.test(t)&&(ambTxt(t)||(()=>{ const h=pubVn(pubWn(t)); return wk.some(n=>h.includes(n)); })());
@@ -5007,7 +5007,7 @@ window.doExport = async function(kind) {
     const eventName = (sessionStorage.getItem('taitra_event_name') || document.title.replace(' · 座位系統','') || '座位系統').trim();
 
     toast(kind === 'jpg' ? '正在產生 JPG…' : '正在產生 Excel…', 'tin');
-    const wb = new ExcelJS.Workbook();
+    let wb = new ExcelJS.Workbook();
 
     if (isRound && kind !== 'jpg') { await exportRoundXlsx(wb, eventName); return; }
     if (isRound) {
@@ -5257,9 +5257,17 @@ window.doExport = async function(kind) {
     const zoneColorMap = {};
     zones.forEach((z, i) => { zoneColorMap[z] = ZONE_PALETTE[i % ZONE_PALETTE.length]; });
 
-    const ws = wb.addWorksheet('席次圖');
-
+    // 底色照 360 MOBILITY 席次圖：大使館／辦事處＝紫、揭幕＝淺橘、其他＝白；已報到維持灰色
+    const FILL = { amb: 'FFCCCCFF', up: 'FFFFF2CC', none: 'FFFFFFFF', head: 'FFEDEDED' }, INKB = { argb: 'FF000000' };
+    const LINE = { style: 'thin', color: { argb: 'FF636363' } }, BOX = { top: LINE, left: LINE, bottom: LINE, right: LINE };
+    keys.forEach(ambOf); for (let i = 0; i < 20 && _ambWkLoading && !_ambWk; i++) await new Promise(r => setTimeout(r, 150));   // 等長官一覽表載完再判斷，最多 3 秒
+    const seatFill = code => tags[code] === 'ceremony' ? FILL.up : ambOf(code) ? FILL.amb : FILL.none;
     const useVertical = confirm('賓客姓名文字方向：\n\n確定＝直書（文字由上至下排列＋@微軟正黑體，中文正立、英文橫躺）\n取消＝橫書（一般 Excel 閱讀方式）');
+    // 一次匯出兩個檔：byZone＝原版（藍綠黃分區色）；另一個＝大使館、揭幕標色版
+    for (const byZone of [true, false]) {
+    wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('席次圖', byZone ? {} : { pageSetup: { paperSize: 8, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 1, horizontalCentered: true, margins: { left: 0.3, right: 0.3, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 } } });
+
 
     function toVerticalRichText(str, baseSize) {
         if (!str) return null;
@@ -5295,8 +5303,8 @@ window.doExport = async function(kind) {
     ws.mergeCells(1, 1, 1, totalCols);
     const titleCell = ws.getCell(1, 1);
     titleCell.value = eventName + ' 席次圖';
-    titleCell.font = { name:'Arial', size:17, bold:true, color:{argb:'FFFFFFFF'} };
-    titleCell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FF132742'} };
+    titleCell.font = byZone ? { name:'Arial', size:17, bold:true, color:{argb:'FFFFFFFF'} } : { name:'微軟正黑體', size:20, bold:true, color:INKB };
+    if (byZone) titleCell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FF132742'} };
     titleCell.alignment = { horizontal:'center', vertical:'middle' };
     ws.getRow(1).height = 40;
     ws.getRow(2).height = 8;
@@ -5305,14 +5313,14 @@ window.doExport = async function(kind) {
         const startCol = colStarts[z], endCol = colStarts[z] + maxSeatPerZone[z] - 1;
         ws.mergeCells(3, startCol, 3, endCol);
         const cell = ws.getCell(3, startCol);
-        cell.value = zoneNames[z] || (z + ' 區');
-        cell.font = { name:'Arial', size:11, bold:true, color:{argb:'FFFFFFFF'} };
-        cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:zoneColorMap[z].zone} };
+        cell.value = byZone ? (zoneNames[z] || (z + ' 區')) : z + '區';
+        cell.font = byZone ? { name:'Arial', size:11, bold:true, color:{argb:'FFFFFFFF'} } : { name:'微軟正黑體', size:14, bold:true, color:INKB };
+        if (byZone) cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:zoneColorMap[z].zone} };
         cell.alignment = { horizontal:'center', vertical:'middle' };
     });
     ws.getRow(3).height = 24;
 
-    zones.forEach(z => {
+    if (byZone) zones.forEach(z => {
         for (let s = 1; s <= maxSeatPerZone[z]; s++) {
             const cell = ws.getCell(4, colStarts[z] + s - 1);
             cell.value = s;
@@ -5321,7 +5329,7 @@ window.doExport = async function(kind) {
             cell.alignment = { horizontal:'center', vertical:'middle' };
         }
     });
-    ws.getRow(4).height = useVertical ? 12 : 16;
+    ws.getRow(4).height = byZone ? (useVertical ? 12 : 16) : 4;
 
     let curRow = 5;
     for (let r = 1; r <= maxRow.v; r++) {
@@ -5343,7 +5351,6 @@ window.doExport = async function(kind) {
         rowLabelCell.alignment = { horizontal:'center', vertical:'middle' };
 
         zones.forEach(z => {
-            const palette = zoneColorMap[z];
             for (let s = 1; s <= maxSeatPerZone[z]; s++) {
                 const col = colStarts[z] + s - 1;
                 const code = `${z}${r}-${s}`;
@@ -5356,12 +5363,13 @@ window.doExport = async function(kind) {
                 const codeCell = ws.getCell(codeRowIdx, col);
                 codeCell.value = exists ? code : '';
                 codeCell.font = { name:'Arial', size:10, bold:true };
-                codeCell.fill = { type:'pattern', pattern:'solid', fgColor:{argb: checkedIn ? CHECKIN_GRAY : palette.code} };
+                codeCell.fill = { type:'pattern', pattern:'solid', fgColor:{argb: checkedIn ? CHECKIN_GRAY : byZone ? zoneColorMap[z].code : FILL.head} };
                 codeCell.alignment = { horizontal:'center', vertical:'middle' };
 
                 const fullName = rowNames[code];
                 const nameCell = ws.getCell(nameRowIdx, col);
-                nameCell.fill = { type:'pattern', pattern:'solid', fgColor:{argb: checkedIn ? CHECKIN_GRAY : palette.name} };
+                nameCell.fill = { type:'pattern', pattern:'solid', fgColor:{argb: checkedIn ? CHECKIN_GRAY : byZone ? zoneColorMap[z].name : seatFill(code)} };
+                if (byZone) { /* 原版不加框 */ } else if (exists) { codeCell.border = BOX; nameCell.border = BOX; } else { codeCell.fill = nameCell.fill = { type:'pattern', pattern:'none' }; }
 
                 if (useVertical) {
                     // Excel「文字由上至下排列」(textRotation=180，ExcelJS 寫 -90) ＋ 直式字型「@微軟正黑體」：
@@ -5377,6 +5385,16 @@ window.doExport = async function(kind) {
             }
         });
         curRow += 2;
+    }
+
+    // 色塊說明
+    if (!byZone) {
+    curRow++; ws.getRow(curRow).height = 20;
+    let lc = 2; [[FILL.amb, '大使館／辦事處'], [FILL.up, '揭幕貴賓'], ['FF7F7F7F', '已報到']].forEach(([f, t], i) => {
+        if (i === 2 && !keys.some(k => window.checkins && window.checkins[k])) return;
+        const a = ws.getCell(curRow, lc); a.fill = { type:'pattern', pattern:'solid', fgColor:{argb:f} }; a.border = BOX;
+        const b = ws.getCell(curRow, lc + 1); b.value = t; b.font = { name:'微軟正黑體', size:12 }; b.alignment = { vertical:'middle' }; lc += 4;
+    });
     }
 
     // 報到名單（座位／賓客／Email／報到號碼）：重新上傳這個檔時，信箱和號碼會跟著人帶回來
@@ -5395,7 +5413,10 @@ window.doExport = async function(kind) {
     }
 
     exportUnassignedSheet(wb);
-    await downloadWorkbook(wb, eventName);
+    await downloadWorkbook(wb, eventName, byZone ? '分區色' : '大使標色');
+    if (byZone) await new Promise(r => setTimeout(r, 900));   // 兩個下載隔一下，瀏覽器才不會吃掉一個
+    }
+    toast('✅ 已匯出 2 個檔：分區色、大使標色', 'tok');
 };
 
 function exportUnassignedSheet(wb) {
@@ -5408,7 +5429,7 @@ function exportUnassignedSheet(wb) {
     }
 }
 
-async function downloadWorkbook(wb, eventName) {
+async function downloadWorkbook(wb, eventName, suffix) {
     const now = new Date();
     const ts = `${now.getMonth()+1}${now.getDate()}_${now.getHours().toString().padStart(2,'0')}${now.getMinutes().toString().padStart(2,'0')}`;
     const safeLabel = (eventName || '席次圖').replace(/[\\/:*?"<>|]/g, '').substring(0, 20);
@@ -5417,7 +5438,7 @@ async function downloadWorkbook(wb, eventName) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${safeLabel}_${ts}.xlsx`;
+    a.download = `${safeLabel}${suffix ? '_' + suffix : ''}_${ts}.xlsx`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -7464,7 +7485,7 @@ window.migratePerson = async function (a, b) {
 /* ── 大使館／辦事處：系統先自動判斷，座位視窗右上角可人工改 ── */
 const AMB_DOM=/經濟部|貿易署|外交部|內政部|交通部|文化部|農業部|衛福部|僑委會|國發會|行政院|立法院|總統府|市政府|縣政府|區公所|議會|外貿協會|貿協|TAITRA/i;
 const AMB_EMB=/大使|使館|Embassy|Ambassador|美國在台協會|在台協會|台灣交流協會|臺灣交流協會|American Institute in Taiwan|Japan-Taiwan Exchange/i;
-const AMB_OFF=/辦事處|代表處|Office/i;
+const AMB_OFF=/辦事處|代表處|代表部|[台臺]北協會|貿易中心|貿易投資中心|Office/i;
 const AMB_CTRY=/美國|日本|韓國|大韓民國|英國|法國|德國|波蘭|荷蘭|比利時|盧森堡|瑞士|瑞典|挪威|丹麥|芬蘭|冰島|義大利|西班牙|葡萄牙|奧地利|捷克|斯洛伐克|斯洛維尼亞|匈牙利|立陶宛|拉脫維亞|愛沙尼亞|愛爾蘭|希臘|土耳其|以色列|約旦|沙烏地|阿拉伯|阿聯|科威特|巴林|阿曼|卡達|印度|印尼|馬來西亞|新加坡|泰國|越南|菲律賓|馬尼拉|緬甸|柬埔寨|寮國|汶萊|蒙古|澳洲|澳大利亞|紐西蘭|加拿大|墨西哥|巴西|阿根廷|智利|秘魯|哥倫比亞|厄瓜多|俄羅斯|莫斯科|烏克蘭|南非|奈及利亞|埃及|歐盟|歐洲|貝里斯|瓜地馬拉|巴拉圭|海地|聖克里斯多福|聖露西亞|聖文森|馬紹爾|帛琉|吐瓦魯|史瓦帝尼|教廷|梵蒂岡/;
 function ambAutoTxt(x){ return !AMB_DOM.test(x)&&(AMB_EMB.test(x)||(AMB_OFF.test(x)&&(AMB_CTRY.test(x)||/Office in Taipei|Representative Office|Trade Office/i.test(x)))); }
 /* 自動判斷：名稱本身，或長官中英一覽表裡這個人的單位／職稱（一覽表第一次用到時才載入） */
@@ -7485,6 +7506,8 @@ function paintAmbBtn(){
   b.textContent=(on?'✓ 大使館／辦事處':'＋ 大使館／辦事處')+(man?'（人工）':'（自動）');
   b.title=man?'這是人工設定的；再按一次可改回來':'系統依名稱自動判斷；按一下可人工改';
 }
+// 這個座位的人是不是大使館／辦事處（人工標記優先，沒標才自動判斷）；席次圖匯出底色用
+function ambOf(code){ const g=asgn[code]; if(!g) return false; const o=ambMark[ekey(g)]; return (o===true||o===false)?o:ambAuto(g+' '+(srch[code]||'')); }
 window.toggleAmb=async function(){
   if(!isAdmin||!modalCode) return;
   const g=asgn[modalCode]; if(!g) return;
@@ -7740,13 +7763,21 @@ function rsTag(r, note) {
     }
     return '';
 }
+// 「媒體保留席 *17」「國際媒體保留席 *4」：後面的數字＝要留幾個位子
+const RS_N = /\s*[*×xX＊]\s*(\d{1,3})\s*$/;
+function rsReserve(g) {
+    if (!plIsPress(g)) return g;
+    const m = [g.unit, g.name, g.title].map(v => String(v || '').match(RS_N)).find(Boolean); if (!m) return g;
+    const cl = v => String(v || '').replace(RS_N, '');
+    return { ...g, unit: cl(g.unit), name: cl(g.name), title: cl(g.title), disp: g.disp.split('\n').map(cl).join('\n'), hay: cl(g.hay), rsv: +m[1] };
+}
 function rsList() {
     const skip = document.getElementById('rs-skip').checked;
     const out = []; const skipped = [];
     rsRows.slice(rsHi + 1).forEach(r => {
         const gst = rsGuest(r); if (!gst) return;
         if (skip && /^(x|✕|×|n|no)$/i.test(gst.attend.trim()) || skip && (/不克|不出席|不來|婉拒|取消/.test(gst.attend) || /不克|不出席|不來|婉拒|請假|取消出席/.test(gst.note))) { skipped.push(gst.name); return; }
-        out.push(gst);
+        out.push(rsReserve(gst));
     });
     return { out, skipped };
 }
@@ -7843,7 +7874,10 @@ function plArrange(list, zones, rows, hosts) {
     const per = zones.reduce((a, b) => a + b, 0), grid = Array.from({ length: rows }, () => new Array(per).fill(null)), tray = [];
     // 最後一排一定是 PRESS：媒體坐這裡，剩下的位子補滿 PRESS 保留席；其他人不會排進來
     const media = list.filter(plIsPress), guests = list.filter(g => !plIsPress(g));
-    const pRows = rows > 1 ? Math.min(rows - 1, Math.max(1, Math.ceil(media.length / per))) : 0, vRows = rows - pRows, isI = g => /int.?l|international|國際/i.test(g.disp), cap = pRows * per, use = media.slice(0, cap), q = media.slice(cap), intl = use.filter(isI), local = use.filter(g => !isI(g));
+    const pRows = rows > 1 ? Math.min(rows - 1, Math.max(1, Math.ceil(media.filter(g => !g.rsv).length / per))) : 0, vRows = rows - pRows, isI = g => /int.?l|international|國際/i.test(g.disp), cap = pRows * per, real = media.filter(g => !g.rsv), q = real.slice(cap), use = real.slice(0, cap);
+    // 保留席照名單的數量展開；國際媒體先留，國內媒體補滿，超過這一排的就不留
+    media.filter(g => g.rsv).sort((a, b) => isI(b) - isI(a)).forEach(g => { for (let n = 0; n < g.rsv && use.length < cap; n++) use.push({ ...g, fill: true }); });
+    const intl = use.filter(isI), local = use.filter(g => !isI(g));
     const sample = media.find(g => /press/i.test(g.name)), filler = () => ({ disp: sample ? sample.disp : 'PRESS', unit: sample ? sample.unit : '', name: 'PRESS', title: '', lv: '', orgAll: '', email: '', note: '', tag: '', hay: 'PRESS 媒體', fill: true });
     const seats = []; for (let r = vRows; r < rows; r++) for (let c = 0; c < per; c++) seats.push([r, c]);
     seats.forEach(([r, c], n) => { const b = seats.length - 1 - n; grid[r][c] = n < intl.length ? intl[n] : b < local.length ? local[local.length - 1 - b] : filler(); });
@@ -7982,7 +8016,7 @@ window.rsPaint = function () {
     sm.textContent = okN ? '✓ 欄位已自動對好（' + got.join('、') + '）　▸ 抓錯才需要展開修改' : '⚠ 抓不到姓名欄，請在下面選哪一欄是姓名';
     sm.style.color = okN ? '#15803D' : '#B91C1C';
     if (!okN) plEl('rs-map-det').open = true;
-    const { out, skipped } = rsList(), st = rsSeats(out.length, out.filter(plIsPress).length);
+    const { out, skipped } = rsList(), rp = out.filter(plIsPress), real = rp.filter(g => !g.rsv).length, st = rsSeats(out.length - rp.length + real, real);
     if (window.rsRowsAuto) plEl('rs-rows').value = st.rows || '';
     pl = { list: out, zones: st.zones, rows: st.rows, skipped, hist: [], ...(st.rows ? plArrange(out, st.zones, st.rows, plHosts) : { grid: [], tray: out }) };
     plRemember(); plPick = null; plRender();
