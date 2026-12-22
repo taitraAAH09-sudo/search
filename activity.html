@@ -578,6 +578,74 @@ body.theater #rv-tools{display:none!important;}
 .es-card:hover .es-x{visibility:visible;}
 @media (hover:none){ .es-x{visibility:visible;background:transparent;color:#C4CAD3;} }
 @media (max-width:640px){ .es-page{padding:20px 14px 32px;} .es-search{flex:1 1 100%;} }
+
+/* V68：上傳名單 → 自動排位 → 先調整 → 才寫入 */
+#pl-ov{position:fixed;inset:0;z-index:320;background:#F1F5F9;display:none;overflow:auto;padding:14px 18px 40px;color:#1F2937;}
+#pl-ov.show{display:block;}
+.pl-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px;}
+.pl-head h2{font-size:20px;margin:0;color:#111;}
+.pl-steps{display:flex;gap:6px;font-size:13px;color:#6B7280;flex-wrap:wrap;}
+.pl-steps span{padding:4px 11px;border-radius:99px;background:#E5E7EB;}
+.pl-steps .on{background:#0F6E46;color:#fff;font-weight:700;}
+.pl-head .r{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;}
+.pl-ok{background:#0F6E46;border-color:#0F6E46;color:#fff;font-size:15px;font-weight:700;padding:10px 20px;}
+.pl-ok:hover{background:#0B5637;color:#fff;}
+.pl-card{background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px 14px;margin-bottom:10px;}
+.pl-set{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;}
+.pl-set>div{min-width:0;}
+.pl-set .ml-lbl{margin:0 0 4px;}
+.pl-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:#374151;margin-bottom:8px;}
+.pl-bar .btn:disabled{opacity:.45;cursor:default;}
+#pl-ov .pl-hostbox{position:relative;width:360px;max-width:100%;}
+.pl-hf{display:flex;flex-wrap:wrap;gap:4px;align-items:center;border:1px solid #D1D5DB;border-radius:8px;padding:5px 7px;background:#fff;cursor:text;min-height:38px;box-sizing:border-box;}
+.pl-hf:focus-within{border-color:#2563EB;}
+.pl-hf input{flex:1;min-width:130px;border:0;outline:0;font-size:14px;font-family:inherit;padding:3px;background:none;}
+#pl-chips{display:contents;}
+.pl-chip{display:inline-flex;align-items:center;gap:4px;background:#DBEAFE;color:#1E3A8A;border-radius:99px;padding:3px 4px 3px 10px;font-size:12.5px;font-weight:700;}
+.pl-chip button{border:0;background:none;cursor:pointer;color:#1E3A8A;font-size:13px;padding:2px 6px;}
+#pl-hlist{display:none;position:absolute;left:0;right:0;top:100%;z-index:30;background:#fff;border:1px solid #CBD5E0;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:300px;overflow:auto;margin-top:3px;}
+#pl-hlist div{padding:8px 11px;cursor:pointer;font-size:13.5px;border-bottom:1px solid #F1F5F9;}
+#pl-hlist div:hover,#pl-hlist div.on{background:#EFF6FF;}
+#pl-hlist div.none{color:#6B7280;cursor:default;background:#fff;}
+#pl-hlist b{color:#111;} #pl-hlist small{color:#6B7280;font-size:12px;margin-left:6px;} #pl-hlist i{font-style:normal;color:#B91C1C;font-size:11px;font-weight:700;margin-left:6px;}
+#pl-warn{color:#B91C1C;font-weight:700;font-size:13px;}
+#pl-warn:not(:empty){margin-bottom:8px;}
+.pl-stage{text-align:center;background:#132742;color:#E5E7EB;font-size:13px;letter-spacing:2px;padding:7px;border-radius:8px 8px 0 0;}
+#pl-board{background:#E8EDF4;border-radius:0 0 8px 8px;padding:12px 4px;overflow-x:auto;}
+#pl-seats{border-collapse:separate;border-spacing:3px 9px;margin:0 auto;table-layout:fixed;}
+#pl-seats td{height:72px;box-sizing:border-box;vertical-align:top;background:#fff;border:1px solid #CBD5E0;border-radius:6px;padding:10px 3px 3px;text-align:center;line-height:1.3;position:relative;white-space:nowrap;}
+#pl-seats td.lab{padding:0;background:none;border:0;vertical-align:middle;color:#6B7280;font-size:12px;}
+#pl-seats td.gap{padding:0;background:none;border:0;}
+#pl-seats th{font-size:12px;padding:3px;border-radius:6px;background:#DBEAFE;color:#1B4F8A;}
+#pl-seats th.x{background:none;}
+#pl-seats td.empty{background:#F8FAFC;border-style:dashed;color:#9CA3AF;}
+#pl-seats td.ceremony{border:2px solid #DC2626;background:#FEF2F2;}
+#pl-seats td.photo{border:2px solid #C026D3;background:#FDF4FF;}
+#pl-seats td.call{border:2px solid #CA8A04;background:#FEFCE8;}
+#pl-seats .no{position:absolute;top:-7px;left:50%;transform:translateX(-50%);background:#1B4F8A;color:#fff;font-size:9px;padding:0 5px;border-radius:5px;}
+#pl-seats .empty .no{background:#9CA3AF;}
+#pl-seats .u,#pl-seats .t,#pl-seats .n{overflow:hidden;text-overflow:ellipsis;}
+#pl-seats .u,#pl-seats .t{color:#6B7280;font-size:10px;}
+#pl-seats .n{font-weight:700;font-size:13px;color:#111;}
+#pl-seats td.press{background:#E2E8F0;}
+#pl-seats .g{font-size:9px;font-weight:700;color:#B91C1C;}
+#pl-ov [data-loc]{user-select:none;-webkit-user-select:none;}
+#pl-ov .has{cursor:grab;}
+#pl-ov .has:hover{box-shadow:0 0 0 2px #93C5FD;}
+#pl-ov .pick{outline:3px solid #1D4ED8;opacity:.6;}
+#pl-ov .over{outline:3px solid #16A34A;background:#DCFCE7!important;}
+#pl-ov .done{animation:plfl 1.2s;}
+@keyframes plfl{from{background:#86EFAC;}}
+body.pl-drag,body.pl-drag *{cursor:grabbing!important;}
+.pl-ghost{position:fixed;z-index:9999;pointer-events:none;background:#1D4ED8;color:#fff;font-weight:700;font-size:14px;padding:6px 12px;border-radius:7px;box-shadow:0 4px 12px rgba(0,0,0,.3);white-space:nowrap;transform:translate(12px,12px);}
+#pl-tray{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;border:1.5px dashed #A78BFA;border-radius:10px;padding:8px;background:#FAF5FF;}
+#pl-tray .has{background:#fff;border:1px solid #C4B5FD;border-radius:99px;padding:4px 12px;font-size:13px;}
+body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上傳區，不重複放 */
+.up-box{max-width:560px;margin:24px auto 6px;padding:30px 20px;border:2px dashed #0F6E46;border-radius:14px;background:#F0FAF5;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:8px;align-items:center;}
+.up-box:hover{background:#E1F5EA;}
+.up-box b{font-size:18px;color:#0F6E46;}
+.up-box span{font-size:13.5px;color:#374151;line-height:1.8;}
+.up-box a{font-size:13px;color:#0F6E46;}
 </style>
 </head>
 <body>
@@ -820,7 +888,7 @@ body.theater #rv-tools{display:none!important;}
 <div class="modal-bg" id="login-modal-bg" onclick="if(event.target===this)this.classList.remove('show')">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V67</span></div>
+    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V75</span></div>
     <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0;">
       <input type="password" id="login-pw" placeholder="請輸入管理密碼" style="font-size:14px;padding:10px;border-radius:8px;border:1px solid #D1D5DB;outline:none;width:100%;" onkeydown="if(event.key==='Enter')doLogin()">
       <div id="login-err" style="font-size:12px;color:#B91C1C;min-height:16px;"></div>
@@ -830,27 +898,68 @@ body.theater #rv-tools{display:none!important;}
   </div>
 </div>
 
+<input type="file" id="rs-file" accept=".xlsx,.xls" style="display:none" onchange="rsLoadFile(this.files[0]);this.value=''">
+<div id="pl-ov" role="dialog" aria-label="調整座位草稿">
+  <div class="pl-head">
+    <h2>📋 自動排位</h2>
+    <div class="pl-steps"><span>① 上傳名單 ✓</span><span class="on">② 調整座位（草稿，還沒存）</span><span>③ 正式席次圖</span></div>
+    <div class="r">
+      <button class="btn" onclick="plClose()">取消</button>
+      <button class="btn pl-ok" onclick="rsApply()">✅ 確定，進到正式席次圖</button>
+    </div>
+  </div>
+  <div class="pl-card">
+    <div class="pl-set">
+      <div><div class="ml-lbl">名單檔案</div><button class="btn" id="pl-file" onclick="plOpenFile()"></button></div>
+      <div><div class="ml-lbl">工作表</div><select class="ml-in" id="rs-sheet" onchange="plAsk(this,()=>rsPickSheet(this.value))"></select></div>
+      <div style="width:150px;"><div class="ml-lbl">每排座位數（左到右各區）</div><input class="ml-in" id="rs-zones" value="6,7,6" placeholder="例：676 或 6,7,6" onchange="plAsk(this,rsPaint)"></div>
+      <div style="width:80px;"><div class="ml-lbl">排數</div><input class="ml-in" id="rs-rows" type="number" min="1" placeholder="自動" onchange="plSetRows(this)"></div>
+      <div class="pl-hostbox"><div class="ml-lbl">主協辦單位代表（坐在外貿協會董事長右邊）</div>
+        <div class="pl-hf" onclick="document.getElementById('pl-host').focus()"><span id="pl-chips"></span><input id="pl-host" autocomplete="off" placeholder="打幾個字，例：電電、機械公會" oninput="plHostList()" onfocus="plHostList()"></div>
+        <div id="pl-hlist"></div></div>
+      <label style="font-size:13px;padding-bottom:9px;" id="rs-skip-row"><input type="checkbox" id="rs-skip" checked onchange="plAsk(this,rsPaint)"> 不出席／不來的人不排</label>
+    </div>
+    <div style="font-size:12px;color:#6B7280;margin-top:8px;"><span id="rs-hdr-info"></span>　<a href="javascript:void(0)" onclick="rsDownloadTemplate()" style="color:#0F6E46;">⬇ 下載名單範本</a></div>
+    <details id="rs-map-det" style="margin-top:10px;">
+          <summary style="cursor:pointer;font-size:12.5px;color:#15803D;font-weight:700;" id="rs-map-sum">✓ 欄位已自動對好</summary>
+          <div style="font-size:11.5px;color:#6B7280;margin:6px 0;">抓錯才需要改</div>
+          <div id="rs-map" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;"></div>
+        </details>
+    <details style="margin-top:6px;"><summary style="cursor:pointer;font-size:12.5px;color:#1B4F8A;font-weight:700;">自動排位怎麼排？</summary>
+      <div style="font-size:12.5px;color:#374151;line-height:1.8;margin-top:4px;">
+      依你給的 8 場席次圖整理：<br>
+      1. <b>第一排中間</b>：揭幕貴賓。備註有「揭幕」就算，後面的號碼只是編號，不影響位置。外貿協會董事長坐正中間（總統來就讓給總統），再來是主協辦單位代表（在上面搜尋挑人，先挑的先排）→ 部長 → 總統府 → 次長 → 其他。<br>
+      2. <b>第一排左邊</b>：大使館的大使（夫人坐旁邊）。<b>第一排右邊</b>：署長、局長、公協會理事長。<br>
+      3. <b>第二排中間</b>：駐台辦事處的代表、處長。<b>第三排中間</b>：館員、外國公協會。<br>
+      4. <b>第二排以後的兩邊</b>：國內公協會、法人在前，公司在後；同單位盡量坐一起，職級低的坐後面。<br>
+      5. 備註「陪同5」的人，坐在揭幕5 後面最近的空位。<br>
+      6. 外貿協會其他長官坐第一排最右邊，或第二排靠走道。董事長沒來時，由秘書長或副董事長坐中間。<br>
+      7. 每排 1 最大，1 的右邊（面向舞台看）一定是 2：7 5 3 <b>1</b> 2 4 6。<br>
+      8. 最後一排固定是 PRESS：國際媒體從左邊坐，國內媒體從右邊坐，其他位子補滿 PRESS 保留席。</div>
+    </details>
+  </div>
+  <div class="pl-card">
+    <div class="pl-bar">
+      <span id="rs-sum"></span>
+      <button class="btn" id="pl-undo" onclick="plUndo()">↶ 復原上一步</button>
+      <button class="btn" id="pl-fit" onclick="plFitToggle()"></button>
+      <span style="color:#6B7280;">拖曳格子＝互換；拖到空位＝移過去（手機：點一格，再點另一格）</span>
+    </div>
+    <div id="pl-warn"></div>
+    <div class="pl-stage">▲ 舞台 ▲</div>
+    <div id="pl-board"></div>
+  </div>
+  <div class="pl-card">
+    <div style="font-size:13px;font-weight:700;margin-bottom:6px;">還沒有座位的人 <span id="pl-tn"></span><span style="font-weight:400;color:#6B7280;">　可拖進座位，也可以把人從座位拖下來。按確定後，留在這裡的人會列為站票。</span></div>
+    <div id="pl-tray" data-loc="t:+"></div>
+  </div>
+</div>
+
 <div class="modal-bg" id="layout-modal-bg">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-code">⚙️ 建立座位庫架構</div>
+    <div class="modal-code">⚙️ 架構設定（自己設定排數、桌數）</div>
     <div class="modal-name" style="background:#FFFBEB; color:#B45309;">覆寫並套用新的座位結構到當前活動資料庫。</div>
-
-    <!-- 分頁切換 -->
-    <div style="display:flex;gap:6px;margin-bottom:16px;background:#F3F4F6;border-radius:10px;padding:4px;">
-      <button id="tab-manual-btn" onclick="switchLayoutTab('manual')"
-        style="flex:1;padding:9px;border-radius:8px;border:none;font-size:13px;font-weight:700;cursor:pointer;background:#1B4F8A;color:#fff;">
-        ✏️ 手動設定
-      </button>
-      <button id="tab-excel-btn" onclick="switchLayoutTab('excel')"
-        style="flex:1;padding:9px;border-radius:8px;border:none;font-size:13px;font-weight:700;cursor:pointer;background:transparent;color:#6B7280;">
-        📂 上傳 Excel
-      </button>
-      <button id="tab-rsvp-btn" onclick="switchLayoutTab('rsvp')"
-        style="flex:1;padding:9px;border-radius:8px;border:none;font-size:13px;font-weight:700;cursor:pointer;background:transparent;color:#6B7280;">
-        📋 名單匯入
-      </button>
-    </div>
 
     <!-- 手動設定面板 -->
     <div id="layout-tab-manual">
@@ -907,67 +1016,6 @@ body.theater #rv-tools{display:none!important;}
       <button class="btn btn-primary" id="btn-layout-apply" onclick="applyLayout()" style="width:100%; padding:12px; font-size:14px; margin-top:14px;">套用並寫入資料庫</button>
     </div>
 
-    <!-- Excel 上傳面板 -->
-    <div id="layout-tab-excel" style="display:none;">
-      <div style="background:#EBF1F9;border:1px solid #BDD0EA;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:#1B4F8A;line-height:1.7;">
-        💡 上傳已排好的座位表 Excel，系統會自動辨識「座位碼列＋賓客名列」的格式，<strong>同時建立座位架構並匯入賓客名單</strong>，不需要再手動設定排數。
-      </div>
-
-      <div onclick="document.getElementById('excel-upload-input').click()"
-        ondragover="event.preventDefault();this.style.borderColor='#1B4F8A';this.style.background='#EBF1F9';"
-        ondragleave="this.style.borderColor='#E5E7EB';this.style.background='#F9FAFB';"
-        ondrop="handleExcelDrop(event)"
-        style="border:2px dashed #E5E7EB;border-radius:12px;padding:32px 20px;text-align:center;cursor:pointer;background:#F9FAFB;transition:all .2s;margin-bottom:14px;">
-        <div style="font-size:32px;margin-bottom:8px;">📋</div>
-        <div style="font-size:14px;font-weight:700;color:#111;margin-bottom:4px;">點擊或拖曳上傳 Excel</div>
-        <div style="font-size:11px;color:#9CA3AF;">支援 .xlsx 格式</div>
-      </div>
-      <input type="file" id="excel-upload-input" accept=".xlsx,.xls" style="display:none">
-
-      <div id="excel-upload-status" style="display:none;font-size:12px;padding:10px 12px;border-radius:8px;margin-bottom:10px;"></div>
-    </div>
-
-    <!-- 名單匯入（自動排座）面板 -->
-    <div id="layout-tab-rsvp" style="display:none;">
-      <div style="background:#E8F5EE;border:1px solid #A7D7BE;border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:12px;color:#14532D;line-height:1.7;">
-        💡 丟一份「收集好的名單」Excel（不用先排座位）。系統會自己找 <b>單位、姓名、職稱、Email</b> 欄位，你確認後，<b>照 Excel 的順序</b>自動排進座位，之後再人工拖曳調整。
-        <a href="javascript:void(0)" onclick="rsDownloadTemplate()" style="color:#0F6E46;font-weight:700;margin-left:4px;">⬇ 下載標準名單範本</a>
-      </div>
-      <div onclick="document.getElementById('rs-file').click()"
-        ondragover="event.preventDefault();this.style.borderColor='#0F6E46';"
-        ondragleave="this.style.borderColor='#E5E7EB';"
-        ondrop="event.preventDefault();this.style.borderColor='#E5E7EB';rsLoadFile(event.dataTransfer.files[0])"
-        style="border:2px dashed #E5E7EB;border-radius:12px;padding:20px;text-align:center;cursor:pointer;background:#F9FAFB;margin-bottom:12px;">
-        <div style="font-size:26px;">📋</div>
-        <div style="font-size:14px;font-weight:700;color:#111;" id="rs-file-lbl">點擊或拖曳上傳名單 Excel</div>
-      </div>
-      <input type="file" id="rs-file" accept=".xlsx,.xls" style="display:none" onchange="rsLoadFile(this.files[0]);this.value=''">
-      <div id="rs-body" style="display:none;">
-        <div class="ml-lbl">工作表</div>
-        <select class="ml-in" id="rs-sheet" onchange="rsPickSheet(this.value)"></select>
-        <div style="font-size:11.5px;color:#6B7280;margin:4px 0 8px;" id="rs-hdr-info"></div>
-        <details id="rs-map-det" style="margin-bottom:8px;">
-          <summary style="cursor:pointer;font-size:12.5px;color:#15803D;font-weight:700;" id="rs-map-sum">✓ 欄位已自動對好</summary>
-          <div style="font-size:11.5px;color:#6B7280;margin:6px 0;">抓錯才需要改</div>
-          <div id="rs-map" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;"></div>
-        </details>
-        <label style="display:block;font-size:12.5px;" id="rs-skip-row"><input type="checkbox" id="rs-skip" checked onchange="rsPaint()"> 出席欄是 X／不克出席／不出席 的人先不排</label>
-        <div style="display:flex;gap:10px;margin-top:12px;align-items:flex-end;">
-          <div style="flex:2;min-width:0;">
-            <div class="ml-lbl">每排座位數（由左至右各區）</div>
-            <input class="ml-in" id="rs-zones" value="6,7,6" placeholder="例：676 或 6,7,6" oninput="rsRowsAuto=true;rsPaint()">
-          </div>
-          <div style="flex:1;min-width:0;">
-            <div class="ml-lbl">排數</div>
-            <input class="ml-in" id="rs-rows" type="number" min="1" placeholder="自動" oninput="rsRowsAuto=!this.value;rsPaint()">
-          </div>
-        </div>
-        <div id="rs-sum" style="margin:10px 0 6px;font-size:13px;color:#111;"></div>
-        <div class="nt-list" id="rs-prev" style="max-height:240px;"></div>
-        <button class="btn btn-primary" style="width:100%;padding:12px;font-size:14px;margin-top:12px;background:#0F6E46;border-color:#0F6E46;" onclick="rsApply()">✅ 建立座位並匯入名單</button>
-      </div>
-    </div>
-
     <button class="modal-close" id="btn-layout-close" onclick="document.getElementById('layout-modal-bg').classList.remove('show')" style="margin-top:10px;">取消</button>
   </div>
 </div>
@@ -979,7 +1027,7 @@ body.theater #rv-tools{display:none!important;}
   <div id="header-sub" style="font-size:11px;color:rgba(255,255,255,0.6);margin-top:2px;">請登入並選擇活動</div>
 
 <div id="landing-page" style="min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px 20px;text-align:center;">
-  <div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;color:#6B7280;font-weight:700;">TAITRA<span class="ver-tag" style="cursor:default;letter-spacing:0;">V67</span></div>
+  <div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;color:#6B7280;font-weight:700;">TAITRA<span class="ver-tag" style="cursor:default;letter-spacing:0;">V75</span></div>
   <div style="font-size:28px;font-weight:800;color:#111;">活動座位管理系統</div>
   <button onclick="handleAuth()" style="margin-top:8px;width:100%;max-width:320px;padding:17px;background:#1B4F8A;color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(27,79,138,0.25);">登入</button>
   <div style="font-size:11.5px;color:#9CA3AF;">密碼由系統管理員提供</div>
@@ -1005,6 +1053,7 @@ body.theater #rv-tools{display:none!important;}
   <div class="btns">
     <button class="btn" onclick="showEventSelect()" id="btn-switch-event" style="border-color:#7C3AED;color:#7C3AED;background:#F0EAF9;display:none;">🔄 切換/建立活動</button>
     <button class="btn" id="btn-login" onclick="handleAuth()" style="border-color:#FCA5A5;color:#B91C1C;background:#FEF2F2;">🔒 登入</button>
+    <button class="btn admin-only" id="btn-plan" title="名單或排好的座位表都可以，系統自己判斷" style="display:none;background:#0F6E46;border-color:#0F6E46;color:#fff;font-weight:700;" onclick="plOpenFile()">📋 上傳 Excel 排位</button>
     <button class="btn btn-setting admin-only" id="btn-setting" style="display:none;" onclick="openLayoutModal()">⚙️ 架構設定</button>
     <button class="btn btn-ex" id="exbtn" onclick="doExport()">⬇ 匯出 XLSX</button>
     <button class="btn" id="dcbtn" onclick="openDetailChart()" style="border-color:#1D3A6E;color:#1D3A6E;background:#EAF0FA;display:none;">🪑 圓桌細節圖</button>
@@ -1667,13 +1716,14 @@ window.confirmEventSelect = async function() {
     const d=snap.val()||{};
     Object.keys(seatMap).forEach(k=>delete seatMap[k]);
     const keys=Object.keys(d);
+    document.body.classList.toggle('no-seats', !keys.length);
     if(keys.length>0){
       Object.entries(d).forEach(([c,n])=>seatMap[c]=n);
       layoutMode = keys.some(k => k.includes('_T') || k.startsWith('T') || k.startsWith('H')) ? 'round' : 'grid';
       rebuildGuests();
       buildVenue(keys);
     } else {
-      document.getElementById('vr').innerHTML='<div style="text-align:center;padding:40px;color:#9CA3AF;">目前資料庫中沒有座位結構。<br>請點擊右上角「⚙️ 架構設定」建立座位地圖。</div>';
+      document.getElementById('vr').innerHTML='<div class="up-box admin-only" style="'+(isAdmin?'':'display:none')+'" onclick="plOpenFile()" ondragover="event.preventDefault()" ondrop="event.preventDefault();rsLoadFile(event.dataTransfer.files[0])"><b>📋 點這裡或拖曳上傳 Excel</b><span>只有名單 → 自動排位，讓你先調整<br>已經排好座位的座位表 → 照原本的座位匯入</span><a href="javascript:void(0)" onclick="event.stopPropagation();rsDownloadTemplate()">⬇ 下載名單範本</a></div><div style="text-align:center;padding:10px;color:#6B7280;">這場活動還沒有座位</div>';
     }
     masterLoaded=true; rebuildHeadRank(); setSyncStatus('ok'); refreshAll(); rvPaintTools(); maybeAskShape(); maybeMigrateStand();
   },()=>setSyncStatus('error')));
@@ -4094,37 +4144,7 @@ window.openLookup = function() {
   window.open(url, '_blank');
 };
 
-window.switchLayoutTab = function(tab) {
-  ['manual', 'excel', 'rsvp'].forEach(t => {
-    const on = t === tab, btn = document.getElementById('tab-' + t + '-btn');
-    btn.style.background = on ? '#1B4F8A' : 'transparent'; btn.style.color = on ? '#fff' : '#6B7280';
-    document.getElementById('layout-tab-' + t).style.display = on ? '' : 'none';
-  });
-  document.getElementById('layout-modal-bg').classList.toggle('wide', tab === 'rsvp');
-};
-
-function showExcelStatus(msg, type) {
-  const el = document.getElementById('excel-upload-status');
-  el.style.display = 'block';
-  el.textContent = msg;
-  if (type === 'ok') { el.style.background = '#E8F5EE'; el.style.color = '#1A6B4A'; }
-  else if (type === 'err') { el.style.background = '#FBEAE8'; el.style.color = '#B33A2A'; }
-  else { el.style.background = '#F3F4F6'; el.style.color = '#4A4A4A'; }
-}
-
-window.handleExcelDrop = function(event) {
-  event.preventDefault();
-  event.currentTarget.style.borderColor = '#E5E7EB';
-  event.currentTarget.style.background = '#F9FAFB';
-  const file = event.dataTransfer.files[0];
-  if (file) processExcelFile(file);
-};
-
-document.getElementById('excel-upload-input').addEventListener('change', function(event) {
-  const file = event.target.files[0];
-  if (file) processExcelFile(file);
-  event.target.value = '';
-});
+function showExcelStatus(msg, type) { toast(msg, type === 'ok' ? 'tok' : type === 'err' ? 'ter' : 'tin'); }
 
 async function processExcelFile(file) {
   if (!isAdmin) { toast('請先登入才能上傳座位表', 'ter'); return; }
@@ -7585,7 +7605,7 @@ window.cdResetCardText = async function () {
 const RS_FIELDS = [
     ['unitZh', '單位（中）'], ['nameZh', '姓名（中）'], ['titleZh', '職稱（中）'],
     ['unitEn', '單位（英）'], ['nameEn', '姓名（英）'], ['titleEn', '職稱（英）'],
-    ['email', 'Email'], ['attend', '出席狀態（選填）']
+    ['email', 'Email'], ['attend', '出席狀態（選填）'], ['note', '備註（選填：揭幕／合影／唱名／不來）']
 ];
 let rsWB = null, rsRows = [], rsHdr = [], rsHi = 0, rsMap = {};
 const rsCell = v => (v === null || v === undefined) ? '' : String(v).split(/\r\n|\r|\n/).map(l => l.replace(/[ \t]+/g, ' ').trim()).filter(Boolean).join('\n');
@@ -7594,9 +7614,18 @@ const rsCJK = s => /[㐀-鿿豈-﫿]/.test(s);
 window.rsLoadFile = async function (f) {
     if (!f) return;
     if (!isAdmin) { toast('請先登入', 'ter'); return; }
+    if (!PROJECT_ID || PROJECT_ID === 'EVENT_DEFAULT') { toast('請先選擇或建立活動', 'ter'); return; }
+    if (!plOk()) return;
     try {
-        rsWB = XLSX.read(await f.arrayBuffer(), { type: 'array' });
-        document.getElementById('rs-file-lbl').textContent = '📄 ' + f.name + '（點這裡換一個檔）';
+        const wbNew = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+        if (rsHasSeats(wbNew)) {
+            // 同一份 Excel 又有座位表、又有名單 → 問要用哪一個
+            rsWB = wbNew;
+            const listSheet = wbNew.SheetNames.find(n => n !== rsSeatSheet(wbNew) && !/^(報到名單|未分配賓客|主桌|一般桌次)$/.test(n) && rsScanSheet(n).score >= 3);
+            if (!listSheet || confirm('這份 Excel 裡有排好的座位表，也有名單（' + listSheet + '）。\n\n確定＝照排好的座位匯入\n取消＝用名單自動排位')) { plEnd(); await processExcelFile(f); return; }
+        }
+        rsWB = wbNew;
+        document.getElementById('pl-file').textContent = '📄 ' + f.name + '（換檔）';
         const sel = document.getElementById('rs-sheet'); sel.innerHTML = '';
         // 預設挑「最像名單」的工作表（標題列命中最多欄位）
         let best = rsWB.SheetNames[0], bestScore = -1;
@@ -7605,15 +7634,24 @@ window.rsLoadFile = async function (f) {
             const sc = rsScanSheet(n).score; if (sc > bestScore) { bestScore = sc; best = n; }
         });
         sel.value = best;
-        document.getElementById('rs-body').style.display = '';
+        document.getElementById('layout-modal-bg').classList.remove('show');
+        document.getElementById('pl-ov').classList.add('show');
         rsPickSheet(best);
     } catch (e) { console.error(e); toast('Excel 讀取失敗：' + e.message, 'ter'); }
 };
+// Excel 裡有沒有排好的座位（跟座位表匯入認的格式相同）
+const rsSeatSheet = wb => wb.SheetNames.find(n => /\d{4}/.test(n)) || wb.SheetNames[0];
+function rsHasSeats(wb) {
+    if (wb.Sheets['主桌'] || wb.Sheets['一般桌次']) return true;
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[rsSeatSheet(wb)], { header: 1, defval: '' });
+    const T = v => String(v ?? '').trim(), a = /^[A-Za-z]+\d+(_T\d+)?-\d+$/, b = /^[左右]\d+[A-Za-z]$/;
+    return rows.some(r => r.filter(v => a.test(T(v))).length >= 3 || r.filter(v => b.test(T(v))).length >= 3) || rows.filter(r => a.test(T(r[0]))).length >= 3;
+}
 function rsScanSheet(name) {
     const rows = XLSX.utils.sheet_to_json(rsWB.Sheets[name], { header: 1, defval: '' });
     let hi = 0, score = 0;
     rows.slice(0, 15).forEach((r, i) => {
-        const s = r.filter(v => /單位|公司|館名|機關|姓名|name|職稱|title|e-?mail|信箱|出席/i.test(rsNormH(v))).length;
+        const s = r.filter(v => /單位|公司|館名|機關|姓名|名字|貴賓|賓客|name|職稱|職務|title|e-?mail|信箱|出席|備註/i.test(rsNormH(v))).length;
         if (s > score) { score = s; hi = i; }
     });
     return { rows, hi, score };
@@ -7631,15 +7669,16 @@ function rsGuess(hdr, rows) {
     m.nameEn = find(h => /姓名/.test(h) && en(h) || /^(englishname|name\(en\))/.test(h));
     m.titleEn = find(h => /職稱/.test(h) && en(h) || /^title/.test(h));
     m.unitZh = find(h => /(單位|公司|館名|機關|本會所屬)/.test(h) && !en(h), h => /中/.test(h));
-    m.nameZh = find(h => (/姓名/.test(h) || h === 'name') && !en(h), h => /中/.test(h));
-    m.titleZh = find(h => /職稱/.test(h) && !en(h), h => /中/.test(h));
-    m.email = find(h => /e-?mail|信箱/.test(h));
+    m.nameZh = find(h => (/姓名|名字|^(貴賓|賓客)$/.test(h) || h === 'name') && !en(h), h => /中/.test(h));
+    m.titleZh = find(h => /職稱|職務/.test(h) && !en(h), h => /中/.test(h));
+    m.email = find(h => /e-?mail|信箱|郵件/.test(h));
     if (m.email < 0) {   // 沒有 Email 標題：找內容多半有 @ 的那一欄
         let bi = -1, bc = 0;
         hdr.forEach((h, i) => { if (used.has(i)) return; const c = rows.filter(r => /@/.test(String(r[i] || ''))).length; if (c > bc) { bc = c; bi = i; } });
         if (bi >= 0 && bc >= Math.max(2, rows.length * 0.2)) { m.email = bi; used.add(bi); }
     }
-    m.attend = find(h => /^出席/.test(h));
+    m.attend = find(h => /^(是否)?出席|^劃位|^到位/.test(h) && !/人數/.test(h));
+    m.note = find(h => /備註|揭幕|^(note|remark)/.test(h), h => /備註/.test(h));
     return m;
 }
 window.rsPickSheet = function (name) {
@@ -7656,11 +7695,14 @@ window.rsPickSheet = function (name) {
         const s = document.createElement('select'); s.className = 'ml-in'; s.style.padding = '6px 8px'; s.style.fontSize = '12.5px';
         s.innerHTML = '<option value="-1">（不使用）</option>' + rsHdr.map((h, i) => '<option value="' + i + '">' + colName(i) + '：' + escapeHtml((h || '（無標題）').replace(/\n/g, ' ').slice(0, 24)) + '</option>').join('');
         s.value = String(rsMap[k] ?? -1);
-        s.onchange = () => { rsMap[k] = +s.value; rsPaint(); };
+        s.dataset.prev = s.value;
+        s.onchange = () => plAsk(s, () => { rsMap[k] = +s.value; rsPaint(); });
         if ((rsMap[k] ?? -1) >= 0) s.style.borderColor = '#16A34A';
         w.appendChild(l); w.appendChild(s); box.appendChild(w);
     });
     window.rsRowsAuto = true; document.getElementById('rs-map-det').open = false;
+    document.getElementById('rs-sheet').value = name;
+    plHosts = []; plEl('pl-host').value = ''; plChips();
     rsPaint();
 };
 // 一位賓客的顯示名稱：中文姓名「單位↵姓名 職稱」；外國名字「單位↵姓名↵職稱」
@@ -7669,6 +7711,8 @@ function rsGuest(r) {
     const unit = (g('unitZh') || g('unitEn')).replace(/\n/g, ' ');
     let name = (g('nameZh') || g('nameEn')).replace(/\n/g, ' ');
     const title = (g('titleZh') || g('titleEn')).replace(/\n/g, ' ');
+    // 沒有姓名、但單位寫「媒體」「VIP」「保留」的列＝保留席，也給座位
+    if (!name && /媒體|保留|^vip|\b(press|media)\b/i.test(unit)) return { disp: unit, unit: '', name: unit, title, lv: '', email: '', attend: g('attend'), note: g('note'), tag: rsTag(r, g('note')), seq: rsSeq(r, g('note')), acc: rsAcc(g('note')), hay: unit };
     if (!name) return null;
     let disp;
     if (rsCJK(name)) {
@@ -7676,14 +7720,32 @@ function rsGuest(r) {
         disp = [unit, nt].filter(Boolean).join('\n');
     } else disp = [unit, name, title].filter(Boolean).join('\n');
     const hay = [g('unitZh'), g('nameZh'), g('titleZh'), g('unitEn'), g('nameEn'), g('titleEn')].filter(Boolean).join(' ').replace(/\n/g, ' ');
-    return { disp, email: splitMails(g('email')).join('; '), attend: g('attend'), hay };
+    return { disp, unit, name, title, lv: (g('titleZh') || g('titleEn')) + ' ' + name, orgAll: g('unitZh') + ' ' + g('unitEn'), email: splitMails(g('email')).join('; '), attend: g('attend'), note: g('note'), tag: rsTag(r, g('note')), seq: rsSeq(r, g('note')), acc: rsAcc(g('note')), hay };
+}
+// 揭幕／合影／唱名：備註有寫，或有獨立欄位打勾都算
+// 揭幕1、揭幕2…：號碼只是名單上的編號，不代表座位順序；用來跟「陪同1、陪同2…」配對
+function rsAcc(note) { const m = note.normalize('NFKC').match(/陪同\s*(?:揭幕)?\s*[#:第(-]?\s*(\d{1,2})(?!\d)/); return m ? +m[1] : 0; }
+function rsSeq(r, note) {
+    if (/陪同/.test(note)) return 0;
+    const m = note.normalize('NFKC').match(/揭幕\s*[#:第(-]?\s*(\d{1,2})(?!\d)/); if (m) return +m[1];
+    const i = rsHdr.findIndex(h => h.includes('揭幕') && !/備註/.test(h)), v = i >= 0 ? rsCell(r[i]).normalize('NFKC') : '';
+    return /^\d{1,2}$/.test(v) ? +v : 0;
+}
+function rsTag(r, note) {
+    if (/陪同/.test(note)) return '';
+    if (rsSeq(r, note) > 0) return 'ceremony';
+    for (const [kw, t] of [['揭幕', 'ceremony'], ['合影', 'photo'], ['唱名', 'call']]) {
+        if (note.includes(kw) && !new RegExp('[不非無免]' + kw).test(note)) return t;
+        if (rsHdr.some((h, i) => h.includes(kw) && /^(v|✓|✔|☑|是|有|y|yes|1|o|○|◎|●)$/i.test(rsCell(r[i])))) return t;
+    }
+    return '';
 }
 function rsList() {
-    const skip = document.getElementById('rs-skip').checked && (rsMap.attend ?? -1) >= 0;
-    const out = []; let skipped = 0;
+    const skip = document.getElementById('rs-skip').checked;
+    const out = []; const skipped = [];
     rsRows.slice(rsHi + 1).forEach(r => {
         const gst = rsGuest(r); if (!gst) return;
-        if (skip && /^(x|✕|×|n|no)$/i.test(gst.attend.trim()) || skip && /不克|不出席|不來|婉拒|取消/.test(gst.attend)) { skipped++; return; }
+        if (skip && /^(x|✕|×|n|no)$/i.test(gst.attend.trim()) || skip && (/不克|不出席|不來|婉拒|取消/.test(gst.attend) || /不克|不出席|不來|婉拒|請假|取消出席/.test(gst.note))) { skipped.push(gst.name); return; }
         out.push(gst);
     });
     return { out, skipped };
@@ -7695,51 +7757,377 @@ function rsZones() {
 }
 window.rsRowsAuto = true;   // 排數有沒有被手動改過（inline 事件也要讀得到，所以放 window）
 // 前排優先：第 1 排 A→B→C 排滿，再排第 2 排
-function rsSeats(n) {
+function rsSeats(n, media) {
     const zones = rsZones(), per = zones.reduce((a, b) => a + b, 0);
     if (!per) return { zones, rows: 0, order: [], need: 0 };
-    const need = Math.max(1, Math.ceil(n / per)), ri = document.getElementById('rs-rows');
+    const need = Math.max(1, Math.ceil((n - media) / per)) + Math.max(1, Math.ceil(media / per)), ri = document.getElementById('rs-rows');
     if (window.rsRowsAuto) ri.value = need;
     const rows = Math.max(1, parseInt(ri.value, 10) || need), order = [], ZK = 'ABCDEFGH';
     for (let r = 1; r <= rows; r++) zones.forEach((c, zi) => { for (let s = 1; s <= c; s++) order.push(ZK[zi] + r + '-' + s); });
     return { zones, rows, order, need };
 }
+// 職級：數字小＝排前面。副職一律在同級正職之後
+const PL_LV = [
+    [/(長|代表|大使|總裁|總經理)(特別|隨行)?(秘書(?!長)|助理)|翻譯|口譯/, 9.6],   // 所長秘書、代表助理：不能當成所長、代表
+    [/總統(?!府)/, 1], [/行政院.{0,2}院長|政務委員|政委/, 2],
+    [/次長/, 4.5], [/大使(?!館)|代辦|ambassador|charg/i, 5],
+    [/署長|市長|縣長|立法委員|立委|議員/, 6], [/司長/, 6.3],
+    [/(榮譽|名譽|創會|輔導|前)(理事長|董事長|會長)/, 7.2], [/理事長|董事長|會長|主席|總裁|院長|校長|主任委員|主委|chair(man|woman|person)?\b|(?<!vice )president/i, 7],
+    [/秘書長|祕書長|執行長|secretary[- ]general|\bceo\b/i, 7.3], [/監事會?召集人/, 7.4],
+    [/主任秘書/, 8.3], [/處長|局長|所長|館長|總經理|director[- ]general|general manager/i, 8],
+    [/vice president/i, 7.8], [/常務[理監]事/, 8.4], [/部長|協理|理事|監事|參事|顧問|director/i, 8.7],
+    [/組長|科長|經理|主任|總幹事|manager|officer/i, 9], [/秘書|專員|助理|assistant|secretary|intern/i, 9.6]
+];
+const plZh = v => String(v || '').normalize('NFKC').replace(/臺/g, '台').replace(/祕/g, '秘').replace(/\s/g, '');
+const plTaitra = o => /外貿協會|對外貿易發展協會|\btaitra\b/i.test(o);
+const PL_OFFICE = /大使館|辦事處|代表處|代表部|商務辦|交流協會|[在駐]台協會|台北協會|貿易中心|貿易投資中心|貿易振興|embassy|representative office|trade office/i;
+const PL_ABROAD = /^(日本|韓國|泰國|越南|胡志明|馬來西亞|印尼|菲律賓|緬甸|印度|新加坡|美國|加拿大|墨西哥|巴西|厄瓜多|德國|法國|英國|荷蘭|挪威|瑞典|丹麥|歐洲|匈牙利|捷克|波蘭|土耳其|埃及|以色列|沙烏地|澳洲|世界|九州)/;
+const PL_GOV = /(經濟|外交|國防|財政|教育|交通|內政|法務|文化|勞動|衛福|衛生福利|農業|環境|數位發展|數發|數位|運動)部|行政院|國科會|國發會|委員會|貿易署|發展署|企業署|能源署|智慧財產局|檢驗局|政府|立法院|ministry/i;
+const PL_ASSOC = /公會|協會|學會|總會|聯盟|聯合會|商會|基金會|研究院|研究所|研究發展中心|技術發展中心|工研院|資策會|大學|中研院|管理局/;
+// 這位是哪一類：office＝駐台機構、abroad＝外國團體、gov、assoc、co（公司）
+function plKind(g) {
+    const o = plZh(g.orgAll || g.unit);
+    if (plTaitra(o)) return 'taitra';
+    if (PL_OFFICE.test(o)) return 'office';
+    if (/總統府/.test(o) || PL_GOV.test(o)) return 'gov';
+    if (PL_ABROAD.test(o) || (g.name && !rsCJK(g.name))) return 'abroad';
+    return PL_ASSOC.test(o) ? 'assoc' : 'co';
+}
+function plLevel(g) {
+    const t = plZh(g.lv) + ' ' + (g.lv || ''), o = plZh(g.orgAll), kind = plKind(g);
+    const dep = /副(?!總統)|deputy|vice[- ]chair/i.test(t) ? 0.4 : 0;
+    const hit = PL_LV.find(([re]) => re.test(t)); let lv = hit ? hit[1] : 10;
+    if (/夫人|spouse/i.test(t)) return 5.05;
+    if (kind === 'taitra') {
+        if (/黃志芳/.test(g.name) || /董事長|chairman/i.test(t)) return dep ? 3.1 : 1.5;
+        if (/秘書長|secretary[- ]general/i.test(t)) return dep ? 3.3 : 3.2;
+        return lv + dep;
+    }
+    if (/總統/.test(t) && lv < 2 && !/總統府/.test(o)) return /副總統/.test(t) ? 1.2 : 1;
+    if (/總統府/.test(o)) return 2.6 + (hit && lv > 8.7 ? 6 : 0) + dep / 4;
+    if (kind === 'gov') {
+        if (/部長/.test(t) && !/司|署|局/.test(t)) return 2.4 + dep;
+        if (/國科會|國發會/.test(o) && /主委|主任委員/.test(t)) return dep ? 4.6 : 2.4;
+        if (/主任秘書/.test(t)) return 6.3;
+        if (/局長/.test(t)) return (/政府/.test(o) ? 6.8 : 6.2) + dep;
+        if (/立法院/.test(o) && /委員|立委|院長/.test(t)) return 5.5;
+        if (lv === 8) lv = /政府/.test(o) ? 8 : 6.9;   // 處長、所長
+    }
+    if (kind === 'office') {
+        if (/部長|minister(?! ?-?counsel)/i.test(t) && lv > 5 && !/主任/.test(t)) return 2.45 + dep;
+        if (lv <= 5) return lv + dep / 4;
+        if (/代表(?!處|部|助理)|處長|會長|館長|所長|理事(?!長)|(?<![部組])主任(?!秘書)|representative|director|commissioner|head of/i.test(t) && lv !== 9.6 && !/組長|manager/i.test(t)) return dep || /副|代理|acting/i.test(t) ? 6.5 : 6.2;
+        return Math.max(lv, 8.8);
+    }
+    // 公協會：理事長 → 秘書長 → 副理事長 → 理監事 → 副秘書長 → 其他幹部
+    if (kind === 'assoc') { if (dep && /秘書長/.test(t)) return 8.1; if (/理事(?!長)|監事(?!會)/.test(t)) return /常務/.test(t) ? 7.6 : 7.8; }
+    if (kind === 'co' && lv >= 7 && lv < 9) lv = Math.min(8.9, lv + 0.65);   // 公司負責人排在公協會負責人之後
+    return lv + (hit && lv < 9.6 ? dep : 0);
+}
+const plMedia = g => /媒體|記者|\b(press|media)\b/i.test(g.disp + ' ' + (g.orgAll || ''));
+const plIsPress = g => g.tag !== 'ceremony' && plMedia(g);
+// 一排裡位子的先後：1 最大、1 的右邊一定是 2 → 7 5 3 1 2 4 6（六個位子＝5 3 1 2 4 6；中間那一區的正中央＝1）；區數是雙數時以中間走道為準
+function plOrder(zones) {
+    const per = zones.reduce((a, b) => a + b, 0), z = zones.length, mid = Math.floor((z - 1) / 2), before = zones.slice(0, mid).reduce((a, b) => a + b, 0);
+    const out = [], push = i => { if (i >= 0 && i < per && !out.includes(i)) out.push(i); };
+    if (z % 2 && zones[mid] % 2) {
+        const c = before + (zones[mid] - 1) / 2; push(c);
+        for (let d = 1; d <= per; d++) { push(c + d); push(c - d); }
+    } else {
+        const m = z % 2 ? before + zones[mid] / 2 - 1 : before + zones[mid] - 1;
+        for (let d = 0; d <= per; d++) { push(m - d); push(m + 1 + d); }
+    }
+    return out;
+}
+function plArrange(list, zones, rows, hosts) {
+    const per = zones.reduce((a, b) => a + b, 0), grid = Array.from({ length: rows }, () => new Array(per).fill(null)), tray = [];
+    // 最後一排一定是 PRESS：媒體坐這裡，剩下的位子補滿 PRESS 保留席；其他人不會排進來
+    const media = list.filter(plIsPress), guests = list.filter(g => !plIsPress(g));
+    const pRows = rows > 1 ? Math.min(rows - 1, Math.max(1, Math.ceil(media.length / per))) : 0, vRows = rows - pRows, isI = g => /int.?l|international|國際/i.test(g.disp), cap = pRows * per, use = media.slice(0, cap), q = media.slice(cap), intl = use.filter(isI), local = use.filter(g => !isI(g));
+    const sample = media.find(g => /press/i.test(g.name)), filler = () => ({ disp: sample ? sample.disp : 'PRESS', unit: sample ? sample.unit : '', name: 'PRESS', title: '', lv: '', orgAll: '', email: '', note: '', tag: '', hay: 'PRESS 媒體', fill: true });
+    const seats = []; for (let r = vRows; r < rows; r++) for (let c = 0; c < per; c++) seats.push([r, c]);
+    seats.forEach(([r, c], n) => { const b = seats.length - 1 - n; grid[r][c] = n < intl.length ? intl[n] : b < local.length ? local[local.length - 1 - b] : filler(); });
+    tray.push(...q);
+    const lim = Math.min(vRows, Math.ceil(guests.length / per));   // 前面坐得下就不會有人單獨掉到後面一排
+    const ord = plOrder(zones), key = g => plZh(g.unit).replace(/共和國|王國|駐台北|駐台/g, ''), z = zones.length;
+    const it = guests.map((g, i) => ({ g, i, lv: /陪同/.test(g.note || '') ? Math.max(9.9, plLevel(g)) : plLevel(g), kind: plKind(g) })), by = (a, b) => a.lv - b.lv || a.i - b.i;
+    const T = x => plZh(x.g.lv) + ' ' + (x.g.lv || '');
+    // 主協辦代表（使用者自己挑的人，照挑的順序）：緊接在外貿協會董事長之後
+    (hosts || []).forEach((d, n) => { const x = it.find(v => v.g.disp === d); if (x) { x.lv = 2 + n / 100; x.host = true; } });
+    // 外貿協會董事長沒來 → 由秘書長／副董事長代表
+    if (!it.some(x => x.kind === 'taitra' && x.lv === 1.5)) { const t = it.filter(x => x.kind === 'taitra' && (x.lv <= 3.2 || x.g.tag === 'ceremony')).sort(by)[0]; if (t) t.lv = 1.5; }
+    // 座位分成中間區和左右兩邊
+    const mid = Math.floor((z - 1) / 2), off = zones.map((_, i) => zones.slice(0, i).reduce((a, b) => a + b, 0)), cEnd = z % 2 ? mid : mid + 1;
+    const c0 = off[mid], c1 = off[cEnd] + zones[cEnd];
+    const C = ord.filter(c => c >= c0 && c < c1), L = [], R = [];
+    for (let c = c0 - 1; c >= 0; c--) L.push(c); for (let c = c1; c < per; c++) R.push(c);
+    const seq = (...a) => a.flatMap(([r, cols]) => r < lim ? cols.map(c => [r, c]) : []);
+    const rowsFrom = (r0, ...cols) => { const o = []; for (let r = r0; r < lim; r++) o.push(...seq(...cols.map(k => [r, k]))); return o; };
+    const last = {}, done = new Set(), pos = {};
+    const boss = x => x.g.acc && it.find(b => b.g.seq === x.g.acc);
+    const put = (x, r, c) => { grid[r][c] = x.g; done.add(x); pos[x.i] = { r, c }; const k = key(x.g); if (k) last[k] = { r, c, lv: x.lv }; };
+    const take = (x, list) => { const s = list.find(([r, c]) => !grid[r][c]); if (s) put(x, s[0], s[1]); return !!s; };
+    const all = rowsFrom(0, ord);
+    const near = (r, c, max) => { for (let d = 0; d <= max; d++) for (const n of [c + d, c - d]) if (n >= 0 && n < per && !grid[r][n]) return n; return -1; };
+    let hold = true; const left = () => it.filter(x => !done.has(x) && !(hold && boss(x))).sort(by);
+    // ① 揭幕，再來是總統府、部次長等：第一排從正中間往兩邊
+    it.filter(x => x.host || x.g.tag === 'ceremony').sort(by).forEach(x => take(x, all));
+    left().filter(x => x.lv < 5 && !(x.kind === 'taitra' && x.lv > 3) ).forEach(x => take(x, all));
+    // ② 外貿協會其他長官：第一排最右邊，滿了就第二排靠走道
+    left().filter(x => x.kind === 'taitra' && x.lv < 8.7).forEach((x, n) => { if (n || !R.length || !take(x, seq([0, R.slice(-1)]))) take(x, seq([1, R], [1, L])); });
+    // ③ 中間還有空位 → 國內公部門、公協會補上
+    left().filter(x => (x.kind === 'gov' || x.kind === 'assoc') && x.lv < 7.5).slice(0, C.filter(c => !grid[0][c]).length).forEach(x => take(x, seq([0, C])));
+    // ④ 大使館首長（沒有大使就由在場職級最高的館員代表）：第一排左邊；夫人坐旁邊
+    const emb = {}; left().filter(x => x.kind === 'office').forEach(x => { const o = plZh(x.g.orgAll); if (/大使館|embassy/i.test(o) || x.lv === 5) (emb[key(x.g)] = emb[key(x.g)] || []).push(x); });
+    Object.entries(emb).sort((a, b) => by(a[1][0], b[1][0])).forEach(([k, a]) => {
+        const lead = last[k] ? [] : [a[0]]; lead.concat(a.filter(x => !lead.includes(x) && /夫人|spouse/i.test(T(x)))).forEach(x => take(x, seq([0, L], [0, R], [1, C], [1, L], [1, R])));
+    });
+    // ⑤ 駐台辦事處首長：第二排中間
+    left().filter(x => x.kind === 'office' && x.lv < 7).forEach(x => take(x, seq([1, C], [1, L], [2, C], [1, R])));
+    // 陪同人員：自己長官後面最近的空位
+    hold = false;
+    left().filter(boss).forEach(x => { const p = pos[boss(x).i]; if (p) for (let r = p.r + 1; r < lim; r++) { const c = near(r, p.c, 3); if (c >= 0) { put(x, r, c); return; } } });
+    // ⑥ 館員、外國團體：坐在自己長官後面，沒有就第三排中間
+    left().filter(x => x.kind === 'office' || x.kind === 'abroad').forEach(x => {
+        const p = last[key(x.g)], r = p ? Math.max(1, p.r + 1) : -1;
+        if (p && r < lim) { const c = near(r, p.c, 2); if (c >= 0) { put(x, r, c); return; } }
+        take(x, rowsFrom(Math.min(2, lim - 1), C));
+    });
+    // ⑦ 國內單位：右邊、左邊，再補中間；同單位坐一起，職級低的坐後面
+    const dom = rowsFrom(0, R, L, C);
+    left().forEach(x => {
+        const s = dom.find(([r, c]) => !grid[r][c]); if (!s) { tray.push(x.g); return; }
+        const p = last[key(x.g)], k = s[0];
+        if (p && key(x.g)) for (const r of x.lv > p.lv ? [p.r + 1, p.r + 2] : [p.r, p.r + 1]) {
+            if (r < k || r > k + 1 || r >= lim) continue;
+            const c = near(r, p.c, 4); if (c >= 0) { put(x, r, c); return; }
+        }
+        put(x, k, s[1]);
+    });
+    return { grid, tray };
+}
+
+let pl = null, plFitAll = true, plPick = null;   // pl＝草稿：{ zones, rows, grid, tray, hist }
+const plEl = id => document.getElementById(id);
+const plOk = () => !(pl && pl.hist.length) || confirm('重新排會蓋掉你剛剛手動調整的位置，確定嗎？');
+// 改設定前先問：會蓋掉手動調整的話，按取消就把欄位改回原樣
+window.plAsk = function (el, fn) {
+    if (plOk()) { fn(); return; }
+    if (el.type === 'checkbox') el.checked = !el.checked; else if (el.dataset.prev !== undefined) el.value = el.dataset.prev;
+};
+// ── 主協辦代表：打幾個字模糊搜尋，自己點選 ──
+let plHosts = [];
+// 字有照順序出現就算（「電電公會」找得到「台灣區電機電子工業同業公會」）；分數小＝越像，-1＝不符合
+function plFuzzy(hay, q) {
+    let sc = 0;
+    for (const t of q) {
+        const at = hay.indexOf(t); if (at >= 0) { sc += at / 100; continue; }
+        let p = -1, first = -1; for (const ch of t) { p = hay.indexOf(ch, p + 1); if (p < 0) return -1; if (first < 0) first = p; }
+        sc += 10 + (p - first) / 10;
+    }
+    return sc;
+}
+window.plHostList = function () {
+    const box = plEl('pl-hlist'), q = String(plEl('pl-host').value).toLowerCase().split(/[\s\u3000、,，]+/).map(plZh).filter(Boolean);
+    if (!pl || !q.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    const seen = new Set(plHosts), hit = [];
+    pl.list.forEach(g => { if (seen.has(g.disp) || plIsPress(g)) return; const sc = plFuzzy(plZh((g.orgAll || g.unit) + ' ' + g.name + ' ' + g.title).toLowerCase(), q); if (sc >= 0) { seen.add(g.disp); hit.push({ g, sc: Math.floor(sc / 10), lv: plLevel(g) }); } });
+    hit.sort((a, b) => a.sc - b.sc || (b.g.tag === 'ceremony') - (a.g.tag === 'ceremony') || a.lv - b.lv);
+    box.innerHTML = '';
+    hit.slice(0, 40).forEach((h, i) => {
+        const d = document.createElement('div'); if (!i) d.className = 'on';
+        d.innerHTML = '<b></b><small></small>' + (h.g.tag ? '<i>' + PL_TAG[h.g.tag] + '</i>' : '');
+        d.children[0].textContent = h.g.name + (h.g.title ? ' ' + h.g.title : ''); d.children[1].textContent = h.g.unit;
+        d.onmousedown = e => { e.preventDefault(); plHostAdd(h.g.disp); };
+        box.appendChild(d);
+    });
+    if (!hit.length) box.innerHTML = '<div class="none">名單裡找不到，換幾個字試試</div>';
+    box.style.display = 'block';
+};
+function plHostAdd(d) { if (!plOk()) return; plHosts.push(d); plEl('pl-host').value = ''; plHostList(); plChips(); rsPaint(); }
+function plChips() {
+    const box = plEl('pl-chips'); box.innerHTML = '';
+    plHosts.forEach(d => {
+        const g = pl && pl.list.find(v => v.disp === d), c = document.createElement('span'), b = document.createElement('button');
+        c.className = 'pl-chip'; c.textContent = g ? g.name + (g.title ? ' ' + g.title : '') : d.split('\n').pop(); c.title = d;
+        b.type = 'button'; b.textContent = '✕'; b.title = '拿掉'; b.onclick = e => { e.stopPropagation(); if (!plOk()) return; plHosts = plHosts.filter(v => v !== d); plChips(); rsPaint(); };
+        c.appendChild(b); box.appendChild(c);
+    });
+}
+plEl('pl-host').addEventListener('blur', () => { plEl('pl-hlist').style.display = 'none'; });
+plEl('pl-host').addEventListener('keydown', e => {
+    if (e.isComposing || e.keyCode === 229) return;
+    const L = [...document.querySelectorAll('#pl-hlist div:not(.none)')], i = L.findIndex(x => x.classList.contains('on'));
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && L.length) { e.preventDefault(); L[i].classList.remove('on'); const n = L[(i + (e.key === 'ArrowDown' ? 1 : -1) + L.length) % L.length]; n.classList.add('on'); n.scrollIntoView({ block: 'nearest' }); }
+    else if (e.key === 'Enter' && L[i]) { e.preventDefault(); L[i].onmousedown(e); }
+    else if (e.key === 'Escape') plEl('pl-hlist').style.display = 'none';
+    else if (e.key === 'Backspace' && !e.target.value && plHosts.length && plOk()) { plHosts.pop(); plChips(); rsPaint(); }
+});
+window.plOpenFile = function () {
+    if (!isAdmin) { toast('請先登入', 'ter'); return; }
+    if (!PROJECT_ID || PROJECT_ID === 'EVENT_DEFAULT') { toast('請先選擇或建立活動', 'ter'); return; }
+    plEl('rs-file').click();
+};
+window.plClose = function () {
+    if (pl && pl.hist.length && !confirm('草稿還沒存，離開後手動調整的位置會不見。確定離開嗎？')) return;
+    plEnd();
+};
+function plEnd() { pl = null; plPick = null; plEl('pl-ov').classList.remove('show'); }
+window.addEventListener('beforeunload', e => { if (pl && pl.hist.length) { e.preventDefault(); e.returnValue = ''; } });
+// 重新自動排
 window.rsPaint = function () {
     const okN = (rsMap.nameZh ?? -1) >= 0 || (rsMap.nameEn ?? -1) >= 0;
     const got = RS_FIELDS.filter(([k]) => (rsMap[k] ?? -1) >= 0).map(([, l]) => l.replace(/（.*?）/g, '')).filter((v, i, a) => a.indexOf(v) === i);
-    const sm = document.getElementById('rs-map-sum');
-    sm.textContent = okN ? '✓ 欄位已自動對好（' + got.join('、') + '）　▸ 抓錯才需要展開修改' : '⚠ 抓不到姓名欄，請展開選擇';
+    const sm = plEl('rs-map-sum');
+    sm.textContent = okN ? '✓ 欄位已自動對好（' + got.join('、') + '）　▸ 抓錯才需要展開修改' : '⚠ 抓不到姓名欄，請在下面選哪一欄是姓名';
     sm.style.color = okN ? '#15803D' : '#B91C1C';
-    if (!okN) document.getElementById('rs-map-det').open = true;
-    document.getElementById('rs-skip-row').style.display = (rsMap.attend ?? -1) >= 0 ? '' : 'none';
-    const { out, skipped } = rsList(), st = rsSeats(out.length), per = st.zones.reduce((a, b) => a + b, 0);
-    const mail = out.filter(g => g.email).length;
-    const over = out.length - st.order.length;
-    document.getElementById('rs-sum').innerHTML = per
-        ? '共 <b>' + out.length + '</b> 位' + (skipped ? '（' + skipped + ' 位不出席先不排）' : '') + ' → ' + st.zones.join('＋') + '＝每排 ' + per + ' 位 × <b>' + st.rows + '</b> 排＝' + st.order.length + ' 席'
-          + (over > 0 ? '　<span style="color:#B91C1C;font-weight:700;">⚠ 不夠坐 ' + over + ' 位（至少要 ' + st.need + ' 排），多的人會放在「未分配賓客」</span>' : '，空 ' + (-over) + ' 席')
-          + '　有 Email <b>' + mail + '</b> 位'
-        : '<span style="color:#B91C1C;">請填每排座位數，例如 676</span>';
-    const box = document.getElementById('rs-prev'); box.innerHTML = '';
-    out.slice(0, 60).forEach((g, i) => {
-        const row = document.createElement('div'); row.className = 'nt-p';
-        const c = document.createElement('span'); c.className = 'nt-code'; c.textContent = st.order[i] || '—';
-        const w = document.createElement('div'); w.className = 'nt-who'; w.style.whiteSpace = 'pre-line'; w.textContent = g.disp;
-        if (g.email) { const s = document.createElement('small'); s.textContent = g.email; w.appendChild(s); }
-        row.appendChild(c); row.appendChild(w); box.appendChild(row);
-    });
-    if (out.length > 60) { const d = document.createElement('div'); d.className = 'nt-p'; d.style.color = '#6B7280'; d.textContent = '…還有 ' + (out.length - 60) + ' 位'; box.appendChild(d); }
-    if (!out.length) { const d = document.createElement('div'); d.className = 'nt-p'; d.textContent = '抓不到姓名，請在上面選「姓名（中）」或「姓名（英）」是哪一欄'; box.appendChild(d); }
+    if (!okN) plEl('rs-map-det').open = true;
+    const { out, skipped } = rsList(), st = rsSeats(out.length, out.filter(plIsPress).length);
+    if (window.rsRowsAuto) plEl('rs-rows').value = st.rows || '';
+    pl = { list: out, zones: st.zones, rows: st.rows, skipped, hist: [], ...(st.rows ? plArrange(out, st.zones, st.rows, plHosts) : { grid: [], tray: out }) };
+    plRemember(); plPick = null; plRender();
 };
+function plRemember() { ['rs-sheet', 'rs-zones', 'rs-rows'].forEach(id => { plEl(id).dataset.prev = plEl(id).value; }); document.querySelectorAll('#rs-map select').forEach(s => { s.dataset.prev = s.value; }); }
+function plSnap() { pl.hist.push({ rows: pl.rows, grid: pl.grid.map(r => r.slice()), tray: pl.tray.slice() }); }
+// 改排數：已經手動調整過就不重排，只加空排／把被拿掉那排的人放到下面
+window.plSetRows = function (el) {
+    const n = parseInt(el.value, 10);
+    if (!(n > 0)) { plAsk(el, () => { window.rsRowsAuto = true; rsPaint(); }); return; }
+    window.rsRowsAuto = false;
+    if (!pl || !pl.hist.length || !pl.zones.length) { rsPaint(); return; }
+    plSnap(); const per = pl.zones.reduce((a, b) => a + b, 0);
+    while (pl.grid.length > n) pl.tray.push(...pl.grid.splice(pl.grid.length > 1 ? pl.grid.length - 2 : 0, 1)[0].filter(g => g && !g.fill));
+    while (pl.grid.length < n) pl.grid.splice(pl.grid.length - 1, 0, new Array(per).fill(null));
+    pl.rows = n; plRemember(); plRender();
+};
+window.plUndo = function () { const h = pl && pl.hist.pop(); if (!h) return; Object.assign(pl, h); plEl('rs-rows').value = pl.rows; plRemember(); plPick = null; plRender(); };
+const PL_TAG = { ceremony: '揭幕', photo: '合影', call: '唱名' };
+function plRender(hot) {
+    const ZK = 'ABCDEFGH', E = escapeHtml, away = [];
+    let seated = 0, press = 0, h = '<table id="pl-seats"><colgroup><col style="width:28px">' + pl.zones.map(c => '<col>'.repeat(c)).join('<col style="width:12px">') + '</colgroup><tr><th class="x"></th>';
+    pl.zones.forEach((c, zi) => { h += (zi ? '<th class="x"></th>' : '') + '<th colspan="' + c + '">' + ZK[zi] + ' 區</th>'; });
+    h += '</tr>';
+    pl.grid.forEach((row, r) => {
+        h += '<tr><td class="lab">' + (r + 1) + '</td>'; let p = 0;
+        pl.zones.forEach((cnt, zi) => {
+            if (zi) h += '<td class="gap"></td>';
+            for (let k = 1; k <= cnt; k++, p++) {
+                const g = row[p], loc = 's:' + r + ':' + p, no = '<span class="no">' + ZK[zi] + (r + 1) + '-' + k + '</span>', fx = hot && hot.includes(loc) ? ' done' : '';
+                if (!g) { h += '<td class="empty' + fx + '" data-loc="' + loc + '">' + no + '空</td>'; continue; }
+                if (g.fill) press++; else seated++; if (g.tag === 'ceremony' && r) away.push(g.name);
+                h += '<td class="has ' + g.tag + (plIsPress(g) ? ' press' : '') + fx + '" data-loc="' + loc + '" title="' + E([g.unit, g.name, g.title, g.note && '備註：' + g.note].filter(Boolean).join('\n')) + '">' + no
+                    + (g.unit ? '<div class="u">' + E(g.unit) + '</div>' : '') + '<div class="n">' + E(g.name) + '</div>'
+                    + (g.title ? '<div class="t">' + E(g.title) + '</div>' : '') + (g.tag || g.acc ? '<div class="g"' + (g.acc ? ' style="color:#1B4F8A"' : '') + '>' + (g.acc ? '陪同' + g.acc : PL_TAG[g.tag] + (g.seq || '')) + '</div>' : '') + '</td>';
+            }
+        });
+        h += '</tr>';
+    });
+    plEl('pl-board').innerHTML = h + '</table>';
+    const tr = plEl('pl-tray'); tr.innerHTML = pl.tray.map((g, i) => '<div class="has" data-loc="t:' + i + '">' + E(g.disp.replace(/\n/g, ' ')) + (g.tag ? '（' + PL_TAG[g.tag] + '）' : '') + '</div>').join('') || '<span style="color:#9CA3AF;font-size:13px;align-self:center;">大家都有座位</span>';
+    plEl('pl-tn').textContent = pl.tray.length ? '（' + pl.tray.length + ' 位）' : '';
+    const total = pl.zones.reduce((a, b) => a + b, 0) * pl.rows, sum = plEl('rs-sum');
+    sum.textContent = total ? '已排 ' + seated + ' 位／' + total + ' 席（' + pl.zones.join('＋') + ' × ' + pl.rows + ' 排），空 ' + (total - seated - press) + ' 席' + (press ? '；另有 PRESS 保留席 ' + press + ' 個' : '') + (pl.skipped.length ? '；' + pl.skipped.length + ' 位不出席沒排' : '') : '請填每排座位數，例如 676';
+    sum.style.fontWeight = '700'; sum.title = pl.skipped.length ? '沒排：' + pl.skipped.join('、') : '';
+    const w = [];
+    if (pl.tray.length) w.push('還有 ' + pl.tray.length + ' 位沒有座位，可以增加排數或每排座位數');
+    if (away.length) w.push('揭幕貴賓不在第一排：' + away.join('、'));
+    const seen = {}, dup = new Set(); pl.grid.flat().concat(pl.tray).forEach(g => { if (!g || plIsPress(g)) return; const k = g.name.replace(/\s/g, '') + '|' + g.title; if (seen[k]) dup.add(g.name); seen[k] = 1; });
+    const ppl = pl.grid.flat().concat(pl.tray).filter(Boolean), lost = ppl.filter(g => g.acc && !ppl.some(b => b.seq === g.acc));
+    if (lost.length) w.push('找不到陪同的對象：' + lost.map(g => g.name + '（陪同' + g.acc + '）').join('、'));
+    if (dup.size) w.push('名單裡可能重複的人：' + [...dup].join('、'));
+    if (!seated && !pl.tray.length) w.push('這張工作表抓不到人，請換工作表或展開上面的欄位設定');
+    plEl('pl-warn').textContent = w.length ? '⚠ ' + w.join('；') : '';
+    plEl('pl-undo').disabled = !pl.hist.length;
+    plFit();
+}
+function plFit() {
+    const t = plEl('pl-seats'), b = plEl('pl-board'); if (!t || !pl) return;
+    t.style.zoom = 1;
+    // 每格一樣寬：平均分滿整個寬度，最窄 62px
+    const per = pl.zones.reduce((a, b) => a + b, 0); t.style.width = Math.max(b.clientWidth - 12, per * 65 + 40 + pl.zones.length * 15) + 'px';
+    // 字超出格子先縮小，縮到 8px 還放不下才用「…」（滑鼠停著看全文）
+    const els = [...t.querySelectorAll('.u,.t,.n')]; els.forEach(e => { e.style.fontSize = ''; });
+    els.map(e => e.scrollWidth > e.clientWidth ? Math.max(8, Math.floor((e.classList.contains('n') ? 130 : 100) * e.clientWidth / e.scrollWidth) / 10) : 0).forEach((z, i) => { if (z) els[i].style.fontSize = z + 'px'; });
+    let k = (b.clientWidth - 10) / t.offsetWidth; const small = k < 1;
+    if (plFitAll && small) {
+        k = Math.max(k, .4); t.style.zoom = k;   // 小螢幕最多縮到四成，其餘左右捲動
+        for (let n = 0; n < 6 && k > .4 && b.scrollWidth > b.clientWidth; n++) { k = Math.max(.4, k * (b.clientWidth - 6) / b.scrollWidth); t.style.zoom = k; }
+    }
+    plEl('pl-fit').style.display = small ? '' : 'none';
+    plEl('pl-fit').textContent = plFitAll ? '🔍 放大（左右捲動看）' : '↔ 縮到一眼看完';
+}
+window.plFitToggle = function () { plFitAll = !plFitAll; plFit(); };
+window.addEventListener('resize', plFit);
+function plMove(a, b) {
+    plPick = null;
+    const A = a.split(':'), B = b.split(':');
+    if (a === b || A[0] === 't' && B[0] === 't') { plRender(); return; }
+    plSnap();
+    const get = L => L[0] === 's' ? pl.grid[+L[1]][+L[2]] : pl.tray[+L[1]], ga = get(A);
+    if (B[1] === '+') { pl.grid[+A[1]][+A[2]] = null; if (!ga.fill) pl.tray.push(ga); }
+    else {
+        const gb = get(B);
+        if (B[0] === 's') pl.grid[+B[1]][+B[2]] = ga; else pl.tray[+B[1]] = ga;
+        if (A[0] === 's') pl.grid[+A[1]][+A[2]] = gb; else if (gb) pl.tray[+A[1]] = gb; else pl.tray.splice(+A[1], 1);
+    }
+    plRender([a, b]);
+}
+(function () {
+    const ov = plEl('pl-ov'); let d = null, skip = false;
+    const cell = el => el && el.closest ? el.closest('#pl-ov [data-loc]') : null;
+    const un = c => ov.querySelectorAll('.' + c).forEach(x => x.classList.remove(c));
+    const end = () => { if (d && d.g) d.g.remove(); d = null; document.body.classList.remove('pl-drag'); un('over'); if (!plPick) un('pick'); };
+    ov.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'touch' || e.button !== 0) return;
+        const c = cell(e.target); if (c && c.classList.contains('has')) d = { c, x: e.clientX, y: e.clientY, g: null };
+    });
+    document.addEventListener('pointermove', e => {
+        if (!d) return;
+        if (!d.g) {
+            if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) < 6) return;
+            plPick = null; un('pick');
+            d.g = document.createElement('div'); d.g.className = 'pl-ghost'; d.g.textContent = (d.c.querySelector('.n') || d.c).textContent;
+            document.body.appendChild(d.g); document.body.classList.add('pl-drag'); d.c.classList.add('pick');
+        }
+        d.g.style.left = e.clientX + 'px'; d.g.style.top = e.clientY + 'px';
+        if (e.clientY > innerHeight - 40) ov.scrollTop += 14; else if (e.clientY < 40) ov.scrollTop -= 14;
+        un('over'); const t = cell(document.elementFromPoint(e.clientX, e.clientY)); if (t && t !== d.c) t.classList.add('over');
+    });
+    document.addEventListener('pointerup', e => {
+        if (!d) return;
+        const a = d.c.dataset.loc, was = !!d.g, t = was ? cell(document.elementFromPoint(e.clientX, e.clientY)) : null;
+        end();
+        if (was) { skip = true; setTimeout(() => { skip = false; }, 0); if (t && t.dataset.loc !== a) plMove(a, t.dataset.loc); }
+    });
+    document.addEventListener('pointercancel', end);
+    ov.addEventListener('click', e => {
+        if (skip) return;
+        const c = cell(e.target); if (!c) return;
+        if (plPick) { plMove(plPick, c.dataset.loc); return; }
+        if (c.classList.contains('has')) { plPick = c.dataset.loc; c.classList.add('pick'); }
+    });
+    window.addEventListener('keydown', e => {
+        if (!pl) return;
+        if (e.key === 'Escape') { plPick = null; end(); }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !/INPUT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); e.stopPropagation(); plUndo(); }
+    }, true);
+})();
 window.rsApply = async function () {
     if (!isAdmin) { toast('請先登入', 'ter'); return; }
-    const { out } = rsList(), st = rsSeats(out.length);
-    if (!out.length || !st.order.length) { toast('沒有可匯入的名單或沒填每排座位數', 'ter'); return; }
-    if (!confirm('將建立一般座位：每排 ' + st.zones.join('＋') + '，共 ' + st.rows + ' 排\n照 Excel 順序、前排優先排入 ' + Math.min(out.length, st.order.length) + ' 位賓客' + (out.length > st.order.length ? '（' + (out.length - st.order.length) + ' 位放未分配）' : '') + '。\n\n⚠ 會覆寫「' + PROJECT_ID + '」目前的座位與分配（報到號碼、信箱、號碼卡設定會保留）。\n確定嗎？')) return;
-    const ZK = 'ABCDEFGH', newMaster = {}, newAssign = {}, newSrch = {};
-    st.zones.forEach((c, zi) => { for (let r = 1; r <= st.rows; r++) for (let s = 1; s <= c; s++) newMaster[ZK[zi] + r + '-' + s] = ''; });
-    const extra = [];
-    out.forEach((g, i) => { const code = st.order[i]; if (!code) { if (!extra.includes(g.disp)) extra.push(g.disp); return; } newAssign[code] = g.disp; if (g.hay && normQ(g.hay) !== normQ(g.disp)) newSrch[code] = g.hay; });
+    if (!pl) return;
+    const ZK = 'ABCDEFGH', newMaster = {}, newAssign = {}, newSrch = {}, newTags = {}, out = [];
+    pl.grid.forEach((row, r) => { let p = 0; pl.zones.forEach((c, zi) => { for (let k = 1; k <= c; k++, p++) {
+        const code = ZK[zi] + (r + 1) + '-' + k, g = row[p]; newMaster[code] = '';
+        if (!g) continue;
+        out.push(g); newAssign[code] = g.disp; if (g.tag) newTags[code] = g.tag;
+        if (g.hay && normQ(g.hay) !== normQ(g.disp)) newSrch[code] = g.hay;
+    } }); });
+    const seated = out.filter(g => !g.fill).length, extra = [];
+    pl.tray.forEach(g => { if (g.fill) return; out.push(g); if (!extra.includes(g.disp)) extra.push(g.disp); });
+    if (!seated) { toast('還沒有人排進座位，請檢查名單和每排座位數', 'ter'); return; }
+    // 這場已經有座位才需要警告
+    const had = Object.keys(asgn).length;
+    if (Object.keys(seatMap).length && !confirm('「' + (sessionStorage.getItem('taitra_event_name') || PROJECT_ID) + '」已經有' + (layoutMode === 'round' ? '圓桌' : '') + '座位' + (had ? '，目前坐了 ' + had + ' 位' : '') + '。\n按確定會換成這份新的排位（座位報到會清空；站票、報到號碼、信箱、號碼卡設定都保留）。\n\n確定嗎？')) return;
     // 信箱跟著人走：原本有、名單上又不一樣的 → 逐一確認
     const finalEmails = Object.assign({}, emails), conflicts = [];
     const normM = v => String(v || '').toLowerCase().replace(/\s/g, '');
@@ -7761,6 +8149,7 @@ window.rsApply = async function () {
             guest_reset2026: Date.now(),   // 站票名單跟著這張新席次圖重來
             seats_master2026: newMaster,
             assignments2026: newAssign,
+            tags2026: Object.keys(newTags).length ? newTags : null,
             search2026: Object.keys(newSrch).length ? newSrch : null,
             guest_list2026: stKeep.all.length ? stKeep.all : null,
             stand_list2026: stKeep.list.length ? stKeep.list : null, stand_init2026: true,
@@ -7774,8 +8163,8 @@ window.rsApply = async function () {
             mail_sent2026: Object.keys(mailSent).length ? fbSafe(mailSent) : null
         });
         await resetGuestsFromDb();
-        document.getElementById('layout-modal-bg').classList.remove('show');
-        toast('🎉 已排入 ' + (out.length - extra.length) + ' 位（' + st.rows + ' 排）' + (extra.length ? '，' + extra.length + ' 位放在未分配賓客' : '') + '，可以直接拖曳調整', 'tok');
+        const nRows = pl.rows; plEnd();
+        toast('🎉 已排入 ' + seated + ' 位（' + nRows + ' 排）' + (extra.length ? '，' + extra.length + ' 位列為站票' : ''), 'tok');
     } catch (e) { console.error(e); setSyncStatus('error'); toast('寫入失敗：' + e.message, 'ter'); }
 };
 // 標準名單範本：之後收集名單建議都用這張
