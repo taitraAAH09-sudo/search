@@ -8,6 +8,13 @@ PER_RUN = 10                                        # 一次最多抓幾個字
 FILE = 'trends.json'
 # 想多追蹤的字加在這裡（英文、小寫）
 WORDS = [
+ "dg taiwan",
+ "stationery",
+ "coffee machine",
+ "taipei cycle",
+ "taipei ampa",
+ "taipeiplas",
+ "computex",
  "injection molding machine",
  "road bike",
  "auto parts",
