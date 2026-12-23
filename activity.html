@@ -775,11 +775,11 @@ body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上�
   <div class="modal nt-modal">
     <div class="modal-code" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">📨 報到號碼／提醒信寄送 <span id="nt-mode-tag" style="font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:#EBF1F9;color:#1B4F8A;"></span></div>
     <div class="nt-sec">
-      <div class="nt-h">① 報到號碼 <small>依目前席次編號，號碼鎖在「那個人」身上（只限這份席次）。有人不能來、換別人來，只會多給新的人一個號碼，原本的人號碼不動、不用互換。</small></div>
+      <div class="nt-h">① 報到號碼 <small>號碼是打散的 3 碼，看不出排名，也不用等席次定案。號碼鎖在「那個人」身上（只限這份席次）。有人不能來、換別人來，只會多給新的人一個號碼，原本的人號碼不動、不用互換。</small></div>
       <div style="font-size:13.5px;color:#374151;margin-bottom:8px;" id="cd-stat"></div>
       <div class="nt-row">
-        <button class="nt-main" id="cd-gen" onclick="genCodes()">🔢 依目前席次產生報到號碼</button>
-        <button class="nt-mini" id="cd-renum" onclick="renumberCodes()" title="全部依目前席次重新編號；已寄出去的號碼會失效">↺ 重新編碼</button>
+        <button class="nt-main" id="cd-gen" onclick="genCodes()">🔢 產生報到號碼</button>
+        <button class="nt-mini" id="cd-renum" onclick="renumberCodes()" title="全部換成新的打散號碼；已寄出去的號碼會失效">↺ 重新編碼</button>
       </div>
       <details style="margin-top:10px;" id="nt-card-det">
         <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:#1D3A6E;">🎫 號碼卡預覽、卡片附註、下載 PPT</summary>
@@ -804,7 +804,7 @@ body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上�
         <div class="ml-lbl">卡片最下方的附註（這場活動共用；留白＝不印）</div>
         <input class="ml-in" id="nt-cardnote" placeholder="敬請攜帶貴賓證入場參觀　*Please bring your VIP badge for admission." onchange="ntSaveCardNote(this.value)">
         <div class="ml-lbl">要下載哪些號碼（選填，留白＝全部）</div>
-        <input class="ml-in" id="cd-pick" placeholder="例：1-10, 15, 23　或打名字關鍵字：陳明芳" oninput="cdPickPaint()">
+        <input class="ml-in" id="cd-pick" placeholder="例：618, 358　或打名字關鍵字：陳明芳" oninput="cdPickPaint()">
         <div style="font-size:12px;color:#6B7280;margin-top:4px;" id="cd-pick-info"></div>
         <div class="ml-btns"><button class="main" onclick="downloadCardsPPT()" style="background:#C0392B;border-color:#C0392B;">⬇ 下載號碼卡 PPT（可編輯）</button></div>
       </details>
@@ -888,7 +888,7 @@ body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上�
 <div class="modal-bg" id="login-modal-bg" onclick="if(event.target===this)this.classList.remove('show')">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V77</span></div>
+    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V78</span></div>
     <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0;">
       <input type="password" id="login-pw" placeholder="請輸入管理密碼" style="font-size:14px;padding:10px;border-radius:8px;border:1px solid #D1D5DB;outline:none;width:100%;" onkeydown="if(event.key==='Enter')doLogin()">
       <div id="login-err" style="font-size:12px;color:#B91C1C;min-height:16px;"></div>
@@ -1027,7 +1027,7 @@ body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上�
   <div id="header-sub" style="font-size:11px;color:rgba(255,255,255,0.6);margin-top:2px;">請登入並選擇活動</div>
 
 <div id="landing-page" style="min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px 20px;text-align:center;">
-  <div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;color:#6B7280;font-weight:700;">TAITRA<span class="ver-tag" style="cursor:default;letter-spacing:0;">V77</span></div>
+  <div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;color:#6B7280;font-weight:700;">TAITRA<span class="ver-tag" style="cursor:default;letter-spacing:0;">V78</span></div>
   <div style="font-size:28px;font-weight:800;color:#111;">活動座位管理系統</div>
   <button onclick="handleAuth()" style="margin-top:8px;width:100%;max-width:320px;padding:17px;background:#1B4F8A;color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(27,79,138,0.25);">登入</button>
   <div style="font-size:11.5px;color:#9CA3AF;">密碼由系統管理員提供</div>
@@ -4018,7 +4018,7 @@ function applyTheaterSearch(){
   });
   const coll=new Intl.Collator('en',{numeric:true});
   thHits.sort((a,b)=>coll.compare(a.code,b.code));
-  const stHits=byCode?[]:standingList().filter(g=>fuzzyHit(g,kw));
+  const stHits=byCode?[]:standingList().filter(g=>fuzzyHit(g,kw)||codeOf(g)===kw);
   if(!thHits.length&&!stHits.length){ cnt.innerHTML='找不到符合的座位'; return; }
   if(!thHits.length){
     cnt.innerHTML=`找到 <b>${stHits.length}</b> 位站票（沒有座位）　點名牌＝報到／取消`;
@@ -4785,7 +4785,7 @@ window.renderChips=function renderChips(){
         if(el){el.classList.add('found');foundSeats.push({code,name});}
       }
     });
-    const unassignedMatches=byCode?[]:standingList().filter(g=>fuzzyHit(g,kw));
+    const unassignedMatches=byCode?[]:standingList().filter(g=>fuzzyHit(g,kw)||codeOf(g)===kw);
     document.getElementById('uc-count').textContent=(foundSeats.length+unassignedMatches.length)+' 筆結果';
 
     if(!foundSeats.length&&!unassignedMatches.length){
@@ -6351,15 +6351,35 @@ window.saveEmail = async function (name, v) {
     catch (e) { toast('Email 儲存失敗', 'ter'); }
 };
 
-// 補齊報到號碼：已入座、還沒有號碼的人，接著最大的號碼往下編（001、002…）
+/* V78：報到號碼改用打散的 3 碼，看不出排名。
+   避開：4、0、13、38、87、78、250、110／119、連號（123、321）；同一個號碼裡數字不重複。
+   前 120 組另外挑過：相鄰兩碼按反、或某一碼差 1，都不會變成另一位貴賓。
+   超過 120 人用其餘合格的 3 碼，再不夠才用 4 碼。已經有的號碼（包括以前編的 001…）一律不動。 */
+const CODE_POOL = '618 358 635 537 962 627 598 531 276 893 932 326 186 572 695 691 985 719 857 216 798 581 563 859 253 398 315 835 129 158 352 971 693 751 251 673 758 916 721 579 539 615 568 231 218 956 831 356 632 823 583 517 937 918 912 293 629 561 367 826 285 329 725 195 592 817 576 861 519 689 762 897 361 175 815 259 728 863 953 671 512 312 125 769 317 925 265 682 716 372 369 183 526 829 891 736 167 395 976 652 291 528 792 657 852 268 697 753 172 865 273 375 968 156 163 739 189 257 982 297'.split(' ');
+function codeNice(c) {
+    if (/[04]/.test(c) || /13|38|87|78|250|110|119/.test(c) || new Set(c).size !== c.length) return false;
+    const d = [...c].map(Number), step = d[1] - d[0];
+    return !(Math.abs(step) === 1 && d.every((v, i) => !i || v - d[i - 1] === step));
+}
+function codeShuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+// 拿 n 個沒人用過的號碼；used＝不能再用的號碼
+function pickCodes(n, used) {
+    const no = new Set([...used].map(c => parseInt(c, 10))), out = [];
+    const take = list => { for (const c of codeShuffle(list)) { if (out.length >= n) return; if (!no.has(+c)) { no.add(+c); out.push(c); } } };
+    const range = (a, b) => { const r = []; for (let i = a; i <= b; i++) if (codeNice(String(i))) r.push(String(i)); return r; };
+    take(CODE_POOL);
+    if (out.length < n) take(range(100, 999));
+    if (out.length < n) take(range(1000, 9999));
+    if (out.length < n) throw new Error('號碼不夠用');
+    return out;
+}
+
+// 補齊報到號碼：已入座、還沒有號碼的人，各拿一個打散的號碼
 async function ensureCodes(names) {
     const have = new Set(Object.values(badgeCodes));
     const need = [...new Set(names.filter(n => n && !have.has(n)))];
     if (!need.length) return 0;
-    let mx = Math.max(0, ...Object.keys(badgeCodes).map(c => parseInt(String(c).replace(/\D/g, '')) || 0));
-    const width = Math.max(3, String(mx + need.length).length);
-    const add = {};
-    need.forEach(n => { mx++; add[String(mx).padStart(width, '0')] = n; });
+    const add = await assignCodes(need, Object.keys(badgeCodes));
     await set(ref(db, PROJECT_ID + '/badge_codes2026'), Object.assign({}, badgeCodes, add));
     Object.assign(badgeCodes, add);
     return need.length;
@@ -6468,8 +6488,8 @@ window.tkSetShow = v => tkSave({ show: !!v });
 async function ticketPreview() {
     const cv = document.getElementById('tk-canvas'); if (!cv || !document.getElementById('ticket-modal-bg').classList.contains('show')) return;
     const sample = Object.keys(asgn).filter(c => !occupied[c]).sort()[0];
-    const info = sample ? tkInfoForSeat(sample) : { name: '王大明 董事長', code: '001', seat: '桌號 1・第 1 席' };
-    if (!info.code) info.code = '001';
+    const info = sample ? tkInfoForSeat(sample) : { name: '王大明 董事長', code: '618', seat: '桌號 1・第 1 席' };
+    if (!info.code) info.code = '618';
     const c = await drawTicket(info);
     cv.width = c.width; cv.height = c.height;
     cv.getContext('2d').drawImage(c, 0, 0);
@@ -6524,18 +6544,16 @@ async function codePaint() {
     const st = codeStats();
     document.getElementById('cd-stat').innerHTML = '目前席次已入座 <b>' + st.total + '</b> 位，已有報到號碼 <b>' + st.has + '</b> 位'
         + (st.total && st.has < st.total ? '　<span style="color:#B45309;">（' + (st.total - st.has) + ' 位還沒有號碼，按下面補號即可，原本的號碼不會變）</span>' : '');
-    document.getElementById('cd-gen').textContent = st.has ? '🔢 只幫還沒有號碼的人補號（接著 ' + String(Math.max(0, ...Object.keys(badgeCodes).map(c => parseInt(c) || 0)) + 1).padStart(3, '0') + ' 往下編）' : '🔢 依目前席次產生報到號碼';
+    document.getElementById('cd-gen').textContent = st.has ? '🔢 只幫還沒有號碼的人補號' : '🔢 產生報到號碼';
     document.getElementById('cd-renum').style.display = st.has ? '' : 'none';
     const cn = document.getElementById('nt-cardnote');
     if (document.activeElement !== cn) cn.value = cardNote;
     cdPickPaint();
     if (!cdEditK) cdPaintPreview();
 }
-async function assignCodes(names, startFrom) {
-    let mx = startFrom;
-    const width = Math.max(3, String(mx + names.length).length);
-    const add = {};
-    names.forEach(n => { mx++; add[String(mx).padStart(width, '0')] = n; });
+async function assignCodes(names, used) {
+    const codes = pickCodes(names.length, used), add = {};
+    names.forEach((n, i) => { add[codes[i]] = n; });
     return add;
 }
 window.genCodes = async function () {
@@ -6544,9 +6562,8 @@ window.genCodes = async function () {
     if (!st.total) { toast('還沒有任何已入座的賓客', 'ter'); return; }
     const need = st.names.filter(n => !codeOf(n));
     if (!need.length) { toast('每位已入座的賓客都已經有號碼了', 'tin'); return; }
-    if (!st.has && !confirm('請先確認席次已經定案。\n\n將依「主桌 → 桌號 1、2、3… → 座位順序」幫 ' + need.length + ' 位賓客編號（001 起）。\n號碼跟著人走，之後換座位號碼也不變；只在本場活動有效。\n\n確定產生嗎？')) return;
-    const mx = Math.max(0, ...Object.keys(badgeCodes).map(c => parseInt(String(c).replace(/\D/g, '')) || 0));
-    const add = await assignCodes(need, mx);
+    if (!st.has && !confirm('將幫 ' + need.length + ' 位賓客各配一個打散的號碼（例如 618、358），看不出排名。\n號碼跟著人走，之後換座位號碼也不變；只在本場活動有效。\n\n確定產生嗎？')) return;
+    const add = await assignCodes(need, Object.keys(badgeCodes));
     try {
         await set(ref(db, PROJECT_ID + '/badge_codes2026'), Object.assign({}, badgeCodes, add));
         Object.assign(badgeCodes, add);
@@ -6556,9 +6573,9 @@ window.genCodes = async function () {
 };
 window.renumberCodes = async function () {
     if (!isAdmin) return;
-    if (!confirm('⚠ 全部重新編號：\n\n所有人的號碼都會依目前的席次順序重新編過。\n已經寄出去的信、號碼卡上的號碼都會失效。\n\n確定要重新編號嗎？')) return;
+    if (!confirm('⚠ 全部重新編號：\n\n所有人都會換成新的打散號碼。\n已經寄出去的信、號碼卡上的號碼都會失效。\n\n確定要重新編號嗎？')) return;
     const st = codeStats();
-    const add = await assignCodes(st.names, 0);
+    const add = await assignCodes(st.names, Object.keys(badgeCodes));   // 舊號碼不再發給別人，拿舊號碼來的人才不會變成另一位
     try {
         await set(ref(db, PROJECT_ID + '/badge_codes2026'), Object.keys(add).length ? add : null);
         Object.keys(badgeCodes).forEach(k => delete badgeCodes[k]); Object.assign(badgeCodes, add);
@@ -7368,8 +7385,7 @@ async function ntEnsureCodes(names) {
     if (!miss.length) return;
     if (!confirm('有 ' + miss.length + ' 位還沒有報到號碼（可能是後來才換進席次的）：\n' + miss.slice(0, 6).map(n => '・' + n.replace(/\n/g, ' ')).join('\n') + (miss.length > 6 ? '\n…' : '')
         + '\n\n要現在接著幫他們補號嗎？（其他人的號碼都不會變）\n確定＝補號並附上號碼卡；取消＝這幾位先不附號碼卡')) return;
-    const mx = Math.max(0, ...Object.keys(badgeCodes).map(c => parseInt(String(c).replace(/\D/g, '')) || 0));
-    const add = await assignCodes(miss, mx);
+    const add = await assignCodes(miss, Object.keys(badgeCodes));
     await set(ref(db, PROJECT_ID + '/badge_codes2026'), Object.assign({}, badgeCodes, add));
     Object.assign(badgeCodes, add);
 }
@@ -7550,7 +7566,7 @@ function cdPaintPreview() {
     const cv = document.getElementById('cd-canvas'); if (!cv) return;
     const names = cdPrevNames(); if (cdPrevIdx >= names.length) cdPrevIdx = 0;
     const name = names[cdPrevIdx] || '王大明 董事長';
-    const c = drawCheckinCard(name, codeOf(name) || '001');
+    const c = drawCheckinCard(name, codeOf(name) || '618');
     cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0);
     cv._regions = c._regions; cv._name = name;
     document.getElementById('cd-prev-lbl').textContent = names.length ? '預覽 ' + (cdPrevIdx + 1) + ' / ' + names.length + '：' + (codeOf(name) || '未編') + '　' + name.replace(/\n/g, ' ') : '預覽（目前席次還沒有賓客）';
