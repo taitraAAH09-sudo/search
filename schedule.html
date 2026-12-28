@@ -419,7 +419,7 @@ let editId = null;
 const $ = id => document.getElementById(id);
 /* ── 版本號：每次改版把數字 +1（V1 → V2 → V3…）──
    顯示在「目前配色」那一列右邊 */
-const APP_VERSION = 'V13';
+const APP_VERSION = 'V14';
 { const _v = $('app-version'); if(_v) _v.textContent = APP_VERSION; }
 const esc = s => { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; };
 const nl2br = s => esc(s).replace(/\n/g, '<br>');
@@ -481,16 +481,23 @@ const hasLatin = t => /[A-Za-z]/.test(t);
 const CJK_PUNCT = '，、。：；！？（）「」『』【】《》〈〉〔〕｛｝()［］\\[\\]{}—－～〜·… ';
 const _cjkOrPunct = new RegExp('[\\u4e00-\\u9fff\\u3400-\\u4dbf\\uf900-\\ufaff' +
   '\\uFF0C\\u3001\\u3002\\uFF1A\\uFF1B\\uFF01\\uFF1F\\uFF08\\uFF09\\u300C\\u300D\\u300E\\u300F\\u3010\\u3011\\u300A\\u300B\\u3008\\u3009\\u3014\\u3015\\uFF5B\\uFF5D\\uFF3B\\uFF3D()\\[\\]{}\\u2014\\uFF0D\\u301C\\uFF5E\\u00B7\\u2026]');
+/* 中英文接著打，自動分開：最後一個中文字之前是中文，後面是英文。
+   分錯的時候，中間打「 / 」（前後空一格）就照那裡分 */
 function splitOneLine(t){
-  let lastCJK = -1;
-  for (let i = 0; i < t.length; i++) {
-    if (_cjkOrPunct.test(t[i])) lastCJK = i;
-  }
-  let zh = t.slice(0, lastCJK + 1).trim();
-  let en = t.slice(lastCJK + 1).replace(/^[\s\/\-–—:：,，·]+/, '').trim();
-  // 若切出來的「英文」其實沒有半形英文字母（只是括號或符號），退回中文側，別自作聰明斷行
-  if (en && !hasLatin(en)) { zh = (zh + en).trim(); en = ''; }
-  return { zh, en };
+  const cjk = /[\u4e00-\u9fff\u3400-\u4dbf\uf900-\ufaff]/, lat = /[A-Za-z]/;
+  const cut = t.match(/^([\s\S]*\S)(?:\s+\/\s+|\s*／\s*)([\s\S]+)$/);
+  if (cut && cjk.test(cut[1]) && !cjk.test(cut[2]) && lat.test(cut[2])) return { zh: cut[1].trim(), en: cut[2].trim() };
+  let i = -1;
+  for (let k = 0; k < t.length; k++) if (cjk.test(t[k])) i = k;
+  if (i < 0) return lat.test(t) ? { zh:'', en:t.trim() } : { zh:t.trim(), en:'' };
+  i++;
+  /* 緊跟在中文後面的收尾括號、還沒關上的括號、直接黏著的數字，都算中文 */
+  const head = t.slice(0, i), open = (head.match(/[(（「『【《]/g) || []).length - (head.match(/[)）」』】》]/g) || []).length;
+  if (open > 0){ const c = t.slice(i).search(/[)）」』】》]/); if (c >= 0) i += c + 1; }
+  const att = t.slice(i).match(/^[(（][^)）]*[)）]/); if (att) i += att[0].length;   // 直接黏在中文後面的括號，跟著中文，例：工研院（ITRI）
+  const m = t.slice(i).match(/^(?:[)）」』】》〉〕］\]。！？]|\d+(?=\s|$|[)）]))+/); if (m) i += m[0].length;
+  const zh = t.slice(0, i).trim(), en = t.slice(i).replace(/^[\s\/\-–—:：,，、·|｜]+/, '').trim();
+  return lat.test(en) ? { zh, en } : { zh: t.trim(), en:'' };
 }
 function splitZhEn(raw){
   const lines = (raw || '').split('\n').map(l => l.trim()).filter(Boolean);
