@@ -419,7 +419,7 @@ let editId = null;
 const $ = id => document.getElementById(id);
 /* ── 版本號：每次改版把數字 +1（V1 → V2 → V3…）──
    顯示在「目前配色」那一列右邊 */
-const APP_VERSION = 'V14';
+const APP_VERSION = 'V15';
 { const _v = $('app-version'); if(_v) _v.textContent = APP_VERSION; }
 const esc = s => { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; };
 const nl2br = s => esc(s).replace(/\n/g, '<br>');
@@ -481,9 +481,27 @@ const hasLatin = t => /[A-Za-z]/.test(t);
 const CJK_PUNCT = '，、。：；！？（）「」『』【】《》〈〉〔〕｛｝()［］\\[\\]{}—－～〜·… ';
 const _cjkOrPunct = new RegExp('[\\u4e00-\\u9fff\\u3400-\\u4dbf\\uf900-\\ufaff' +
   '\\uFF0C\\u3001\\u3002\\uFF1A\\uFF1B\\uFF01\\uFF1F\\uFF08\\uFF09\\u300C\\u300D\\u300E\\u300F\\u3010\\u3011\\u300A\\u300B\\u3008\\u3009\\u3014\\u3015\\uFF5B\\uFF5D\\uFF3B\\uFF3D()\\[\\]{}\\u2014\\uFF0D\\u301C\\uFF5E\\u00B7\\u2026]');
+/* 好幾個單位並列、各自帶英文：外貿協會/TAITRA、電腦公會/TCA → 中文「外貿協會、電腦公會」英文「TAITRA, TCA」 */
+function splitOneLine(t){
+  const C = '[\\u4e00-\\u9fff]', join = P => ({ zh: P.map(p => p.zh).filter(Boolean).join('、'), en: P.map(p => p.en).filter(Boolean).join(', ') });
+  const cutAt = re => { const out = ['']; let d = 0, m;                       // 括號裡面的頓號不切
+    for (let k = 0; k < t.length; k++){
+      if (/[(（「『【《]/.test(t[k])) d++; else if (/[)）」』】》]/.test(t[k])) d = Math.max(0, d-1);
+      re.lastIndex = k; if (!d && (m = re.exec(t))) { out.push(''); k += m[0].length - 1; } else out[out.length-1] += t[k]; }
+    return out.map(x => x.trim()).filter(Boolean); };
+  const both = p => p.zh && p.en, list = new RegExp('[、；;，]|,(?=\\s*'+C+')', 'y');
+  /* 每個單位都用斜線接英文：就算中間只空一格也分得出來 */
+  const L = cutAt(new RegExp('[、；;，]|,(?=\\s*'+C+')|(?<=[A-Za-z)）])\\s+(?='+C+')', 'y'));
+  if (L.length > 1 && L.every(x => /[\/／]/.test(x))) { const P = L.map(splitPart); if (P.every(both)) return join(P); }
+  if (!/\s\/\s|／/.test(t)) { const Q = cutAt(list).map(splitPart); if (Q.length > 1 && Q.slice(0, -1).some(both)) return join(Q); }
+  /* 中文全部在前、英文全部在後，而且數量一樣：外貿協會、機械公會 TAITRA / TAMI */
+  const w = t.match(new RegExp('^([\\s\\S]*'+C+')\\s*([A-Za-z][^\\/／]*(?:[\\/／][^\\/／]+)+)$'));
+  if (w && !/[\/／]/.test(w[1]) && w[1].split(/[、；;，]/).length === w[2].split(/[\/／]/).length) return { zh: w[1].trim(), en: w[2].trim() };
+  return splitPart(t);
+}
 /* 中英文接著打，自動分開：最後一個中文字之前是中文，後面是英文。
    分錯的時候，中間打「 / 」（前後空一格）就照那裡分 */
-function splitOneLine(t){
+function splitPart(t){
   const cjk = /[\u4e00-\u9fff\u3400-\u4dbf\uf900-\ufaff]/, lat = /[A-Za-z]/;
   const cut = t.match(/^([\s\S]*\S)(?:\s+\/\s+|\s*／\s*)([\s\S]+)$/);
   if (cut && cjk.test(cut[1]) && !cjk.test(cut[2]) && lat.test(cut[2])) return { zh: cut[1].trim(), en: cut[2].trim() };
