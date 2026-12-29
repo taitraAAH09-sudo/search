@@ -78,7 +78,7 @@
   .mrbar label i{ display:inline-block; width:20px; height:20px; line-height:20px; margin-right:6px; border-radius:50%; background:var(--navy); color:#fff; font-style:normal; font-size:12px; text-align:center; }
   #st-chips{ display:inline-flex; flex-wrap:wrap; gap:6px; } #st-chips button{ font-family:inherit; font-size:13px; font-weight:700; padding:7px 12px; border-radius:6px; border:1.5px solid var(--paper-line); background:#fff; color:var(--navy); cursor:pointer; }
   #st-chips button.no{ border-style:dashed; color:#6f6858; background:none; }
-  #st-chips button.on{ background:var(--navy); border-color:var(--navy); color:#fff; } #st-chips small{ font-weight:500; opacity:.85; margin-left:5px; } #mr-note{ flex-basis:100%; }
+  #st-chips button.on{ background:var(--navy); border-color:var(--navy); color:#fff; } #st-chips small{ font-weight:500; opacity:.85; margin-left:5px; }
   .mrbar select{ font-family:inherit; font-size:14px; font-weight:700; color:var(--navy); padding:8px 10px; border:1.5px solid var(--paper-line); border-radius:6px; background:#fff; max-width:100%; }
   .mrbar select{ flex:0 0 auto; min-width:250px; }
   .mr-hint{ color:#8a7f6a; font-size:12px; font-weight:600; }
@@ -209,7 +209,13 @@
   .roomseg button{ font-family:inherit; font-size:13.5px; font-weight:700; padding:7px 18px; border:0; background:#fff; color:var(--navy); cursor:pointer; }
   .roomseg button.on{ background:var(--navy); color:#fff; } .roomseg{ flex-wrap:wrap; } .roomseg button + button{ border-left:1.5px solid var(--navy); } .roomseg small{ font-size:12px; font-weight:600; opacity:.8; margin-left:6px; pointer-events:none; }
   .mrbar{ background:#fff; border:1px solid var(--paper-line); border-radius:8px; padding:9px 14px; margin-top:12px; }
-  #mrbar{ align-items:flex-end; } .rs{ display:inline-flex; flex-direction:column; align-items:flex-start; gap:8px; } .rs label{ line-height:38px; } .rs .mini{ margin:0; } body.frozen .rs .mini{ display:none; } #mr-sel{ margin-right:14px; }
+  .srcs{ display:grid; grid-template-columns:minmax(330px, 2fr) 3fr; gap:14px; margin-top:12px; }
+  .src{ background:#fff; border:1px solid var(--paper-line); border-top:4px solid var(--navy); border-radius:8px; padding:12px 16px 14px; min-width:0; } .src2{ border-top-color:var(--gold); }
+  .src-h{ display:flex; align-items:center; gap:8px; margin-bottom:10px; min-height:31px; } .src-h i{ flex:none; width:24px; height:24px; line-height:24px; border-radius:50%; background:var(--navy); color:#fff; font-style:normal; font-size:13px; font-weight:800; text-align:center; } .src2 .src-h i{ background:var(--gold); }
+  .src-h b{ font-size:15px; color:var(--navy); white-space:nowrap; } .src-h > span{ flex:1; font-size:13px; color:var(--navy-light); } .src-h .mini{ margin:0; white-space:nowrap; } body.frozen .src-h [data-rs]{ display:none; }
+  #mr-sel{ width:100%; font-family:inherit; font-size:14px; font-weight:700; color:var(--navy); padding:8px 10px; border:1.5px solid var(--paper-line); border-radius:6px; background:#fff; }
+  #mr-note{ font-size:12.5px; color:var(--navy-light); margin:8px 2px 0; }
+  @media (max-width:900px){ .srcs{ grid-template-columns:1fr; } }
   .verbar{ margin-top:8px; } .verbar #ver-note{ flex:1; } .verbar .btn{ padding:8px 16px; }
   body.frozen .verbar{ background:#fff4cf; border-color:#e3c766; } body.frozen .rowbtns button, body.frozen #m-add, body.frozen #ver-save, body:not(.frozen) #ver-back{ display:none; } body.frozen .d-n{ pointer-events:none; }
   .vlog{ border-bottom:1px solid var(--paper-line); padding:11px 2px; } .vlog .h{ display:flex; align-items:center; gap:8px; font-size:14px; } .vlog .h > span{ flex:1; } .vlog .h b{ font-weight:800; margin-right:8px; }
@@ -271,14 +277,17 @@
     </div>
   </div>
   <div class="roomseg" id="roomseg" title="五間的資料分開，一間放一檔展覽"></div>
-  <div class="mrbar" id="mrbar">
-    <span class="rs"><button class="mini only-in" data-rs="1">↻ 重新同步 1</button><label for="mr-sel"><i>1</i>會議室</label></span>
-    <select id="mr-sel"><option value="">不帶入</option></select>
-    <span class="rs"><button class="mini only-in" data-rs="2">↻ 重新同步 2</button><label><i>2</i>大會舞台</label></span>
-    <span id="st-chips"></span>
-    <span id="mr-note"></span>
-    <button class="mini" id="mr-off" style="display:none;"></button>
+  <div class="srcs" id="mrbar">
+    <section class="src src1">
+      <div class="src-h"><i>1</i><b>會議室</b><span id="n1"></span><button class="mini" data-off="1"></button><button class="mini only-in" data-rs="1">↻ 重新同步</button></div>
+      <select id="mr-sel" aria-label="選一檔展覽"><option value="">不帶入</option></select>
+    </section>
+    <section class="src src2">
+      <div class="src-h"><i>2</i><b>大會舞台</b><span id="n2"></span><button class="mini" data-off="2"></button><button class="mini only-in" data-rs="2">↻ 重新同步</button></div>
+      <span id="st-chips"></span>
+    </section>
   </div>
+  <div id="mr-note"></div>
   <div class="mrbar verbar" id="verbar">
     <label for="ver-sel">現在看的是</label>
     <select id="ver-sel"></select>
@@ -353,8 +362,8 @@
 <!-- 沒帶進來的會議室登記 -->
 <div class="mask" id="mask-mr">
   <div class="modal">
-    <h2>沒有帶進來的</h2>
-    <div class="hint">貴賓室，還有名稱有「辦公室、休息室、倉庫、儲藏、密碼」的，舞台的彩排、撤場，預設不帶進來。真的是活動就按「帶入」。</div>
+    <h2 id="mr-ttl"></h2>
+    <div class="hint" id="mr-why"></div>
     <div id="mr-list" style="margin-top:10px; max-height:55vh; overflow:auto;"></div>
     <div class="m-actions"><button class="btn" id="mr-close">關閉</button></div>
   </div>
@@ -482,7 +491,7 @@ let editId = null;
 const $ = id => document.getElementById(id);
 /* ── 版本號：每次改版把數字 +1（V1 → V2 → V3…）──
    顯示在「目前配色」那一列右邊 */
-const APP_VERSION = 'V22';
+const APP_VERSION = 'V23';
 { const _v = $('app-version'); if(_v) _v.textContent = APP_VERSION; }
 const esc = s => { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; };
 const nl2br = s => esc(s).replace(/\n/g, '<br>');
@@ -500,11 +509,12 @@ function nl2brContact(s){
 /* ── 密碼：每間各自一組（分機 4 碼，存在那間的 settings/pw）；沒設的用共用密碼；萬用密碼哪一間都能進。
    跟會議室那張同一套：輸入過一次，這台電腦會記住；那間改了密碼就要重打。這是防止改錯別人的資料，不是高強度的保護 ── */
 const STAFF_PW = '2870', MASTER_PW = '947947';
+const RNM = {};   // RNM[房間] = 自己取的名字
 const RPW = {}, REX = {};   // RPW[房間] = 密碼（''＝沒設；undefined＝還沒讀到）　REX[房間] = 選了哪檔展覽
 let AU = {}; try { AU = JSON.parse(localStorage.getItem('schedAuth')) || {}; } catch (e) {}
 const saveAU = () => { try { localStorage.setItem('schedAuth', JSON.stringify(AU)); } catch (e) {} };
 let pwPending = null;
-const roomName = r => { const x = MR_EXS.find(e => e.id === REX[r]); return 'Room ' + r + (x ? '・' + (x.name || '展覽') : ''); };
+const roomName = r => { if (RNM[r]) return RNM[r]; const x = MR_EXS.find(e => e.id === REX[r]); return 'Room ' + r + (x ? '・' + (x.name || '展覽') : ''); };
 const isLoggedIn = () => RPW[ROOM] !== undefined && (AU['*'] === MASTER_PW || (RPW[ROOM] ? AU[ROOM] === RPW[ROOM] : AU.all === STAFF_PW));
 function requirePw(cb){
   if (isLoggedIn()) { cb(); return; }
@@ -799,28 +809,28 @@ function mrRows(){
 const rowOf = id => String(id).startsWith('mr:') ? mrRows().find(r => r.id === id) : ACT[id];
 const mrFill = key => ref(db, AGBASE() + '/meeting/fill/' + key);
 
+let OFF = '1';   // 「沒帶進來」正在看哪一張的
 function mrBar(){
-  const sel = $('mr-sel'), all = mrAll(), on = all.filter(m => m.shown).length, off = all.length - on;
+  const sel = $('mr-sel'), all = mrAll(), on = all.filter(m => m.shown).length;
   const gone = MR.ex && MR_EXS.length && !MR_EXS.some(e => e.id === MR.ex);
   sel.innerHTML = '<option value="">選一檔展覽…（不同步）</option>' + (gone ? '<option value="' + esc(MR.ex) + '">（這檔展覽已被刪除）</option>' : '') +
     MR_EXS.map(e => `<option value="${esc(e.id)}">${esc(e.name || '展覽')}　${mdRange(e.start, addDaysIso(e.start, e.days - 1))}</option>`).join('');
   sel.value = MR.ex || '';
   const onS = all.filter(m => m.shown && m.stage).length, md = t => +t.slice(5,7) + '/' + +t.slice(8);
-  $('mr-note').textContent = !on && (!MR.ex || gone) ? '選一檔展覽，會議室和同一段日期的大會舞台就會合在一起' : `已帶入會議室 ${on - onS} 筆、大會舞台 ${onS} 筆。前面兩張改了，這裡會自動更新；看到不對請重新整理。`;
+  $('mr-note').textContent = !MR.ex || gone ? '先在 1 選一檔展覽，同一段日期的大會舞台會自動帶進來' : '1、2 改了，這裡會自動更新；看到不對請重新整理。';
+  $('n1').textContent = MR.ex && !gone ? `帶入 ${on - onS} 筆` : ''; $('n2').textContent = onS || MR.ex ? `帶入 ${onS} 筆` : '';
+  document.querySelectorAll('[data-off]').forEach(b => { const n = all.filter(m => !m.shown && !!m.stage === (b.dataset.off === '2')).length; b.style.display = n ? '' : 'none'; b.textContent = `沒帶進來 ${n} 筆`; });
   const cnt = k => { const L = all.filter(m => m.st === k); return { on:L.filter(m => m.shown).length, off:L.filter(m => m.f.show === false).length }; };
   const K = ST_KEYS.filter(k => stDates(k).length).sort((p, q) => stFit(q) - stFit(p));
   $('st-chips').innerHTML = K.map(k => { const D = stDates(k), fit = stFit(k), n = cnt(k), o = fit && n.on > 0; return `<button data-st="${k}" class="${o ? 'on' : fit ? '' : 'no'}">${o ? '✓ ' : ''}${esc(ST[k].name || '未命名')}<small>${mdRange(D[0], D[D.length-1])}${!fit ? '　日期不同' : n.on ? '　' + n.on + ' 筆' + (n.off ? '，藏 ' + n.off : '') : n.off ? '　都不顯示' : ''}</small></button>`; }).join('') || '<span class="mr-hint">大會舞台還沒有檔案</span>';
-  const btn = $('mr-off');
-  btn.style.display = off ? '' : 'none';
-  btn.textContent = `沒帶進來 ${off} 筆`;
-  $('sync-status').textContent = `● Room ${ROOM} 即時同步 · ${Object.keys(ACT).length} 筆` + (on ? `＋帶入 ${on} 筆` : '');
-  $('mr-list').innerHTML = all.filter(m => !m.shown).map(m => {
+  $('sync-status').textContent = `● ${RNM[ROOM] || 'Room ' + ROOM} 即時同步 · ${Object.keys(ACT).length} 筆` + (on ? `＋帶入 ${on} 筆` : '');
+  $('mr-list').innerHTML = all.filter(m => !m.shown && !!m.stage === (OFF === '2')).map(m => {
     const b = m.b;
     return `<div class="mr-item"><span><b>${esc([m.base.org, m.base.name].filter(Boolean).join('｜'))}</b><br><span class="mr-hint">${md(b.start)}${b.end > b.start ? '–' + md(b.end) : ''}　${esc(m.base.venue.split('\n')[0])}${m.hold ? '' : '　·　' + m.why}</span></span>` +
       (m.hold ? '<span class="mr-hint">保留中，確定後自動出現</span>' : `<button class="mini" data-mron="${esc(m.key)}">帶入</button>`) + '</div>';
   }).join('') || '<div class="empty">都帶進來了</div>';
 }
-$('mr-off').addEventListener('click', () => $('mask-mr').classList.add('show'));
+document.querySelectorAll('[data-off]').forEach(b => b.addEventListener('click', () => { OFF = b.dataset.off; $('mr-ttl').textContent = (OFF === '1' ? '會議室' : '大會舞台') + '沒有帶進來的'; $('mr-why').textContent = OFF === '1' ? '貴賓室，還有名稱有「辦公室、休息室、倉庫、儲藏、密碼」的，預設不帶進來。真的是活動就按「帶入」。' : '彩排、進場、撤場、佈置，預設不帶進來。真的是活動就按「帶入」。'; mrBar(); $('mask-mr').classList.add('show'); }));
 $('mr-close').addEventListener('click', () => $('mask-mr').classList.remove('show'));
 $('mr-list').addEventListener('click', e => {
   const key = e.target.dataset.mron; if (!key) return;
@@ -1323,7 +1333,7 @@ $('set-save').addEventListener('click', async () => {
 
 /* ── 清空全部資料（釋放容量，下次要用重新建） ── */
 $('btn-clear').addEventListener('click', () => requirePw(async () => {
-  if (!confirm(`確定清空 Room ${ROOM} 全部資料？（展名、所有活動、存過的版本和這間的密碼都會刪除；會議室登記不會被刪，只是不再帶入）`)) return;
+  if (!confirm(`確定清空「${roomName(ROOM)}」全部資料？（展名、所有活動、存過的版本和這間的密碼都會刪除；會議室登記不會被刪，只是不再帶入）`)) return;
   if (!confirm('再確認一次：這個動作無法復原，所有同事看到的資料也會一起消失。')) return;
   try { await remove(ref(db, AGBASE())); toast('✓ 已清空，容量已釋放'); }
   catch (e) { toast('✗ 清空失敗：' + e.message); }
@@ -1557,7 +1567,7 @@ $('import-input').addEventListener('change', async function(){
       noDate.forEach(x=>x.date=d);
     }
     const preview=items.slice(0,4).map(x=>`${x.date} ${x.time||''}｜${x.name.slice(0,18)}`).join('\n');
-    if(!confirm(`解析模式：${hdr?'標題列比對':'逐格特徵猜測'}\n共解析到 ${items.length} 筆活動，例如：\n${preview}${items.length>4?'\n…':''}\n\n確定全部匯入到 Room ${ROOM}？`)) return;
+    if(!confirm(`解析模式：${hdr?'標題列比對':'逐格特徵猜測'}\n共解析到 ${items.length} 筆活動，例如：\n${preview}${items.length>4?'\n…':''}\n\n確定全部匯入到「${roomName(ROOM)}」？`)) return;
     for(const it of items){
       const rec={date:it.date,time:normTime(it.time),name:it.name,org:it.org||'',venue:it.venue||'',contact:it.contact||'',updatedAt:Date.now()};
       if(Array.isArray(it.lang) && it.lang.length) rec.lang=it.lang;
@@ -2088,16 +2098,22 @@ if(localStorage.getItem('schedTourDone') !== '1'){
 }
 
 function updateRoomBtn(){
-  $('roomseg').innerHTML = ROOMS.map(r => { const x = MR_EXS.find(e => e.id === REX[r]); return `<button data-room="${r}" class="${r === ROOM ? 'on' : ''}">Room ${r}${x ? `<small>${esc(x.name || '展覽')}</small>` : ''}${RPW[r] ? '<small>🔒</small>' : ''}</button>`; }).join('');
+  $('roomseg').innerHTML = ROOMS.map(r => { const x = MR_EXS.find(e => e.id === REX[r]), on = r === ROOM; return `<button data-room="${r}" class="${on ? 'on' : ''}"${on ? ' title="再按一下可以改名"' : ''}>${esc(RNM[r] || 'Room ' + r)}${x && !RNM[r] ? `<small>${esc(x.name || '展覽')}</small>` : ''}${RPW[r] ? '<small>🔒</small>' : ''}${on && isLoggedIn() ? '<small>✎</small>' : ''}</button>`; }).join('');
   $('btn-roompw').textContent = RPW[ROOM] ? '改密碼' : '設密碼';
 }
 /* 五間的密碼和選了哪檔展覽，只讀這兩個小欄位 */
 ROOMS.forEach(r => {
   onValue(ref(db, baseOf(r) + '/settings/pw'), x => { RPW[r] = String(x.val() || ''); render(); }, e => console.error(e));
+  onValue(ref(db, baseOf(r) + '/settings/roomName'), x => { RNM[r] = String(x.val() || ''); render(); }, e => console.error(e));
   onValue(ref(db, baseOf(r) + '/meeting/ex'), x => { REX[r] = x.val() || ''; render(); }, e => console.error(e));
 });
+async function renameRoom(){
+  const v = prompt('這間叫什麼名字？（清空就變回 Room ' + ROOM + '）', RNM[ROOM] || ''); if (v === null) return;
+  try { await update(SET_REF, { roomName: v.trim().slice(0, 20) || null }); toast('✓ 已改名'); } catch (e) { toast('✗ 沒有存進去：' + e.message); }
+}
 $('roomseg').addEventListener('click', e => {
-  const r = e.target.closest('[data-room]')?.dataset.room; if (!r || r === ROOM) return;
+  const r = e.target.closest('[data-room]')?.dataset.room; if (!r) return;
+  if (r === ROOM) { requirePw(renameRoom); return; }
   ROOM = r; localStorage.setItem('agendaRoom', ROOM);
   bindRoom();
 });
