@@ -74,7 +74,10 @@
 
   /* 會議室登記帶入 */
   .mrbar{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:10px 0 0; font-size:13px; color:var(--navy-light); }
-  .mrbar label{ font-weight:800; color:var(--navy); }
+  .mrbar label{ font-weight:800; color:var(--navy); } .mrbar label + select{ margin-right:14px; }
+  .mrbar label i{ display:inline-block; width:20px; height:20px; line-height:20px; margin-right:6px; border-radius:50%; background:var(--navy); color:#fff; font-style:normal; font-size:12px; text-align:center; }
+  #st-chips{ display:inline-flex; flex-wrap:wrap; gap:6px; } #st-chips button{ font-family:inherit; font-size:13px; font-weight:700; padding:7px 12px; border-radius:6px; border:1.5px solid var(--paper-line); background:#fff; color:var(--navy); cursor:pointer; }
+  #st-chips button.on{ background:var(--navy); border-color:var(--navy); color:#fff; } #st-chips small{ font-weight:500; opacity:.85; margin-left:5px; } #mr-note{ flex-basis:100%; }
   .mrbar select{ font-family:inherit; font-size:14px; font-weight:700; color:var(--navy); padding:8px 10px; border:1.5px solid var(--paper-line); border-radius:6px; background:#fff; max-width:100%; }
   .mr-hint{ color:#8a7f6a; font-size:12px; font-weight:600; }
   .mr-item{ display:flex; align-items:center; gap:10px; padding:9px 2px; border-bottom:1px solid #eee6d6; font-size:13.5px; }
@@ -177,6 +180,9 @@
   .topnav a, .topnav b{ font-size:14px; font-weight:700; padding:0 16px; line-height:40px; color:#c3ced9; text-decoration:none; white-space:nowrap; }
   .topnav a:hover{ color:#fff; background:rgba(255,255,255,.08); }
   .topnav b{ color:#fff; box-shadow:inset 0 -3px 0 #d8b25f; }
+  .topnav i{ display:inline-block; width:20px; height:20px; line-height:20px; margin-right:7px; border-radius:50%; background:rgba(255,255,255,.16); font-style:normal; font-size:12px; text-align:center; }
+  .topnav b i{ background:#d8b25f; color:#1c2b3a; }
+  .topnav .steps{ margin-left:14px; font-size:12.5px; color:#9fb0c0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .topnav .home{ padding-left:0; padding-right:18px; margin-right:8px; color:#d8b25f; border-right:1px solid rgba(255,255,255,.18); line-height:20px; }
   .topnav .home:hover{ background:none; }
   .topnav .sync{ margin-left:auto; color:#9fd8b4; }
@@ -214,9 +220,10 @@
 <body>
 <nav class="topnav">
   <a class="home" href="https://taitraaah09-sudo.github.io/stage/">← 工具首頁</a>
-  <a href="https://taitraaah09-sudo.github.io/VIP_ROOM/">會議室</a>
-  <b>活動一覽表</b>
-  <a href="https://taitraaah09-sudo.github.io/stage/stage.html">大會舞台</a>
+  <a href="https://taitraaah09-sudo.github.io/VIP_ROOM/"><i>1</i>會議室</a>
+  <a href="https://taitraaah09-sudo.github.io/stage/stage.html"><i>2</i>大會舞台</a>
+  <b><i>3</i>活動一覽表</b>
+  <span class="steps">照 1 → 2 → 3 打，第 3 張會自動帶入前兩張</span>
   <span class="sync" id="sync-status">● 連線中…</span>
 </nav>
 <div class="wrap">
@@ -256,8 +263,10 @@
   </div>
   <div class="roomseg" id="roomseg" title="兩個 Room 的資料分開，適合兩檔展覽同時進行"><button data-room="1">Room 1</button><button data-room="2">Room 2</button></div>
   <div class="mrbar" id="mrbar">
-    <label for="mr-sel">同步會議室登記</label>
+    <label for="mr-sel"><i>1</i>會議室</label>
     <select id="mr-sel"><option value="">不帶入</option></select>
+    <label><i>2</i>大會舞台</label>
+    <span id="st-chips"></span>
     <span id="mr-note"></span>
     <button class="mini" id="mr-off" style="display:none;"></button>
   </div>
@@ -273,7 +282,7 @@
     <div class="f-label">日期</div>
     <input type="date" class="f-input" id="f-date" min="2020-01-01" max="2099-12-31">
     <div class="datepreview" id="f-date-preview"></div>
-    <div class="hint" id="f-mr-hint" style="display:none;">這筆來自會議室登記，日期和時間請到那張表改，這裡會自動跟著變。在這裡改過的欄位，就不再跟著那張表。</div>
+    <div class="hint" id="f-mr-hint" style="display:none;">這筆是從會議室或大會舞台帶進來的，日期和時間請到那張表改，這裡會自動跟著變。在這裡改過的欄位，就不再跟著那張表。</div>
 
     <div class="f-label">時間（只要打時間，左邊時間序會自動由早排到晚）</div>
     <input type="text" class="f-input" id="f-time" placeholder="例如 10:00-16:00、10:30-11:30，全天可留白">
@@ -327,8 +336,8 @@
 <!-- 沒帶進來的會議室登記 -->
 <div class="mask" id="mask-mr">
   <div class="modal">
-    <h2>沒有帶進來的登記</h2>
-    <div class="hint">貴賓室，還有名稱有「辦公室、休息室、倉庫、儲藏、密碼」的，預設不帶進來。真的是活動就按「帶入」。</div>
+    <h2>沒有帶進來的</h2>
+    <div class="hint">貴賓室，還有名稱有「辦公室、休息室、倉庫、儲藏、密碼」的，舞台的彩排、撤場，預設不帶進來。真的是活動就按「帶入」。</div>
     <div id="mr-list" style="margin-top:10px; max-height:55vh; overflow:auto;"></div>
     <div class="m-actions"><button class="btn" id="mr-close">關閉</button></div>
   </div>
@@ -402,6 +411,17 @@ const firebaseConfig = {
 };
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
+/* 大會舞台的資料庫，只讀 */
+const stageDb = getDatabase(initializeApp({
+  apiKey: "AIzaSyAUZJpSuQjUSCEKxAneePkEpWXHmwoJvHc",
+  authDomain: "stagetool-f9ffb.firebaseapp.com",
+  databaseURL: "https://stagetool-f9ffb-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "stagetool-f9ffb",
+  storageBucket: "stagetool-f9ffb.firebasestorage.app",
+  messagingSenderId: "344934002221",
+  appId: "1:344934002221:web:858df075753dd3cf7c92a4",
+  measurementId: "G-M6HVVT5PYF"
+}, 'stage'));
 /* ── Room 1 / Room 2：兩個獨立房間，資料互不干涉（怕兩個展同時進行） ──
    Room1 = 原本的 agendaTool 節點（既有資料不動）；Room2 = agendaTool_room2 */
 let ROOM = localStorage.getItem('agendaRoom') || '1';
@@ -419,7 +439,7 @@ let editId = null;
 const $ = id => document.getElementById(id);
 /* ── 版本號：每次改版把數字 +1（V1 → V2 → V3…）──
    顯示在「目前配色」那一列右邊 */
-const APP_VERSION = 'V15';
+const APP_VERSION = 'V16';
 { const _v = $('app-version'); if(_v) _v.textContent = APP_VERSION; }
 const esc = s => { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; };
 const nl2br = s => esc(s).replace(/\n/g, '<br>');
@@ -503,7 +523,7 @@ function splitOneLine(t){
    分錯的時候，中間打「 / 」（前後空一格）就照那裡分 */
 function splitPart(t){
   const cjk = /[\u4e00-\u9fff\u3400-\u4dbf\uf900-\ufaff]/, lat = /[A-Za-z]/;
-  const cut = t.match(/^([\s\S]*\S)(?:\s+\/\s+|\s*／\s*)([\s\S]+)$/);
+  const cut = [...t.matchAll(/\s+\/\s+|\s*／\s*/g)].map(m => [0, t.slice(0, m.index), t.slice(m.index + m[0].length)]).find(m => cjk.test(m[1]) && !cjk.test(m[2]) && lat.test(m[2]));
   if (cut && cjk.test(cut[1]) && !cjk.test(cut[2]) && lat.test(cut[2])) return { zh: cut[1].trim(), en: cut[2].trim() };
   let i = -1;
   for (let k = 0; k < t.length; k++) if (cjk.test(t[k])) i = k;
@@ -624,9 +644,38 @@ function mrVenue(h, units){
     return zh + '\n' + en;
   }).join('\n');
 }
-/* 選到的展覽底下所有登記：{ key, b, base, shown, why } */
-function mrAll(){
-  const x = MR_EXS.find(e => e.id === MR.ex);
+/* ── 大會舞台：日期落在這檔展期裡的舞台自動帶，也可以自己按開關（存在 meeting/st） ── */
+let ST_LIST = {}, ST = {};      // ST[舞台] = { dates, activities, cats, venueZh, venueEn }
+const ST_HIDE = /彩排|撤場|進場|佈置|布置|場佈|場布|rehearsal|set-?up/i;
+const mrShow = () => MR_EXS.find(e => e.id === MR.ex);
+const inShow = (d, x) => d >= mrFirst(x) && d <= mrLast(x);
+const stDates = k => mrArr(ST[k]?.dates).map(d => d && d.iso).filter(Boolean).sort();
+const stOn = k => { const v = (MR.st || {})[k], x = mrShow(); return typeof v === 'boolean' ? v : !!x && stDates(k).some(d => inShow(d, x)); };
+const _stSub = {};
+function stSub(k, p){ const id = k + '/' + p; if (_stSub[id]) return; _stSub[id] = 1; onValue(ref(stageDb, 'stageTool/stages/' + k + '/' + p), s => { (ST[k] ||= {})[p.split('/').pop()] = s.val(); render(); }, mrFail); }
+onValue(ref(stageDb, 'stageTool/stageList'), s => { ST_LIST = s.val() || {}; Object.keys(ST_LIST).forEach(k => stSub(k, 'settings/dates')); render(); }, mrFail);
+const sameName = t => String(t || '').replace(/\s+/g, '').toLowerCase();
+const already = (d, n) => !!n && Object.values(ACT).some(q => q && q.date === d && sameName(q.name) === sameName(n));
+function stAll(){
+  const x = mrShow();
+  return Object.keys(ST_LIST).filter(stOn).flatMap(k => {
+    ['activities','settings/cats','settings/venueZh','settings/venueEn'].forEach(p => stSub(k, p));
+    const S = ST[k] || {}, venue = [S.venueZh || '大會舞台', S.venueEn || (S.venueZh ? '' : 'Main Stage')].filter(Boolean).join('\n');
+    return Object.entries(S.activities || {}).map(([id, a]) => {
+      if (!a || !a.date || !(a.name || a.co)) return null;
+      const t = [...String(a.t1 || '').matchAll(/\d{1,2}:\d{2}/g)][0], u = [...String(a.t2 || a.t1 || '').matchAll(/\d{1,2}:\d{2}/g)][1], pad = q => q[0].padStart(5, '0');
+      const key = 's_' + k + '_' + id, f = (MR.fill || {})[key] || {}, cat = mrArr(S.cats)[a.cat || 0]?.zh || '';
+      const base = { name:(a.name || a.co).trim(), org:a.name ? (a.co || '').trim() : '', venue, contact:'' };
+      const why = x && !inShow(a.date, x) ? '不在展期裡' : ST_HIDE.test(base.name + base.org + cat) ? '不是活動' : already(a.date, base.name) ? '這裡已經有同一筆' : '';
+      return { key, stage:true, f, base, hold:false, b:{ start:a.date, end:a.date, slots:['am','pm'], time:t ? pad(t) + (u ? ' - ' + pad(u) : '') : '' }, why: f.show === false ? '按了不顯示' : why, shown: typeof f.show === 'boolean' ? f.show : !why };
+    }).filter(Boolean);
+  });
+}
+const mrAll = () => [...rmAll(), ...stAll()];
+
+/* 選到的展覽底下所有會議室登記：{ key, b, base, shown, why } */
+function rmAll(){
+  const x = mrShow();
   if (!x) return [];
   return [1, 2].flatMap(h => Object.entries(MR_BOOK[h] || {}).map(([id, r]) => {
     if (!r || !r.start || !r.end) return null;
@@ -638,7 +687,7 @@ function mrAll(){
     const hold = b.status === 'hold';
     /* 不算活動的：只租貴賓室（整個貴賓室分類）、名稱是辦公室休息室這類。手動按過「帶入／不顯示」的照手動的 */
     const vip = b.units.length > 0 && b.units.every(u => MR_UNITS[h].find(x => x.id === u)?.kind === 'vip');
-    const why = vip ? '貴賓室' : MR_HIDE.test((b.org || '') + (b.note || '')) ? '不是活動' : '';
+    const why = vip ? '貴賓室' : MR_HIDE.test((b.org || '') + (b.note || '')) ? '不是活動' : b.start === b.end && already(b.start, name) ? '這裡已經有同一筆' : '';
     return { key, b, f, base, hold, why: f.show === false ? '按了不顯示' : why, shown: !hold && (typeof f.show === 'boolean' ? f.show : !why) };
   })).filter(Boolean);
 }
@@ -674,13 +723,16 @@ function mrBar(){
   sel.innerHTML = '<option value="">選一檔展覽…（不同步）</option>' + (gone ? '<option value="' + esc(MR.ex) + '">（這檔展覽已被刪除）</option>' : '') +
     MR_EXS.map(e => `<option value="${esc(e.id)}">${esc(e.name || '展覽')} ${+e.start.slice(5,7)}/${+e.start.slice(8)}</option>`).join('');
   sel.value = MR.ex || '';
-  $('mr-note').textContent = !MR.ex || gone ? '在左邊選展覽，那一檔登記的會議室就會全部列進來' : `已同步 ${on} 筆。那邊改了，這裡會自動更新；看到不對請重新整理。`;
+  const onS = all.filter(m => m.shown && m.stage).length, md = t => +t.slice(5,7) + '/' + +t.slice(8);
+  $('mr-note').textContent = !on && (!MR.ex || gone) ? '選一檔展覽，會議室和同一段日期的大會舞台就會一起列進來' : `已帶入會議室 ${on - onS} 筆、大會舞台 ${onS} 筆。前面兩張改了，這裡會自動更新；看到不對請重新整理。`;
+  const K = Object.keys(ST_LIST).filter(k => stDates(k).length || stOn(k)).sort((p, q) => stOn(q) - stOn(p));
+  $('st-chips').innerHTML = K.map(k => { const D = stDates(k), n = D.length; return `<button data-st="${esc(k)}" class="${stOn(k) ? 'on' : ''}" title="${stOn(k) ? '按一下不帶入' : '按一下帶入'}">${stOn(k) ? '✓ ' : ''}${esc(ST_LIST[k].name || k)}${n ? `<small>${md(D[0])}${n > 1 ? '–' + md(D[n-1]) : ''}</small>` : ''}</button>`; }).join('') || '<span class="mr-hint">還沒有排好的舞台</span>';
   const btn = $('mr-off');
-  btn.style.display = MR.ex && off ? '' : 'none';
+  btn.style.display = off ? '' : 'none';
   btn.textContent = `沒帶進來 ${off} 筆`;
-  $('sync-status').textContent = `● Room ${ROOM} 即時同步 · ${Object.keys(ACT).length} 筆` + (on ? `＋會議室 ${on} 筆` : '');
+  $('sync-status').textContent = `● Room ${ROOM} 即時同步 · ${Object.keys(ACT).length} 筆` + (on ? `＋帶入 ${on} 筆` : '');
   $('mr-list').innerHTML = all.filter(m => !m.shown).map(m => {
-    const md = t => +t.slice(5,7) + '/' + +t.slice(8), b = m.b;
+    const b = m.b;
     return `<div class="mr-item"><span><b>${esc([m.base.org, m.base.name].filter(Boolean).join('｜'))}</b><br><span class="mr-hint">${md(b.start)}${b.end > b.start ? '–' + md(b.end) : ''}　${esc(m.base.venue.split('\n')[0])}${m.hold ? '' : '　·　' + m.why}</span></span>` +
       (m.hold ? '<span class="mr-hint">保留中，確定後自動出現</span>' : `<button class="mini" data-mron="${esc(m.key)}">帶入</button>`) + '</div>';
   }).join('') || '<div class="empty">都帶進來了</div>';
@@ -692,14 +744,16 @@ $('mr-list').addEventListener('click', e => {
   $('mask-mr').classList.remove('show');
   requirePw(async () => { try { await update(mrFill(key), { show: true }); toast('✓ 已帶入'); } catch (err) { toast('✗ 沒有存進去：' + err.message); } });
 });
+$('st-chips').addEventListener('click', e => { const k = e.target.closest('[data-st]')?.dataset.st; if (!k) return; const v = !stOn(k);
+  requirePw(async () => { try { await update(ref(db, AGBASE() + '/meeting/st'), { [k]: v }); toast(v ? '✓ 已帶入這個舞台' : '✓ 不帶入這個舞台了'); } catch (err) { toast('✗ 沒有存進去：' + err.message); } }); });
 $('mr-sel').addEventListener('change', () => {
   const id = $('mr-sel').value; $('mr-sel').value = MR.ex || '';   // 密碼過了、存好了才真的換
   requirePw(async () => {
     const x = MR_EXS.find(e => e.id === id);
     try {
-      await update(ref(db, AGBASE() + '/meeting'), { ex: id || null });
+      await update(ref(db, AGBASE() + '/meeting'), { ex: id || null, st: null });   // 換展覽，舞台重新照日期自動配
       if (x && FIRST_DAY !== x.start && (!FIRST_DAY || confirm(`這個 Room 的展覽首日是 ${FIRST_DAY}，「${x.name || '展覽'}」是 ${x.start}。\n要改成 ${x.start} 嗎？（影響「展覽第幾天」的標示）`))) await update(SET_REF, { firstDay: x.start });
-      toast(x ? '✓ 已同步會議室登記' : '✓ 已停止同步');
+      toast(x ? '✓ 已同步，會議室和大會舞台都會自動帶入' : '✓ 已停止同步');
     } catch (e) { toast('✗ 沒有存進去：' + e.message); }
   });
 });
@@ -710,7 +764,7 @@ onValue(ref(db, 'meetingRoomTool/settings'), s => {
   render();
 }, mrFail);
 [[1,'meetingRoomTool'],[2,'meetingRoomTool2']].forEach(([h, n]) => onValue(ref(db, n + '/bookings'), s => { MR_BOOK[h] = s.val() || {}; render(); }, mrFail));
-function mrFail(e){ console.error(e); $('mr-note').textContent = '✗ 讀不到會議室登記，請重新整理'; }
+function mrFail(e){ console.error(e); $('mr-note').textContent = '✗ 讀不到會議室或大會舞台的資料，請重新整理'; }
 
 /* ── 分組排序：日期由早到晚、同日內依時間 ── */
 function groupedDays(){
@@ -737,7 +791,7 @@ function render(){
   const list = $('list');
   const days = groupedDays();
   if (days.length === 0) {
-    list.innerHTML = `<div class="card"><div class="empty">還沒有活動。登入後按右上角「＋ 新增」開始建立，資料會即時同步給所有開啟這頁的同事。</div></div>`;
+    list.innerHTML = `<div class="card"><div class="empty">最省事的順序：先打 1 會議室、2 大會舞台，再到這裡選展覽，就會自動帶進來。其他活動登入後按右上角「＋ 新增」，資料會即時同步給所有開啟這頁的同事。</div></div>`;
     return;
   }
   list.innerHTML = '';
@@ -768,7 +822,7 @@ function render(){
       const c_og = cell(og), c_vn = cell(vn), c_ct = cellContact(ct);
       const rowBtnsHtml = !isLoggedIn() ? '' : a.mr
         ? `<button class="mini" data-edit="${esc(a.id)}">編輯</button>
-           <button class="mini mini--del" data-mroff="${esc(a.mr)}" title="只是這裡不顯示，會議室登記還在">不顯示</button>`
+           <button class="mini mini--del" data-mroff="${esc(a.mr)}" title="只是這裡不顯示，原本那張表還在">不顯示</button>`
         : `<button class="mini" data-edit="${a.id}">編輯</button>
            <button class="mini mini--copy" data-copy="${a.id}" title="複製到其他日期（可一次多天）">複製</button>
            <button class="mini mini--del" data-del="${a.id}">刪除</button>`;
@@ -868,7 +922,7 @@ $('act-save').addEventListener('click', async () => {
   };
   if (editId && editId.startsWith('mr:')) {
     const a = rowOf(editId);
-    if (!a) { alert('這筆會議室登記已經被刪掉或改日期了'); $('mask-act').classList.remove('show'); return; }
+    if (!a) { alert('這筆在原本那張表已經被刪掉或改日期了'); $('mask-act').classList.remove('show'); return; }
     const had = ((MR.fill || {})[a.mr] || {}), same = !!a.baseTime && data.time === a.baseTime;
     const up = { lang: data.lang, ['times/' + a.date]: same ? null : data.time };
     if (!a.baseTime && !had.time && data.time) up.time = data.time;   // 第一次填的時間，其他天先一起帶
