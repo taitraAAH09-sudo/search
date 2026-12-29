@@ -77,8 +77,10 @@
   .mrbar label{ font-weight:800; color:var(--navy); } .mrbar label + select{ margin-right:14px; }
   .mrbar label i{ display:inline-block; width:20px; height:20px; line-height:20px; margin-right:6px; border-radius:50%; background:var(--navy); color:#fff; font-style:normal; font-size:12px; text-align:center; }
   #st-chips{ display:inline-flex; flex-wrap:wrap; gap:6px; } #st-chips button{ font-family:inherit; font-size:13px; font-weight:700; padding:7px 12px; border-radius:6px; border:1.5px solid var(--paper-line); background:#fff; color:var(--navy); cursor:pointer; }
+  #st-chips button.no{ border-style:dashed; color:#6f6858; background:none; }
   #st-chips button.on{ background:var(--navy); border-color:var(--navy); color:#fff; } #st-chips small{ font-weight:500; opacity:.85; margin-left:5px; } #mr-note{ flex-basis:100%; }
   .mrbar select{ font-family:inherit; font-size:14px; font-weight:700; color:var(--navy); padding:8px 10px; border:1.5px solid var(--paper-line); border-radius:6px; background:#fff; max-width:100%; }
+  .mrbar select{ flex:0 0 auto; min-width:250px; }
   .mr-hint{ color:#8a7f6a; font-size:12px; font-weight:600; }
   .mr-item{ display:flex; align-items:center; gap:10px; padding:9px 2px; border-bottom:1px solid #eee6d6; font-size:13.5px; }
   .mr-item > span:first-child{ flex:1; }
@@ -439,7 +441,7 @@ let editId = null;
 const $ = id => document.getElementById(id);
 /* ── 版本號：每次改版把數字 +1（V1 → V2 → V3…）──
    顯示在「目前配色」那一列右邊 */
-const APP_VERSION = 'V16';
+const APP_VERSION = 'V17';
 { const _v = $('app-version'); if(_v) _v.textContent = APP_VERSION; }
 const esc = s => { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; };
 const nl2br = s => esc(s).replace(/\n/g, '<br>');
@@ -644,30 +646,40 @@ function mrVenue(h, units){
     return zh + '\n' + en;
   }).join('\n');
 }
-/* ── 大會舞台：日期落在這檔展期裡的舞台自動帶，也可以自己按開關（存在 meeting/st） ── */
-let ST_LIST = {}, ST = {};      // ST[舞台] = { dates, activities, cats, venueZh, venueEn }
+/* ── 大會舞台：只吃「存檔」過的，正在改的不會跑進來。日期落在這檔展期裡的舞台自動帶，也可以自己按開關（存在 meeting/st） ── */
+const ST_KEYS = ['slot1','slot2','slot3','x4','x5','x6'];
+let ST = {};      // ST[第幾格] = name, { dates, activities, cats, venueZh, venueEn }
 const ST_HIDE = /彩排|撤場|進場|佈置|布置|場佈|場布|rehearsal|set-?up/i;
 const mrShow = () => MR_EXS.find(e => e.id === MR.ex);
 const inShow = (d, x) => d >= mrFirst(x) && d <= mrLast(x);
 const stDates = k => mrArr(ST[k]?.dates).map(d => d && d.iso).filter(Boolean).sort();
 const stOn = k => { const v = (MR.st || {})[k], x = mrShow(); return typeof v === 'boolean' ? v : !!x && stDates(k).some(d => inShow(d, x)); };
+/* 展期對得上嗎；沒選展覽就都算對得上 */
+const stFit = k => { const x = mrShow(); return !x || stDates(k).some(d => inShow(d, x)); };
+const mdRange = (a, z) => { const md = t => +t.slice(5,7) + '/' + +t.slice(8); return a ? md(a) + (z && z !== a ? '–' + md(z) : '') : ''; };
 const _stSub = {};
-function stSub(k, p){ const id = k + '/' + p; if (_stSub[id]) return; _stSub[id] = 1; onValue(ref(stageDb, 'stageTool/stages/' + k + '/' + p), s => { (ST[k] ||= {})[p.split('/').pop()] = s.val(); render(); }, mrFail); }
-onValue(ref(stageDb, 'stageTool/stageList'), s => { ST_LIST = s.val() || {}; Object.keys(ST_LIST).forEach(k => stSub(k, 'settings/dates')); render(); }, mrFail);
+function stSub(k, p){ const id = k + '/' + p; if (_stSub[id]) return; _stSub[id] = 1; onValue(ref(stageDb, 'stageTool/slots/' + k + '/' + p), s => { (ST[k] ||= {})[p.split('/').pop()] = s.val(); render(); }, mrFail); }
+ST_KEYS.forEach(k => { stSub(k, 'name'); stSub(k, 'data/settings/dates'); });   // 不整包讀，存檔裡有大圖
 const sameName = t => String(t || '').replace(/\s+/g, '').toLowerCase();
 const already = (d, n) => !!n && Object.values(ACT).some(q => q && q.date === d && sameName(q.name) === sameName(n));
 function stAll(){
   const x = mrShow();
-  return Object.keys(ST_LIST).filter(stOn).flatMap(k => {
-    ['activities','settings/cats','settings/venueZh','settings/venueEn'].forEach(p => stSub(k, p));
+  return ST_KEYS.filter(k => stDates(k).length && stOn(k)).flatMap(k => {
+    ['data/activities','data/settings/cats','data/settings/venueZh','data/settings/venueEn'].forEach(p => stSub(k, p));
     const S = ST[k] || {}, venue = [S.venueZh || '大會舞台', S.venueEn || (S.venueZh ? '' : 'Main Stage')].filter(Boolean).join('\n');
-    return Object.entries(S.activities || {}).map(([id, a]) => {
+    return Object.entries(S.activities || {}).flatMap(([id, a]) => {
+      /* 一格好幾家（備註一行一家：10:10 公司｜題目）→ 拆成一家一筆 */
+      const L = String(a?.note || '').split('\n').map(l => l.match(/^(\d{1,2}:\d{2})\s+([^｜]+)｜(.+)$/)).filter(Boolean);
+      if (L.length < 2) return [[id, a]];
+      const end = [...String(a.t2 || a.t1 || '').matchAll(/\d{1,2}:\d{2}/g)][1]?.[0] || '';
+      return L.map((m, i) => [id + '_' + i, { ...a, tm:m[1].padStart(5, '0') + (L[i+1] || end ? ' - ' + (L[i+1]?.[1] || end).padStart(5, '0') : ''), co:m[2].trim(), name:[a.name, m[3]].filter(Boolean).join('\n') }]);
+    }).map(([id, a]) => {
       if (!a || !a.date || !(a.name || a.co)) return null;
       const t = [...String(a.t1 || '').matchAll(/\d{1,2}:\d{2}/g)][0], u = [...String(a.t2 || a.t1 || '').matchAll(/\d{1,2}:\d{2}/g)][1], pad = q => q[0].padStart(5, '0');
       const key = 's_' + k + '_' + id, f = (MR.fill || {})[key] || {}, cat = mrArr(S.cats)[a.cat || 0]?.zh || '';
       const base = { name:(a.name || a.co).trim(), org:a.name ? (a.co || '').trim() : '', venue, contact:'' };
       const why = x && !inShow(a.date, x) ? '不在展期裡' : ST_HIDE.test(base.name + base.org + cat) ? '不是活動' : already(a.date, base.name) ? '這裡已經有同一筆' : '';
-      return { key, stage:true, f, base, hold:false, b:{ start:a.date, end:a.date, slots:['am','pm'], time:t ? pad(t) + (u ? ' - ' + pad(u) : '') : '' }, why: f.show === false ? '按了不顯示' : why, shown: typeof f.show === 'boolean' ? f.show : !why };
+      return { key, stage:true, f, base, hold:false, b:{ start:a.date, end:a.date, slots:['am','pm'], time:a.tm ? a.tm : t ? pad(t) + (u ? ' - ' + pad(u) : '') : '' }, why: f.show === false ? '按了不顯示' : why, shown: typeof f.show === 'boolean' ? f.show : !why };
     }).filter(Boolean);
   });
 }
@@ -721,12 +733,12 @@ function mrBar(){
   const sel = $('mr-sel'), all = mrAll(), on = all.filter(m => m.shown).length, off = all.length - on;
   const gone = MR.ex && MR_EXS.length && !MR_EXS.some(e => e.id === MR.ex);
   sel.innerHTML = '<option value="">選一檔展覽…（不同步）</option>' + (gone ? '<option value="' + esc(MR.ex) + '">（這檔展覽已被刪除）</option>' : '') +
-    MR_EXS.map(e => `<option value="${esc(e.id)}">${esc(e.name || '展覽')} ${+e.start.slice(5,7)}/${+e.start.slice(8)}</option>`).join('');
+    MR_EXS.map(e => `<option value="${esc(e.id)}">${esc(e.name || '展覽')}　${mdRange(e.start, addDaysIso(e.start, e.days - 1))}</option>`).join('');
   sel.value = MR.ex || '';
   const onS = all.filter(m => m.shown && m.stage).length, md = t => +t.slice(5,7) + '/' + +t.slice(8);
-  $('mr-note').textContent = !on && (!MR.ex || gone) ? '選一檔展覽，會議室和同一段日期的大會舞台就會一起列進來' : `已帶入會議室 ${on - onS} 筆、大會舞台 ${onS} 筆。前面兩張改了，這裡會自動更新；看到不對請重新整理。`;
-  const K = Object.keys(ST_LIST).filter(k => stDates(k).length || stOn(k)).sort((p, q) => stOn(q) - stOn(p));
-  $('st-chips').innerHTML = K.map(k => { const D = stDates(k), n = D.length; return `<button data-st="${esc(k)}" class="${stOn(k) ? 'on' : ''}" title="${stOn(k) ? '按一下不帶入' : '按一下帶入'}">${stOn(k) ? '✓ ' : ''}${esc(ST_LIST[k].name || k)}${n ? `<small>${md(D[0])}${n > 1 ? '–' + md(D[n-1]) : ''}</small>` : ''}</button>`; }).join('') || '<span class="mr-hint">還沒有排好的舞台</span>';
+  $('mr-note').textContent = !on && (!MR.ex || gone) ? '選一檔展覽，會議室和同一段日期的大會舞台就會合在一起' : `已帶入會議室 ${on - onS} 筆、大會舞台 ${onS} 筆。會議室改了會自動更新，大會舞台要「存檔」才會更新；看到不對請重新整理。`;
+  const K = ST_KEYS.filter(k => stDates(k).length).sort((p, q) => stFit(q) - stFit(p));
+  $('st-chips').innerHTML = K.map(k => { const D = stDates(k), fit = stFit(k), o = fit && stOn(k); return `<button data-st="${k}" class="${o ? 'on' : fit ? '' : 'no'}">${o ? '✓ ' : ''}${esc(ST[k].name || '未命名')}<small>${mdRange(D[0], D[D.length-1])}${fit ? '' : '　日期不同'}</small></button>`; }).join('') || '<span class="mr-hint">大會舞台還沒有存檔</span>';
   const btn = $('mr-off');
   btn.style.display = off ? '' : 'none';
   btn.textContent = `沒帶進來 ${off} 筆`;
@@ -744,7 +756,8 @@ $('mr-list').addEventListener('click', e => {
   $('mask-mr').classList.remove('show');
   requirePw(async () => { try { await update(mrFill(key), { show: true }); toast('✓ 已帶入'); } catch (err) { toast('✗ 沒有存進去：' + err.message); } });
 });
-$('st-chips').addEventListener('click', e => { const k = e.target.closest('[data-st]')?.dataset.st; if (!k) return; const v = !stOn(k);
+$('st-chips').addEventListener('click', e => { const k = e.target.closest('[data-st]')?.dataset.st; if (!k) return; const v = !stOn(k), x = mrShow(), D = stDates(k);
+  if (!stFit(k)) { alert(`日期對不上，所以沒有合在一起\n\n${x.name || '展覽'}：${mdRange(x.start, addDaysIso(x.start, x.days - 1))}（${x.start.slice(0,4)} 年）\n${ST[k].name || '這份舞台'}：${mdRange(D[0], D[D.length-1])}（${D[0].slice(0,4)} 年）\n\n請到大會舞台把日期改對、存檔，這裡就會自動帶進來。`); return; }
   requirePw(async () => { try { await update(ref(db, AGBASE() + '/meeting/st'), { [k]: v }); toast(v ? '✓ 已帶入這個舞台' : '✓ 不帶入這個舞台了'); } catch (err) { toast('✗ 沒有存進去：' + err.message); } }); });
 $('mr-sel').addEventListener('change', () => {
   const id = $('mr-sel').value; $('mr-sel').value = MR.ex || '';   // 密碼過了、存好了才真的換
