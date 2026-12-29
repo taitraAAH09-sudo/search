@@ -888,7 +888,7 @@ body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上�
 <div class="modal-bg" id="login-modal-bg" onclick="if(event.target===this)this.classList.remove('show')">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V78</span></div>
+    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V79</span></div>
     <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0;">
       <input type="password" id="login-pw" placeholder="請輸入管理密碼" style="font-size:14px;padding:10px;border-radius:8px;border:1px solid #D1D5DB;outline:none;width:100%;" onkeydown="if(event.key==='Enter')doLogin()">
       <div id="login-err" style="font-size:12px;color:#B91C1C;min-height:16px;"></div>
@@ -1027,7 +1027,7 @@ body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上�
   <div id="header-sub" style="font-size:11px;color:rgba(255,255,255,0.6);margin-top:2px;">請登入並選擇活動</div>
 
 <div id="landing-page" style="min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px 20px;text-align:center;">
-  <div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;color:#6B7280;font-weight:700;">TAITRA<span class="ver-tag" style="cursor:default;letter-spacing:0;">V78</span></div>
+  <div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;color:#6B7280;font-weight:700;">TAITRA<span class="ver-tag" style="cursor:default;letter-spacing:0;">V79</span></div>
   <div style="font-size:28px;font-weight:800;color:#111;">活動座位管理系統</div>
   <button onclick="handleAuth()" style="margin-top:8px;width:100%;max-width:320px;padding:17px;background:#1B4F8A;color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(27,79,138,0.25);">登入</button>
   <div style="font-size:11.5px;color:#9CA3AF;">密碼由系統管理員提供</div>
@@ -5804,7 +5804,7 @@ function dcBuildPanel(tCode, seats) {
     hint.innerHTML = '由上至下每行一位，依序＝<b>主位(1)、主賓(2)、3、4…</b>；中英文要分兩行顯示時，同一行用「<b>｜</b>」隔開（例：外貿協會 王熙蒙秘書長｜Mr. Simon Wang, President &amp; CEO, TAITRA），或直接「中文 英文」打在一起也會自動分行。<br>' +
         '<b>👑 點選主位</b>後點任一名牌設為主位，序號自動重排；<b>♻️ 對稱排列</b>：先把主位名牌拖到你要的位置、拉好大小，按下去整桌就照主位的方向重排，所有名牌大小跟主位一樣。' +
         '名牌可拖曳、右下角可調大小、雙擊改字（加掛名牌清空＝刪除）。<br>' +
-        '<b>📥 從前方帶名字進來</b>＝前方座位 → 這張圖（前面排好了，這裡跟著更新）；<b>📤 把這張圖寫回前方</b>＝這張圖 → 前方座位（在這裡調好了，讓前方席次、手機查詢、Excel 跟著改）。';
+        '<b>📥 從前方帶名字進來</b>＝前方座位 → 這張圖（前面排好了，這裡跟著更新）；<b>📤 把這張圖寫回前方</b>＝這張圖 → 前方座位（在這裡調好了，讓前方席次、手機查詢、Excel 跟著改）。<b>🧹 清空名字</b>＝只清這張圖，前方不動。<br>下面名單改完會自動套到圖上，直接按「寫回前方」就可以。';
     side.appendChild(hint);
     const ta = document.createElement('textarea');
     ta.placeholder = '第1行：主位\n第2行：主賓（序號1）\n第3行：序號2\n…';
@@ -5813,6 +5813,18 @@ function dcBuildPanel(tCode, seats) {
         ta.value = ordered.map(c => (c.text || '').replace(/\n/g, '｜')).join('\n').replace(/\n+$/, '');
     };
     fillTa();
+    board._fillTa = fillTa;   // V79：圖上改名、交換後，下面名單跟著更新
+    // V79：名單改完點到別的地方就自動套用，不用再記得先按「套用名單到圓桌」
+    const applyList = () => {
+        const lines = ta.value.split('\n').map(s => s.trim().replace(/\s*｜\s*/g, '\n'));
+        const proto = st.cards.filter(c => c.role !== 'free').sort((a, b) => a.rank - b.rank);
+        proto.forEach((c, i) => { c.text = lines[i] || ''; });
+        lines.slice(proto.length).filter(s => s).forEach((txt, j) => {
+            st.cards.push({ id: 'c' + (dcIdSeq++), text: txt, role: 'free', rank: 999, x: DC_BOARD_W - 160, y: 60 + j * 70 });
+        });
+        dcRefreshBoard(board, tCode); dcSave();
+    };
+    ta.addEventListener('change', applyList);
     side.appendChild(ta);
     const act = document.createElement('div');
     act.className = 'dc-actions';
@@ -5855,30 +5867,57 @@ function dcBuildPanel(tCode, seats) {
         toast(changed ? '📥 已依主桌方向匯入 ' + changed + ' 位賓客' : '⚠️ 前方目前沒有可匯入的賓客名單，本桌名字維持原狀', changed ? 'tok' : 'tin');
     });
     mk('📤 把這張圖寫回前方', '方向：這張圖 → 前方座位。依名牌目前在圖上的位置，寫進前方對應的座位號（會覆蓋前方該座位）', () => {
-        const ring = st.cards.filter(c => c.role !== 'free' && c.text && c.text.trim() !== '');
-        if (!ring.length) { toast('⚠️ 本桌目前沒有可寫回前方的賓客', 'tin'); return; }
+        if (!isAdmin) { toast('請先登入才能寫回前方', 'ter'); return; }
+        const ring = st.cards.filter(c => c.role !== 'free' && Number.isInteger(c.pi));
+        // 每張名牌（空的也算）配到離它最近的座位
         const pairs = [];
         ring.forEach(c => L.pos.forEach((p, si) => pairs.push({ c, si, d: Math.hypot(c.x - p.x, c.y - p.y) })));
         pairs.sort((a, b) => a.d - b.d);
-        const usedS = new Set(), doneC = new Set();
-        let cnt = 0;
-        pairs.forEach(pr => {
-            if (usedS.has(pr.si) || doneC.has(pr.c.id)) return;
-            usedS.add(pr.si); doneC.add(pr.c.id);
-            const code = seats[pr.si];
-            if (code) { asgn[code] = pr.c.text.trim(); delete occupied[code]; cnt++; }
+        const slotCard = {}, cardSlot = new Map();
+        pairs.forEach(({ c, si }) => { if (slotCard[si] || cardSlot.has(c)) return; slotCard[si] = c; cardSlot.set(c, si); });
+        const oldOf = code => (asgn[code] || '').trim();
+        const nameOf = si => ((slotCard[si] && slotCard[si].text) || '').trim();
+        const newNames = seats.map((_, si) => nameOf(si));
+        const willEmpty = seats.filter((code, si) => oldOf(code) && !newNames[si]).length;
+        if (willEmpty && !confirm('這張圖有空的名牌，寫回後前方會有 ' + willEmpty + ' 個座位變成空位。\n\n確定要寫回嗎？')) return;
+        // 標記（揭幕／合影／唱名）、搜尋字跟著人走，不留在原座位
+        const bag = {};
+        seats.forEach(code => { const o = oldOf(code); if (o) (bag[o] = bag[o] || []).push({ code, tag: tags[code], sr: srch[code] }); });
+        const carry = seats.map(() => null);
+        const take = (nm, code) => { const b = bag[nm]; if (!b || !b.length) return null; const k = code ? b.findIndex(x => x.code === code) : 0; return k < 0 ? null : b.splice(k, 1)[0]; };
+        seats.forEach((code, si) => { if (newNames[si]) carry[si] = take(newNames[si], code); });
+        seats.forEach((code, si) => { if (newNames[si] && !carry[si]) carry[si] = take(newNames[si]); });
+        let changed = 0, standHit = false;
+        seats.forEach((code, si) => {
+            const nm = newNames[si], k = carry[si];
+            if (oldOf(code) !== nm) changed++;
+            if (nm) {
+                asgn[code] = nm; delete occupied[code];
+                if (!guests.includes(nm)) guests.push(nm);
+                if (standInit && stand.includes(nm)) { stand.splice(stand.indexOf(nm), 1); standHit = true; }
+            } else delete asgn[code];
+            if (k && k.tag) tags[code] = k.tag; else delete tags[code];
+            if (k && k.sr) srch[code] = k.sr; else delete srch[code];
         });
-        refreshAll(); scheduleSave();
-        toast('📤 已依方向寫回前方 ' + cnt + ' 個座位', 'tok');
-    });
-    mk('⬆ 套用名單到圓桌', '', () => {
-        const lines = ta.value.split('\n').map(s => s.trim().replace(/\s*｜\s*/g, '\n'));
-        const proto = st.cards.filter(c => c.role !== 'free').sort((a, b) => a.rank - b.rank);
-        proto.forEach((c, i) => { c.text = lines[i] || ''; });
-        lines.slice(proto.length).filter(s => s).forEach((txt, j) => {
-            st.cards.push({ id: 'c' + (dcIdSeq++), text: txt, role: 'free', rank: 999, x: DC_BOARD_W - 160, y: 60 + j * 70 });
-        });
+        guests.sort();
+        // 名牌認定的座位改成它現在的位置：主位、序號在前方和手機查詢才會跟這張圖一樣
+        const hostCard = ring.find(c => c.pi === (Number.isInteger(st.hostPi) ? st.hostPi : 0));
+        ring.forEach(c => { c.pi = cardSlot.get(c); });
+        if (hostCard) st.hostPi = hostCard.pi;
+        dcAssignRoles(st, n);
         dcRefreshBoard(board, tCode); dcSave();
+        if (standHit) saveStand();
+        refreshAll(); clearTimeout(saveTimer); saveAll();
+        toast(changed ? '📤 已寫回前方，' + changed + ' 個座位有變動' : '✓ 前方本來就和這張圖一樣，沒有需要改的', changed ? 'tok' : 'tin');
+    });
+    mk('⬆ 套用名單到圓桌', '', applyList);
+    mk('🧹 清空名字', '把這張圖的名字全部清掉（名牌位置、大小、主位不變）；前方不會動，要再按「把這張圖寫回前方」', () => {
+        if (!st.cards.some(c => c.role === 'free' || (c.text || '').trim())) { toast('這張圖本來就是空的', 'tin'); return; }
+        if (!confirm('把這張圖的名字全部清空？（加掛的名牌也會移除）\n\n前方座位先不會動；要連前方一起清空，清完再按「把這張圖寫回前方」。')) return;
+        st.cards = st.cards.filter(c => c.role !== 'free');
+        st.cards.forEach(c => { c.text = ''; });
+        dcRefreshBoard(board, tCode); dcSave();
+        toast('🧹 已清空這張圖的名字', 'tok');
     });
     mk('➕ 新增名牌', '', () => {
         st.cards.push({ id: 'c' + (dcIdSeq++), text: '（雙擊編輯）', role: 'free', rank: 999, x: DC_BOARD_W - 160, y: 60 });
@@ -5905,6 +5944,7 @@ function dcRefreshBoard(board, tCode) {
         dcFitText(el);
         dcDecorate(el, card);
     });
+    if (board._fillTa) board._fillTa();
 }
 
 // 字太多時自動縮小到放得進名牌
