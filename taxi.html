@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e4ebe6">
+<title>計程車報銷單 V6</title>
+<style>
+:root{--ink:#2b3431;--mute:#5f6b66;--field:#f3f6f4;--line:#dde4e0;--bg:#e4ebe6;--main:#46705f;--soft:#d5e3db;--bad:#a93a32;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
+form{max-width:1080px;margin:0 auto;padding:36px 24px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
+h1{font-size:34px;line-height:1.2;margin:0;font-weight:800;letter-spacing:.02em}
+h1 small{font-size:13px;font-weight:400;letter-spacing:0;margin-left:8px}
+.filed{display:flex;align-items:center;gap:10px;font-size:15px;white-space:nowrap}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.card{background:#fff;border-radius:14px;padding:28px 30px}
+label,.lab{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+label i{font-style:normal;font-weight:400;color:var(--mute)}
+input,select{width:100%;height:50px;border:2px solid transparent;border-radius:8px;background-color:var(--field);color:var(--ink);font:inherit;padding:0 14px}
+input::placeholder{color:var(--mute)}
+select{appearance:none;-webkit-appearance:none;padding-right:30px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2317181a' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+input:focus,select:focus,.pick:focus-within{outline:0;border-color:var(--main);background-color:#fff}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+.pick{position:relative;height:50px;border:2px solid transparent;border-radius:8px;background:var(--field);display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden;font-variant-numeric:tabular-nums}
+.pick input{position:absolute;inset:0;height:100%;opacity:0;padding:0;cursor:pointer}
+#wipe{height:42px;min-width:72px;border:2px solid var(--main);border-radius:8px;background:none;color:var(--main);font:inherit;font-weight:700;cursor:pointer;padding:0 14px;margin-right:10px}
+#wipe:hover{background:var(--soft)}
+.filed .pick{height:42px;padding:0 14px;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.gap{margin-top:18px}
+.plan{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:10px;font-size:15px}
+.plan input{width:124px;height:40px;font-weight:700;padding:0 10px}
+.rides{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.ride{display:grid;grid-template-columns:104px minmax(0,1fr) 36px minmax(0,1fr) 104px 28px;gap:8px;align-items:center;margin-bottom:10px}
+.ride .err{grid-column:1/-1;text-align:right;padding-right:40px}
+.head{font-size:14px;font-weight:600;margin-bottom:6px}
+.ride [data-k=amt]{text-align:right;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.icon{width:100%;height:40px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:20px;line-height:1;cursor:pointer;padding:0}
+.icon:hover,.add:hover{background:var(--field)}
+.del{color:var(--mute)}
+.add{border:2px solid var(--main);border-radius:8px;background:#fff;color:var(--main);font:inherit;font-weight:700;height:44px;padding:0 18px;margin-top:6px;cursor:pointer}
+.add:disabled{border-color:var(--line);color:var(--mute);cursor:default}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card+.card,#plans .card{margin-top:16px}
+.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+h2{font-size:18px;margin:0}
+.ph button{border:0;background:none;color:var(--bad);font:inherit;font-size:15px;padding:6px 0;cursor:pointer}
+.date{position:relative}.date>input[data-k]{padding:0 34px 0 12px;font-weight:700;font-variant-numeric:tabular-nums}
+.cal{position:absolute;right:4px;top:5px;width:30px;height:40px;border-radius:6px;display:grid;place-items:center}
+.cal:hover,.cal:focus-within{background:var(--soft)}
+.cal svg{width:18px;height:18px;pointer-events:none}
+.cal input{position:absolute;inset:0;height:100%;opacity:0;padding:0;cursor:pointer}
+.combo{position:relative}.combo input{padding-right:32px}
+.combo::after{content:"";position:absolute;right:14px;top:19px;width:8px;height:8px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+.menu{position:absolute;z-index:4;left:0;right:0;top:54px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #2b343126;padding:4px;margin:0;list-style:none}
+.menu{scroll-margin:20px 0 130px}
+.menu li{padding:10px 12px;border-radius:6px;cursor:pointer}.menu li:hover,.menu li.on{background:var(--soft)}
+.menu .tip{color:var(--mute);font-size:13px;padding:6px 12px;cursor:default;background:none!important}
+.adds{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.adds .add{margin:0}.plan-card:not(:last-child) .new{display:none}
+.kinds .oth{display:flex;align-items:center;gap:6px}
+.kinds .oth>input{position:static;opacity:1;width:190px;height:42px;cursor:text;padding:0 12px}
+.kinds{display:flex;flex-wrap:wrap;gap:8px}
+.kinds label{margin:0;cursor:pointer;position:relative}
+.kinds input{position:absolute;opacity:0;inset:0;height:100%;cursor:pointer}
+.kinds span{display:block;font-weight:400;padding:8px 13px;border-radius:8px;background:var(--field);border:2px solid transparent}
+.kinds input:checked+span{background:var(--soft);border-color:var(--main)}
+.kinds input:focus-visible+span{outline:3px solid var(--main)}
+.meter{position:sticky;top:20px;background:var(--soft);color:var(--ink);border-radius:14px;padding:26px 26px 24px}
+#num{font-size:64px;line-height:1.1;font-weight:800;color:var(--main);font-variant-numeric:tabular-nums;letter-spacing:-.02em;overflow-wrap:anywhere}
+#num.long{font-size:44px}
+#cn{margin:8px 0 24px;font-size:18px;line-height:1.5}
+.go{width:100%;height:56px;border:0;border-radius:8px;background:var(--main);color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer}
+.go:hover{background:#3a5f50}
+#msg{margin:12px 0 0;font-size:14px;overflow-wrap:anywhere}#msg:empty{display:none}
+#msg.bad{color:#8f2a23}
+.err{color:var(--bad);font-size:14px;margin:4px 0 0}.err:empty{display:none}
+input.bad{border-color:var(--bad)}
+@media(max-width:860px){
+ form{padding:18px 14px 190px}
+ h1{font-size:25px}h1 small{margin-left:6px}
+ header{flex-wrap:wrap;gap:10px}.filed{width:100%}.filed .lab{margin-left:auto!important}
+ .wrap{display:block}.card{padding:20px 16px}
+ .two{gap:12px}.three{gap:14px 12px;grid-template-columns:1fr 1fr}.three>:first-child{grid-column:1/-1}
+ .adds .add{flex:1 1 100%}
+ .kinds .oth{flex:1 1 100%}.kinds .oth>input{flex:1;width:auto}
+ .head{display:none}
+ .ride{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:16px}
+ .ride>.date{grid-area:2/1}.ride [data-k=amt]{grid-area:2/3}.ride .del{grid-area:2/2}
+ .ride .err{padding-right:0}
+ .add{width:100%}.del span{display:none}.del::after{content:"刪除";font-size:14px}
+ .meter{position:fixed;z-index:5;top:auto;left:0;right:0;bottom:0;border-radius:14px 14px 0 0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:0 12px;align-items:center}
+ .meter .lab{display:none}#num,#num.long{font-size:32px}
+ #cn{margin:0;font-size:13px;grid-area:2/1}.go{grid-area:1/2/3/3;height:54px}
+ #msg{grid-column:1/-1;margin-top:8px}
+}
+</style>
+</head>
+<body>
+<form id="f" novalidate autocomplete="off">
+<header><h1>計程車報銷單<small>V6</small></h1>
+ <div class="filed"><button type="button" id="wipe">清光</button><span class="lab" style="margin:0">填表日期</span><div class="pick"><span></span><input type="date" id="filed" aria-label="填表日期"></div></div></header>
+<div class="wrap">
+<div>
+<div class="card three">
+ <div class="cell"><label for="name">姓名</label><input id="name" maxlength="20"><p class="err"></p></div>
+ <div><label for="title">職別 <i>選填</i></label><input id="title" maxlength="12"></div>
+ <div><label for="fund">經費</label><select id="fund"><option>基金</option><option selected>本會</option><option>專案</option></select></div>
+</div>
+<div id="plans"></div>
+</div>
+<aside class="meter"><span class="lab">合計</span><div id="num">0</div><p id="cn"></p><button class="go">下載 Excel</button><p id="msg" role="status"></p></aside>
+</div>
+</form>
+<template id="p"><section class="card plan-card">
+ <div class="ph"><h2></h2><button type="button" class="rm">刪除這個計畫</button></div>
+ <div class="two">
+  <div class="cell"><label>事由</label><input data-k="why" maxlength="60" placeholder="例：支援開幕典禮彩排"><p class="err"></p></div>
+  <div><label>共乘人 <i>選填</i></label><input data-k="mate" maxlength="60" placeholder="多人可連著打"></div>
+ </div>
+ <div class="cell"><div class="plan"><b>■ (二)</b><span>係執行工作計畫編號:</span><input data-k="code" maxlength="20" autocapitalize="characters" spellcheck="false" placeholder="請輸入" aria-label="工作計畫編號"><span>之業務</span></div><p class="err"></p></div>
+ <div class="gap cell"><span class="lab">屬於</span><div class="kinds"></div><p class="err"></p></div>
+ <div class="rides">
+  <div class="ride head" aria-hidden="true"><span>日期</span><span>起點</span><span></span><span>終點</span><span>金額</span><span></span></div>
+  <div class="trips"></div>
+  <div class="adds"><button type="button" class="add more">＋ 同個工作計畫續加</button><button type="button" class="add new">＋ 不同工作計畫</button></div>
+ </div>
+</section></template>
+<template id="t"><div class="ride cell">
+ <div class="date"><input data-k="date" inputmode="text" maxlength="12" placeholder="12/29" aria-label="搭車日期，可直接打，例如 12/29"><span class="cal"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3.5" width="14" height="12" rx="2"/><path d="M2 7.5h14M6 1.5v4M12 1.5v4"/></svg><input type="date" aria-label="用月曆選日期"></span></div>
+ <div class="combo"><input data-k="a" maxlength="24" role="combobox" aria-expanded="false" aria-label="起點" placeholder="起點"><ul class="menu" hidden></ul></div>
+ <button type="button" class="icon swap" aria-label="起點終點對調" title="起點終點對調">⇄</button>
+ <div class="combo"><input data-k="b" maxlength="24" role="combobox" aria-expanded="false" aria-label="終點" placeholder="終點"><ul class="menu" hidden></ul></div>
+ <input data-k="amt" inputmode="numeric" maxlength="7" placeholder="金額" aria-label="金額"><button type="button" class="icon del" aria-label="刪除這趟" title="刪除這趟"><span>✕</span></button><p class="err"></p>
+</div></template>
+<script>
+const TPL={"rows": [{"h": 21.0, "s": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "v": {"A": "<t xml:space=\"preserve\">中華民國對外貿易發展協會<\/t>"}}, {"h": 21.0, "s": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "v": {"A": "<t xml:space=\"preserve\">員工出勤車費支出證明單 <\/t>"}}, {"h": 19.5, "s": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], "v": {}}, {"h": 39, "s": [6, 6, 6, 7, 8, 6, 6, 6, 6, 6, 6], "v": {"A": "<t xml:space=\"preserve\">月<\/t>", "B": "<t xml:space=\"preserve\">日<\/t>", "C": "<t xml:space=\"preserve\">職別<\/t>", "D": "<t xml:space=\"preserve\">姓名<\/t>", "E": "<t xml:space=\"preserve\">計程車資報支條件&#10;(詳附註說明)<\/t>", "F": "<t xml:space=\"preserve\">事由<\/t>", "J": "<t xml:space=\"preserve\">起訖地點<\/t>", "K": "<t xml:space=\"preserve\">金額<\/t>"}}, {"h": 17.25, "s": [9, 9, 10, 11, 12, 13, 13, 13, 13, 14, 9], "v": {}}, {"h": 17.25, "s": [9, 9, 15, 16, 17, 13, 13, 13, 13, 14, 14], "v": {}}, {"h": 17.25, "s": [9, 9, 18, 19, 17, 20, 20, 20, 20, 14, 14], "v": {}}, {"h": 16.5, "s": [9, 9, 20, 20, 17, 20, 20, 20, 20, 14, 14], "v": {}}, {"h": 16.5, "s": [9, 9, 22, 22, 17, 20, 20, 20, 20, 14, 14], "v": {}}, {"h": 16.5, "s": [9, 9, 24, 24, 25, 26, 26, 26, 26, 14, 14], "v": {}}, {"h": 17.25, "s": [9, 9, 10, 11, 12, 13, 13, 13, 13, 14, 9], "v": {}}, {"h": 17.25, "s": [9, 9, 15, 16, 17, 13, 13, 13, 13, 14, 14], "v": {}}, {"h": 17.25, "s": [9, 9, 18, 19, 17, 20, 20, 20, 20, 14, 14], "v": {}}, {"h": 16.5, "s": [9, 9, 28, 28, 17, 29, 29, 29, 29, 14, 14], "v": {}}, {"h": 16.5, "s": [9, 9, 22, 22, 17, 20, 20, 20, 20, 14, 14], "v": {}}, {"h": 16.5, "s": [9, 9, 24, 24, 25, 26, 26, 26, 26, 14, 14], "v": {}}, {"h": 16.5, "s": [30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30], "v": {}}, {"h": 16.5, "s": [30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30], "v": {}}, {"h": 16.5, "s": [30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30], "v": {}}, {"h": 19.5, "s": [31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31], "v": {"A": "<t xml:space=\"preserve\">□ 本人________於___年___月___日赴________授課，該主辦單位未提供交通費。<\/t>"}}, {"h": 16.5, "s": [34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34], "v": {"A": "<t xml:space=\"preserve\">    (擔任會外授課講師之同仁填寫)<\/t>"}}, {"h": 16.5, "s": [35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35], "v": {}}, {"h": 19.5, "s": [36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36], "v": {"A": "<r><rPr><sz val=\"14\"/><rFont val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/rPr><t xml:space=\"preserve\">    出勤人　           <\/t><\/r><r><rPr><sz val=\"12\"/><rFont val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/rPr><t xml:space=\"preserve\">分機:<\/t><\/r><r><rPr><sz val=\"14\"/><rFont val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/rPr><t xml:space=\"preserve\">            核准<\/t><\/r>"}}, {"h": 19.5, "s": [31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31], "v": {"A": "<r><rPr><sz val=\"14\"/><rFont val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/rPr><t xml:space=\"preserve\">－　－　－　－　－　－　<\/t><\/r><r><rPr><b val=\"true\"/><sz val=\"12\"/><rFont val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/rPr><t xml:space=\"preserve\">憑　證　粘　貼　處<\/t><\/r><r><rPr><sz val=\"14\"/><rFont val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/rPr><t xml:space=\"preserve\">－　－　－　－　－　－　－　－　－<\/t><\/r>"}}, {"h": 19.5, "s": [35, 37, 38, 38, 38, 38, 38, 38, 38, 38, 38], "v": {"A": "<t xml:space=\"preserve\">附註：報支條件填寫說明<\/t>"}}, {"h": 19.5, "s": [35, 37, 38, 38, 38, 38, 38, 38, 38, 38, 38], "v": {"A": "<r><rPr><sz val=\"12\"/><rFont val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/rPr><t xml:space=\"preserve\">一<\/t><\/r><r><rPr><sz val=\"12\"/><rFont val=\"新細明體\"/><family val=\"1\"/><charset val=\"136\"/><\/rPr><t xml:space=\"preserve\">、<\/t><\/r><r><rPr><sz val=\"12\"/><rFont val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/rPr><t xml:space=\"preserve\">依105年4月1日貿展字第1050002809號函規定，本會因業務需要報支計程車資，應敘明符合之條件。<\/t><\/r>"}}, {"h": 19.5, "s": [35, 37, 38, 38, 38, 38, 38, 38, 38, 38, 38], "v": {"A": "<r><rPr><sz val=\"12\"/><rFont val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/rPr><t xml:space=\"preserve\">二<\/t><\/r><r><rPr><sz val=\"12\"/><rFont val=\"新細明體\"/><family val=\"1\"/><charset val=\"136\"/><\/rPr><t xml:space=\"preserve\">、<\/t><\/r><r><rPr><sz val=\"12\"/><rFont val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/rPr><t xml:space=\"preserve\">報支計程車資，請勾選符合以下何項報支條件：<\/t><\/r>"}}, {"h": 19.5, "s": [39, 37, 38, 38, 38, 38, 38, 38, 38, 38, 38], "v": {"A": "<r><rPr><sz val=\"12\"/><rFont val=\"Times New Roman\"/><family val=\"1\"/><\/rPr><t xml:space=\"preserve\">        <\/t><\/r><r><rPr><sz val=\"12\"/><rFont val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/rPr><t xml:space=\"preserve\">(一)<\/t><\/r><r><rPr><sz val=\"7\"/><rFont val=\"Times New Roman\"/><family val=\"1\"/><\/rPr><t xml:space=\"preserve\">  <\/t><\/r><r><rPr><sz val=\"12\"/><rFont val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/rPr><t xml:space=\"preserve\">赴機關或相關單位參與會議，研商業務內容或繳交業務所需文件，確有時間急迫者。<\/t><\/r>"}}, {"h": 19.5, "s": [39, 37, 38, 38, 38, 38, 38, 38, 38, 38, 38], "v": {"A": "<r><rPr><sz val=\"12\"/><rFont val=\"Times New Roman\"/><family val=\"1\"/><\/rPr><t xml:space=\"preserve\">        <\/t><\/r><r><rPr><sz val=\"12\"/><rFont val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/rPr><t xml:space=\"preserve\">(二)<\/t><\/r><r><rPr><sz val=\"7\"/><rFont val=\"Times New Roman\"/><family val=\"1\"/><\/rPr><t xml:space=\"preserve\">  <\/t><\/r><r><rPr><sz val=\"12\"/><rFont val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/rPr><t xml:space=\"preserve\">辦理工作計畫之宣導及推廣活動，須攜帶電腦、文宣品及活動相關資料等大批物品或行李者。<\/t><\/r>"}}, {"h": 19.5, "s": [39, 37, 38, 38, 38, 38, 38, 38, 38, 38, 38], "v": {"A": "<r><rPr><sz val=\"12\"/><rFont val=\"Times New Roman\"/><family val=\"1\"/><\/rPr><t xml:space=\"preserve\">        <\/t><\/r><r><rPr><sz val=\"12\"/><rFont val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/rPr><t xml:space=\"preserve\">(三)<\/t><\/r><r><rPr><sz val=\"7\"/><rFont val=\"Times New Roman\"/><family val=\"1\"/><\/rPr><t xml:space=\"preserve\">  <\/t><\/r><r><rPr><sz val=\"12\"/><rFont val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/rPr><t xml:space=\"preserve\">辦理工作計畫之宣導及推廣活動，因籌備、開場及撤場結束時間，確無法搭乘大眾運輸交通工具者。<\/t><\/r>"}}, {"h": 19.5, "s": [39, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38], "v": {"A": "<r><rPr><sz val=\"12\"/><rFont val=\"Times New Roman\"/><family val=\"1\"/><\/rPr><t xml:space=\"preserve\">        <\/t><\/r><r><rPr><sz val=\"12\"/><rFont val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/rPr><t xml:space=\"preserve\">(四)<\/t><\/r><r><rPr><sz val=\"7\"/><rFont val=\"Times New Roman\"/><family val=\"1\"/><\/rPr><t xml:space=\"preserve\">  <\/t><\/r><r><rPr><sz val=\"12\"/><rFont val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/rPr><t xml:space=\"preserve\">其他確有需要搭乘計程車者。<\/t><\/r>"}}, {"h": 19.5, "s": [39, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38], "v": {}}], "x": {"date": 41, "why": 42, "name": 43, "title": 44, "mate": 45, "mates": 46, "kind": 47}, "cols": [4, 3.875, 8.875, 10.375, 20, 8.9, 8.9, 8.9, 25.5, 16, 9.875], "styles": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><numFmts count=\"1\"><numFmt numFmtId=\"164\" formatCode=\"General\"/><\/numFmts><fonts count=\"14\"><font><sz val=\"12\"/><name val=\"新細明體\"/><family val=\"1\"/><charset val=\"136\"/><\/font><font><sz val=\"10\"/><name val=\"Arial\"/><family val=\"0\"/><\/font><font><sz val=\"10\"/><name val=\"Arial\"/><family val=\"0\"/><\/font><font><sz val=\"10\"/><name val=\"Arial\"/><family val=\"0\"/><\/font><font><sz val=\"16\"/><name val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/font><font><sz val=\"14\"/><name val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/font><font><b val=\"true\"/><sz val=\"13\"/><name val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/font><font><b val=\"true\"/><sz val=\"12\"/><name val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/font><font><b val=\"true\"/><sz val=\"10\"/><name val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/font><font><sz val=\"10\"/><name val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/font><font><sz val=\"12\"/><name val=\"標楷體\"/><family val=\"4\"/><charset val=\"136\"/><\/font><font><sz val=\"10\"/><name val=\"新細明體\"/><family val=\"1\"/><charset val=\"136\"/><\/font><font><sz val=\"12\"/><name val=\"Times New Roman\"/><family val=\"1\"/><\/font><font><sz val=\"7\"/><name val=\"Times New Roman\"/><family val=\"1\"/><\/font><\/fonts><fills count=\"2\"><fill><patternFill patternType=\"none\"/><\/fill><fill><patternFill patternType=\"gray125\"/><\/fill><\/fills><borders count=\"16\"><border diagonalUp=\"false\" diagonalDown=\"false\"><left/><right/><top/><bottom/><diagonal/><\/border><border diagonalUp=\"false\" diagonalDown=\"false\"><left/><right/><top/><bottom style=\"thin\"/><diagonal/><\/border><border diagonalUp=\"false\" diagonalDown=\"false\"><left style=\"thin\"/><right style=\"thin\"/><top style=\"thin\"/><bottom style=\"thin\"/><diagonal/><\/border><border diagonalUp=\"false\" diagonalDown=\"false\"><left style=\"thin\"/><right style=\"dashed\"/><top style=\"thin\"/><bottom/><diagonal/><\/border><border diagonalUp=\"false\" diagonalDown=\"false\"><left style=\"dashed\"/><right style=\"thin\"/><top style=\"thin\"/><bottom/><diagonal/><\/border><border diagonalUp=\"false\" diagonalDown=\"false\"><left style=\"thin\"/><right style=\"thin\"/><top style=\"thin\"/><bottom/><diagonal/><\/border><border diagonalUp=\"false\" diagonalDown=\"false\"><left style=\"thin\"/><right style=\"dashed\"/><top/><bottom/><diagonal/><\/border><border diagonalUp=\"false\" diagonalDown=\"false\"><left style=\"dashed\"/><right style=\"thin\"/><top/><bottom/><diagonal/><\/border><border diagonalUp=\"false\" diagonalDown=\"false\"><left style=\"thin\"/><right style=\"thin\"/><top/><bottom/><diagonal/><\/border><border diagonalUp=\"false\" diagonalDown=\"false\"><left style=\"thin\"/><right style=\"dashed\"/><top/><bottom style=\"dashed\"/><diagonal/><\/border><border diagonalUp=\"false\" diagonalDown=\"false\"><left style=\"dashed\"/><right style=\"thin\"/><top/><bottom style=\"dashed\"/><diagonal/><\/border><border diagonalUp=\"false\" diagonalDown=\"false\"><left/><right/><top style=\"thin\"/><bottom style=\"thin\"/><diagonal/><\/border><border diagonalUp=\"false\" diagonalDown=\"false\"><left style=\"thin\"/><right style=\"thin\"/><top/><bottom style=\"thin\"/><diagonal/><\/border><border diagonalUp=\"false\" diagonalDown=\"false\"><left/><right/><top style=\"thin\"/><bottom/><diagonal/><\/border><border diagonalUp=\"false\" diagonalDown=\"false\"><left style=\"thin\"/><right style=\"dashed\"/><top style=\"dashed\"/><bottom/><diagonal/><\/border><border diagonalUp=\"false\" diagonalDown=\"false\"><left/><right style=\"thin\"/><top/><bottom/><diagonal/><\/border><\/borders><cellStyleXfs count=\"20\"><xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"true\"><alignment horizontal=\"general\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"false\" applyProtection=\"false\"><\/xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"false\" applyProtection=\"false\"><\/xf><xf numFmtId=\"0\" fontId=\"2\" fillId=\"0\" borderId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"false\" applyProtection=\"false\"><\/xf><xf numFmtId=\"0\" fontId=\"2\" fillId=\"0\" borderId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"false\" applyProtection=\"false\"><\/xf><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"false\" applyProtection=\"false\"><\/xf><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"false\" applyProtection=\"false\"><\/xf><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"false\" applyProtection=\"false\"><\/xf><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"false\" applyProtection=\"false\"><\/xf><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"false\" applyProtection=\"false\"><\/xf><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"false\" applyProtection=\"false\"><\/xf><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"false\" applyProtection=\"false\"><\/xf><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"false\" applyProtection=\"false\"><\/xf><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"false\" applyProtection=\"false\"><\/xf><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"false\" applyProtection=\"false\"><\/xf><xf numFmtId=\"43\" fontId=\"1\" fillId=\"0\" borderId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"false\" applyProtection=\"false\"><\/xf><xf numFmtId=\"41\" fontId=\"1\" fillId=\"0\" borderId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"false\" applyProtection=\"false\"><\/xf><xf numFmtId=\"44\" fontId=\"1\" fillId=\"0\" borderId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"false\" applyProtection=\"false\"><\/xf><xf numFmtId=\"42\" fontId=\"1\" fillId=\"0\" borderId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"false\" applyProtection=\"false\"><\/xf><xf numFmtId=\"9\" fontId=\"1\" fillId=\"0\" borderId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"false\" applyProtection=\"false\"><\/xf><\/cellStyleXfs><cellXfs count=\"48\"><xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"false\" applyBorder=\"false\" applyAlignment=\"false\" applyProtection=\"false\"><alignment horizontal=\"general\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"false\" applyBorder=\"true\" applyAlignment=\"false\" applyProtection=\"false\"><alignment horizontal=\"general\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"4\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"5\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"general\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"5\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"left\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"5\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"general\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"6\" fillId=\"0\" borderId=\"2\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"7\" fillId=\"0\" borderId=\"2\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"8\" fillId=\"0\" borderId=\"2\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"true\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"2\" xfId=\"0\" applyFont=\"false\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"6\" fillId=\"0\" borderId=\"3\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"7\" fillId=\"0\" borderId=\"4\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"9\" fillId=\"0\" borderId=\"5\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"left\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"10\" fillId=\"0\" borderId=\"5\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"11\" fillId=\"0\" borderId=\"2\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"true\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"6\" fillId=\"0\" borderId=\"6\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"7\" fillId=\"0\" borderId=\"7\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"9\" fillId=\"0\" borderId=\"8\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"left\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"6\" fillId=\"0\" borderId=\"9\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"7\" fillId=\"0\" borderId=\"10\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"9\" fillId=\"0\" borderId=\"8\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"left\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyFont=\"false\" applyBorder=\"true\" applyAlignment=\"false\" applyProtection=\"false\"><alignment horizontal=\"general\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"7\" fillId=\"0\" borderId=\"8\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"11\" xfId=\"0\" applyFont=\"false\" applyBorder=\"true\" applyAlignment=\"false\" applyProtection=\"false\"><alignment horizontal=\"general\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"7\" fillId=\"0\" borderId=\"12\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"9\" fillId=\"0\" borderId=\"12\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"left\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"9\" fillId=\"0\" borderId=\"12\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"left\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"13\" xfId=\"0\" applyFont=\"false\" applyBorder=\"true\" applyAlignment=\"false\" applyProtection=\"false\"><alignment horizontal=\"general\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"9\" fillId=\"0\" borderId=\"14\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"left\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"9\" fillId=\"0\" borderId=\"15\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"left\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"5\" fillId=\"0\" borderId=\"2\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"5\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"false\" applyProtection=\"false\"><alignment horizontal=\"general\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"false\" applyProtection=\"false\"><alignment horizontal=\"general\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"10\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"left\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"10\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"left\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"5\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"left\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"10\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"5\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"12\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"true\" applyBorder=\"false\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"general\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"false\" applyBorder=\"false\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"5\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"right\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"10\" fillId=\"0\" borderId=\"5\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"true\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"7\" fillId=\"0\" borderId=\"7\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"true\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"6\" fillId=\"0\" borderId=\"6\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"true\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"7\" fillId=\"0\" borderId=\"8\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"true\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"7\" fillId=\"0\" borderId=\"8\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"center\" vertical=\"center\" textRotation=\"0\" wrapText=\"true\" indent=\"0\" shrinkToFit=\"false\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><xf numFmtId=\"164\" fontId=\"9\" fillId=\"0\" borderId=\"12\" xfId=\"0\" applyFont=\"true\" applyBorder=\"true\" applyAlignment=\"true\" applyProtection=\"false\"><alignment horizontal=\"left\" vertical=\"center\" textRotation=\"0\" wrapText=\"false\" indent=\"0\" shrinkToFit=\"true\"/><protection locked=\"true\" hidden=\"false\"/><\/xf><\/cellXfs><cellStyles count=\"6\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\"/><cellStyle name=\"Comma\" xfId=\"15\" builtinId=\"3\"/><cellStyle name=\"Comma [0]\" xfId=\"16\" builtinId=\"6\"/><cellStyle name=\"Currency\" xfId=\"17\" builtinId=\"4\"/><cellStyle name=\"Currency [0]\" xfId=\"18\" builtinId=\"7\"/><cellStyle name=\"Percent\" xfId=\"19\" builtinId=\"5\"/><\/cellStyles><\/styleSheet>"};
+const PLACES={'世貿一館':'世貿一館','南港二館':'南港展覽館二館','南港一館':'南港展覽館一館'}; // 選單顯示 : Excel 寫法
+const KINDS=['開會','拜訪廠商,蒐集商情','採訪報導,督印','辦理研討會(含主講,合辦,協辦)','加班','受訓','國慶酒會等公關活動']; // 第八項「其他」可自己打字
+const OTHER='開幕典禮彩排';
+const MAX=6,$=s=>document.querySelector(s),box=$('#plans');
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const roc=v=>{const[y,m,d]=v.split('-').map(Number);return `${y-1911} 年 ${m} 月 ${d} 日`};
+// 可打 12/29、1229、12-29、12月29日、2026/12/29
+function parseDay(s){
+ s=s.normalize('NFKC').trim();let m;
+ if(m=/^(\d{1,2})(\d{2})$/.exec(s));else{const n=s.match(/\d+/g)||[];if(n.length<2||n.length>3)return null;m=[0,...n.slice(-2)]}
+ const mo=+m[1],d=+m[2];
+ return mo>=1&&mo<=12&&d>=1&&d<=new Date(2024,mo,0).getDate()?{mo,d}:null;
+}
+const dayTxt=x=>x.mo+'/'+x.d;
+const money=s=>{s=s.normalize('NFKC').replace(/[,\s]/g,'');return /^\d{1,6}$/.test(s)?+s:NaN};
+
+/* 共乘人：連著打的中文名字自動分開（以三個字為主，也認兩個字和複姓） */
+const SUR='王李張劉陳楊黃趙吳周徐孫馬朱胡郭何林高羅鄭梁謝宋唐許韓馮鄧曹彭曾蕭田董袁潘蔣蔡余杜葉程蘇魏呂丁任沈姚盧姜崔鍾譚陸汪范金石廖賈夏韋傅方白鄒孟熊秦邱江尹薛閻段雷侯龍史陶黎賀顧毛郝龔邵萬錢嚴覃武戴莫孔向湯溫康施洪游莊詹賴柯翁簡涂卓童巫古紀連馮凌柳阮尤倪歐辛管祝左涂藍駱池甘耿齊包官鄔饒樊裴章俞喻殷伍解花幸全車闕';
+const SUR2=['歐陽','司馬','上官','諸葛','司徒','皇甫','東方','張簡','范姜','端木','夏侯','公孫','尉遲','令狐','慕容'];
+function splitHan(s){
+ const n=s.length;if(n<4)return[s];
+ const best=[[0,[]]];
+ for(let i=1;i<=n;i++)for(const w of[3,2,4]){
+  const p=best[i-w];if(!p)continue;
+  const x=s.slice(i-w,i),two=SUR2.includes(x.slice(0,2));
+  const c=p[0]+(w===3?0:w===2?1:two?0:3)+(SUR.includes(x[0])||two?0:2);
+  if(!best[i]||c<best[i][0])best[i]=[c,[...p[1],x]];
+ }
+ return best[n][1];
+}
+const names=t=>t.normalize('NFC').replace(/(\p{Script=Han})\s+(?=\p{Script=Han})/gu,'$1、').split(/[、,，;；\/／\n]+/).map(x=>x.trim()).filter(Boolean).flatMap(x=>/^\p{Script=Han}+$/u.test(x)?splitHan(x):[x]);
+
+function toCn(n){
+ if(!n)return'零';
+ const D='零壹貳參肆伍陸柒捌玖',U=['','拾','佰','仟'],G=['','萬','億'];
+ let out='',zero=false;const s=String(n);
+ for(let i=0;i<s.length;i++){
+  const p=s.length-1-i,d=+s[i];
+  if(d){if(zero)out+='零';zero=false;out+=D[d]+U[p%4]}else zero=true;
+  if(p%4===0&&p&&+s.slice(Math.max(0,i-3),i+1))out+=G[p/4];
+ }
+ return out;
+}
+
+/* ---- 畫面 ---- */
+let store={},seq=0;try{store=JSON.parse(localStorage.getItem('taxi_form')||'{}')}catch(e){}
+const get=(el,k)=>el.querySelector(`[data-k=${k}]`),val=(el,k)=>get(el,k).value.trim();
+const rides=el=>[...el.querySelectorAll('.trips>.ride')];
+const nowDay=()=>{const d=new Date();return{mo:d.getMonth()+1,d:d.getDate()}};
+
+function combo(inp,pick){ // 可打字，也可從選單挑
+ const ul=inp.nextElementSibling,names=Object.keys(PLACES);let on=-1;
+ ul.innerHTML=names.map(p=>`<li>${p}</li>`).join('')+'<li class="tip">其他地點直接打字</li>';
+ const li=[...ul.children].slice(0,-1);
+ const open=v=>{ul.hidden=!v;inp.setAttribute('aria-expanded',v);on=-1;li.forEach(x=>x.classList.remove('on'));if(v)ul.scrollIntoView({block:'nearest'})};
+ const choose=i=>{pick(names[i]);open(false)};
+ inp.addEventListener('focus',()=>{inp.select();open(true)});
+ inp.addEventListener('click',()=>open(true));
+ inp.addEventListener('blur',()=>open(false));
+ inp.addEventListener('input',()=>open(!inp.value));
+ inp.addEventListener('keydown',e=>{
+  if(e.key==='Escape')open(false);
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(ul.hidden)open(true);on=(on+(e.key==='ArrowDown'?1:on<0?0:-1)+li.length)%li.length;li.forEach((x,i)=>x.classList.toggle('on',i===on))}
+  else if(e.key==='Enter'&&!e.isComposing&&on>=0){e.preventDefault();choose(on)}
+ });
+ ul.onmousedown=e=>{e.preventDefault();const i=li.indexOf(e.target);if(i>=0){choose(i);inp.blur()}};
+}
+function addRide(pl,v){
+ const el=$('#t').content.firstElementChild.cloneNode(true),a=get(el,'a'),b=get(el,'b'),d=get(el,'date'),cal=el.querySelector('[type=date]');
+ a.value=v.a;b.value=v.b;d.value=dayTxt(v.day);
+ const pickFor=(x,y)=>p=>{if(y.value.trim()===p)y.value=x.value.trim()===p?'':x.value;x.value=p;touched(x)};
+ combo(a,pickFor(a,b));combo(b,pickFor(b,a));
+ el.querySelector('.swap').onclick=()=>{[a.value,b.value]=[b.value,a.value];touched(a)};
+ el.querySelector('.del').onclick=()=>{el.remove();say('');refresh()};
+ d.addEventListener('focus',()=>d.select());
+ d.addEventListener('blur',()=>{const x=parseDay(d.value);if(x)d.value=dayTxt(x)});
+ cal.onclick=()=>{const x=parseDay(d.value);if(x)cal.value=new Date().getFullYear()+'-'+pad(x.mo)+'-'+pad(x.d);try{cal.showPicker()}catch(e){}};
+ cal.addEventListener('input',e=>{e.stopPropagation();if(!cal.value)return;const[,mo,dd]=cal.value.split('-').map(Number);d.value=dayTxt({mo,d:dd});touched(d)});
+ pl.querySelector('.trips').append(el);refresh();return el;
+}
+function addPlan(v){
+ const el=$('#p').content.firstElementChild.cloneNode(true),ks=el.querySelector('.kinds');
+ el.querySelectorAll('label').forEach(l=>{const n=l.nextElementSibling;n.id='f'+(++seq);l.htmlFor=n.id});
+ ks.innerHTML=KINDS.map(k=>`<label><input type="radio" name="k${seq}" value="${k}"><span>${k}</span></label>`).join('')+`<div class="oth"><label><input type="radio" name="k${seq}" data-k="oth" checked><span>其他</span></label><input data-k="othTxt" maxlength="20" aria-label="其他，請說明" value="${OTHER}"></div>`;
+ for(const ev of['input','click'])get(el,'othTxt').addEventListener(ev,()=>{get(el,'oth').checked=true;refresh()});
+ get(el,'code').value=v.code;get(el,'mate').value=v.mate||'';
+ get(el,'mate').addEventListener('change',e=>{e.target.value=names(e.target.value).join('、');refresh()});
+ if(v.rides){get(el,'why').value=v.why;get(el,'othTxt').value=v.othTxt;const k=[...ks.querySelectorAll('[type=radio]')][v.kind];if(k)k.checked=true}
+ el.querySelector('.more').onclick=()=>{
+  const r=rides(el).at(-1);
+  get(addRide(el,{day:parseDay(get(r,'date').value)||nowDay(),a:val(r,'b'),b:val(r,'a')}),'amt').focus();
+ };
+ el.querySelector('.new').onclick=()=>{
+  const r=rides(el).at(-1),n=addPlan({code:'',mate:val(el,'mate'),day:parseDay(get(r,'date').value)||nowDay()});
+  n.scrollIntoView({block:'start',behavior:'smooth'});get(n,'why').focus({preventScroll:true});
+ };
+ el.querySelector('.rm').onclick=()=>{el.remove();say('');refresh()};
+ box.append(el);
+ if(v.rides)v.rides.forEach(r=>{const x=addRide(el,{day:nowDay(),a:r.a,b:r.b});get(x,'date').value=r.date;get(x,'amt').value=r.amt});
+ else addRide(el,{day:v.day,a:'世貿一館',b:'南港二館'});
+ return el;
+}
+/* 填寫紀錄：只存在這台電腦的這個瀏覽器，不上傳 */
+let loading=true,undo=null;
+const snap=()=>({v:3,name:$('#name').value,title:$('#title').value,fund:$('#fund').value,filed:$('#filed').value,savedOn:today(),
+ plans:[...box.children].map(el=>({why:get(el,'why').value,mate:get(el,'mate').value,code:get(el,'code').value,othTxt:get(el,'othTxt').value,
+  kind:[...el.querySelectorAll('.kinds [type=radio]')].findIndex(x=>x.checked),
+  rides:rides(el).map(r=>({date:get(r,'date').value,a:get(r,'a').value,b:get(r,'b').value,amt:get(r,'amt').value}))}))});
+const save=()=>{try{localStorage.setItem('taxi_form',JSON.stringify(snap()))}catch(e){}};
+function fill(x){
+ loading=true;box.innerHTML='';clear($('#f'));
+ $('#name').value=x.name||'';$('#title').value=x.title||'';$('#fund').value=x.fund||'本會';
+ $('#filed').value=x.savedOn===today()&&x.filed||today();$('#filed').previousElementSibling.textContent=roc($('#filed').value);
+ if(x.plans&&x.plans.length)x.plans.forEach(p=>addPlan(x.v<3&&p.code==='KSC1010'?{...p,code:''}:p));else addPlan({code:x.plans?'':x.code&&x.code!=='KSC1010'?x.code:'',day:nowDay()});
+ loading=false;refresh();
+}
+$('#wipe').onclick=()=>{
+ if(undo){fill(undo);say('已復原');return}
+ const old=snap();fill({});undo=old;$('#wipe').textContent='復原';say('已清光，按錯了可以按「復原」');
+};
+function refresh(){
+ const pls=[...box.children],all=pls.flatMap(rides),n=all.reduce((s,r)=>s+(money(get(r,'amt').value)||0),0),full=all.length>=MAX;
+ pls.forEach((el,i)=>{
+  el.querySelector('.ph').hidden=pls.length<2;el.querySelector('h2').textContent='工作計畫 '+(i+1);
+  const rs=rides(el);rs.forEach(r=>r.querySelector('.del').style.visibility=rs.length<2?'hidden':'');
+  el.querySelectorAll('.add').forEach(x=>{x.disabled=full;x.title=full?`一張最多 ${MAX} 趟`:''});
+ });
+ $('#num').textContent=n.toLocaleString('en-US');$('#num').className=n>999999?'long':'';$('#cn').textContent=`新台幣${toCn(n)}元整`;
+ if(!loading){undo=null;$('#wipe').textContent='清光';save()}
+}
+const say=(t,bad)=>{$('#msg').textContent=t;$('#msg').className=bad?'bad':''};
+const errs=[];
+function mark(inp,text){
+ inp.classList.add('bad');inp.setAttribute('aria-invalid','true');errs.push(inp);
+ const e=inp.closest('.cell').querySelector('.err');if(!e.textContent.includes(text))e.textContent+=(e.textContent?'、':'')+text;
+}
+function clear(c){c.querySelectorAll('.bad').forEach(x=>{if(x.id==='msg')return;x.classList.remove('bad');x.removeAttribute('aria-invalid')});c.querySelectorAll('.err').forEach(x=>x.textContent='')}
+function touched(inp){const c=inp.closest('.cell');if(c)clear(c);say('');refresh()}
+$('#f').addEventListener('input',e=>touched(e.target));
+$('#f').onsubmit=e=>{
+ e.preventDefault();clear($('#f'));errs.length=0;
+ const name=$('#name').value.trim(),title=$('#title').value.trim(),trips=[];
+ if(!name)mark($('#name'),'請填姓名');
+ for(const el of box.children){
+  const oth=get(el,'oth').checked,g={why:val(el,'why'),mate:val(el,'mate'),code:val(el,'code'),kinds:[...el.querySelectorAll('.kinds input[value]:checked')].filter(c=>c.dataset.k!=='oth').map(c=>c.value),other:oth?val(el,'othTxt'):''};
+  if(!g.why)mark(get(el,'why'),'請填事由');
+  if(!g.code)mark(get(el,'code'),'請填工作計畫編號');
+  if(oth&&!g.other)mark(get(el,'othTxt'),'請填「其他」的內容');
+  for(const r of rides(el)){
+   const day=parseDay(get(r,'date').value),a=val(r,'a'),b=val(r,'b'),amt=money(get(r,'amt').value);
+   if(!day)mark(get(r,'date'),'日期請打成 12/29 這樣');
+   if(!a)mark(get(r,'a'),'請填起點');
+   if(!b)mark(get(r,'b'),'請填終點');
+   if(a&&a===b)mark(get(r,'b'),'起點和終點一樣');
+   if(!(amt>0))mark(get(r,'amt'),'請填整數金額');
+   trips.push({...g,day,a,b,amt});
+  }
+ }
+ if(errs.length){say('還有欄位沒填好，請看紅字',1);errs[0].focus();return}
+ const data={name,title,fund:$('#fund').value,filed:$('#filed').value||today(),trips};
+ save();
+ const fn=`計程車報銷_${name.replace(/[\\/:*?"<>|]/g,'')}_${data.filed.replace(/-/g,'')}.xlsx`;
+ const u=URL.createObjectURL(makeXlsx(data)),a=document.createElement('a');
+ a.href=u;a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+ say('已下載：'+fn);
+};
+
+/* ---- 產生 Excel（照原表格的字型、框線、列高） ---- */
+const esc=s=>String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const T=s=>`<t xml:space="preserve">${esc(s)}</t>`;
+function makeSheet(d){
+ const COL='ABCDEFGHIJK',n=d.trips.length,rows=[],merges=[];
+ const put=(tpl,vals={},styles={},h=0)=>{ // tpl：原表格列號
+  const r=rows.length+1,q=TPL.rows[tpl-1];
+  rows.push(`<row r="${r}" ht="${h||q.h}" customHeight="1">`+[...COL].map((c,i)=>{
+   const s=styles[c]??q.s[i],v=vals[c]!==undefined?vals[c]:null;
+   if(v===null||v==='')return`<c r="${c}${r}" s="${s}"/>`;
+   if(typeof v==='number')return`<c r="${c}${r}" s="${s}"><v>${v}</v></c>`;
+   return`<c r="${c}${r}" s="${s}" t="inlineStr"><is>${v}</is></c>`;
+  }).join('')+'</row>');return r;
+ };
+ const same=(tpl)=>put(tpl,TPL.rows[tpl-1].v);
+ const m=(a,b)=>merges.push(a+':'+b);
+ same(1);same(2);m('A1','K1');m('A2','K2');
+ put(3,{A:T(['基金','本會','專案'].map(x=>(x===d.fund?'■':'□')+x).join('   ')),G:T(roc(d.filed))},Object.fromEntries([...'GHIJK'].map(c=>[c,TPL.x.date])));
+ m('A3','F3');m('G3','K3');same(4);m('F4','I4');
+ const blockMerge=(r,many)=>{for(const c of'ABJK')m(c+r,c+(r+5));m('F'+r,'I'+(r+1));for(let i=2;i<6;i++)m('F'+(r+i),'I'+(r+i));m('C'+(r+3),'D'+(r+3));if(many)m('C'+(r+4),'D'+(r+5));else for(let i=4;i<6;i++)m('C'+(r+i),'D'+(r+i))};
+ for(const t of d.trips){
+  const{mo,d:da}=t.day,k=i=>(t.kinds.includes(KINDS[i])?'■':'□')+KINDS[i],W=TPL.x.why,who=names(t.mate),many=who.length>1,mh=many?Math.max(16.5,who.length*17/2):0,ms=many?TPL.x.mates:TPL.x.mate;
+  const r=put(5,{A:mo,B:da,E:T('□ (一)'),F:T(t.why),J:T((PLACES[t.a]||t.a)+'\n至\n'+(PLACES[t.b]||t.b)),K:t.amt},{F:W,G:W,H:W,I:W});
+  put(6,{C:T(d.title),D:T(d.name),E:T('■ (二)')},{C:TPL.x.title,D:TPL.x.name,F:W,G:W,H:W,I:W});
+  put(7,{E:T('□ (三)'),F:T(`係執行工作計畫編號:  ${t.code||'__________'} 之業務`)});
+  put(8,{C:T('共乘人：'),E:T('□ (四,請說明)：'),F:T(`屬於 ${k(0)} ${k(1)} ${k(2)}`)});
+  put(9,{C:T(who.join('\n')),E:T('   _____________'),F:T(`     ${k(3)}  ${k(4)}`)},{C:ms,D:ms},mh);
+  put(10,{E:T('   _____________'),F:T(`     ${k(5)} ${k(6)} ${t.other?'■其他：'+t.other:'□其他：________'}`)},Object.fromEntries([...'FGHI'].map(c=>[c,TPL.x.kind])),mh);
+  blockMerge(r,many);
+ }
+ if(n<2){const r=rows.length+1;for(let i=11;i<=16;i++)put(i);blockMerge(r)}
+ const s=rows.length+1,sum=d.trips.reduce((a,t)=>a+t.amt,0);
+ put(17,{A:T(`合    計 ：新台幣 　 ${[...toCn(sum)].join('  ')}  元整`)});put(18);put(19);m('A'+s,'K'+(s+2));
+ for(let i=20;i<=32;i++){const r=same(i);if([20,21,23,24].includes(i))m('A'+r,'K'+r)}
+ const last=rows.length;
+ return{last,xml:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:K${last}"/><sheetViews><sheetView tabSelected="1" workbookViewId="0"/></sheetViews><sheetFormatPr defaultColWidth="8.9" defaultRowHeight="16.5"/><cols>${TPL.cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.join('')}</sheetData><mergeCells count="${merges.length}">${merges.map(x=>`<mergeCell ref="${x}"/>`).join('')}</mergeCells><pageMargins left="0.4722" right="0.1576" top="0.3542" bottom="0.984" header="0.5118" footer="0.5118"/><pageSetup paperSize="9" fitToWidth="1" fitToHeight="1" orientation="portrait"/></worksheet>`};
+}
+function makeXlsx(d){
+ const s=makeSheet(d),H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',P='http://schemas.openxmlformats.org/package/2006/',O='http://schemas.openxmlformats.org/officeDocument/2006/relationships',C='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+ return zip({
+ '[Content_Types].xml':H+`<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${C}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${C}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${C}styles+xml"/></Types>`,
+ '_rels/.rels':H+`<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${O}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+ 'xl/workbook.xml':H+`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${O}"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm.Print_Area" localSheetId="0">Sheet1!$A$1:$K$${s.last}</definedName></definedNames></workbook>`,
+ 'xl/_rels/workbook.xml.rels':H+`<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${O}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${O}/styles" Target="styles.xml"/></Relationships>`,
+ 'xl/styles.xml':TPL.styles,'xl/worksheets/sheet1.xml':s.xml});
+}
+function zip(files){
+ const enc=new TextEncoder(),tab=[...Array(256)].map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+ const crc=b=>{let c=~0;for(const x of b)c=tab[(c^x)&255]^(c>>>8);return~c>>>0};
+ const le=(...a)=>{const o=[];for(const[v,n]of a)for(let i=0;i<n;i++)o.push(v>>>(8*i)&255);return new Uint8Array(o)};
+ const parts=[],dir=[];let off=0,num=0;
+ for(const[name,txt]of Object.entries(files)){
+  const nb=enc.encode(name),b=enc.encode(txt),meta=[[20,2],[0x800,2],[0,2],[0,2],[0x5c21,2],[crc(b),4],[b.length,4],[b.length,4],[nb.length,2],[0,2]];
+  const h=le([0x04034b50,4],...meta);parts.push(h,nb,b);
+  dir.push(le([0x02014b50,4],[20,2],...meta,[0,2],[0,2],[0,2],[0,4],[off,4]),nb);
+  off+=h.length+nb.length+b.length;num++;
+ }
+ const size=dir.reduce((s,x)=>s+x.length,0);
+ return new Blob([...parts,...dir,le([0x06054b50,4],[0,2],[0,2],[num,2],[num,2],[size,4],[off,4],[0,2])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+
+/* ---- 開始 ---- */
+{const F=$('#filed'),show=()=>{if(!F.value)F.value=today();F.previousElementSibling.textContent=roc(F.value);refresh()};F.addEventListener('change',show);F.addEventListener('input',()=>{if(F.value)show()});F.onclick=()=>{try{F.showPicker()}catch(e){}}}
+try{fill(store||{})}catch(e){fill({})}
+</script>
+</body>
+</html>
