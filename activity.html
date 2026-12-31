@@ -27,7 +27,7 @@ h1{font-size:17px;font-weight:600;color:#1a365d;margin-bottom:.75rem;display:fle
 @keyframes pubblink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(22,163,74,.55)}50%{opacity:.55;box-shadow:0 0 0 6px rgba(22,163,74,0)}}
 .pubbox .pub-edit{cursor:pointer;opacity:.6;font-size:12px}.pubbox .pub-edit:hover{opacity:1}
 .sv{font-size:20px;font-weight:500;color:#111;}.sl{font-size:11px;color:#9CA3AF;}
-.btns{display:flex;gap:8px;flex-wrap:wrap;}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
 .btn{font-size:12px;padding:7px 13px;border-radius:8px;border:0.5px solid #E5E7EB;background:#fff;color:#6B7280;cursor:pointer;white-space:nowrap;transition:all .2s;}
 .btn:hover{background:#F9FAFB;}
 .btn-primary{background:#185FA5;color:#fff;border-color:#185FA5;}
@@ -646,6 +646,7 @@ body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上�
 .up-box b{font-size:18px;color:#0F6E46;}
 .up-box span{font-size:13.5px;color:#374151;line-height:1.8;}
 .up-box a{font-size:13px;color:#0F6E46;}
+.btn-stack{display:inline-flex;flex-direction:column;gap:6px;align-items:stretch;vertical-align:middle}.btn-stack .btn{margin:0;text-align:center;justify-content:center}.gone{display:none!important}
 </style>
 </head>
 <body>
@@ -888,7 +889,7 @@ body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上�
 <div class="modal-bg" id="login-modal-bg" onclick="if(event.target===this)this.classList.remove('show')">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V85</span></div>
+    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V86</span></div>
     <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0;">
       <input type="password" id="login-pw" placeholder="請輸入管理密碼" style="font-size:14px;padding:10px;border-radius:8px;border:1px solid #D1D5DB;outline:none;width:100%;" onkeydown="if(event.key==='Enter')doLogin()">
       <div id="login-err" style="font-size:12px;color:#B91C1C;min-height:16px;"></div>
@@ -1027,7 +1028,7 @@ body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上�
   <div id="header-sub" style="font-size:11px;color:rgba(255,255,255,0.6);margin-top:2px;">請登入並選擇活動</div>
 
 <div id="landing-page" style="min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px 20px;text-align:center;">
-  <div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;color:#6B7280;font-weight:700;">TAITRA<span class="ver-tag" style="cursor:default;letter-spacing:0;">V85</span></div>
+  <div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;color:#6B7280;font-weight:700;">TAITRA<span class="ver-tag" style="cursor:default;letter-spacing:0;">V86</span></div>
   <div style="font-size:28px;font-weight:800;color:#111;">活動座位管理系統</div>
   <button onclick="handleAuth()" style="margin-top:8px;width:100%;max-width:320px;padding:17px;background:#1B4F8A;color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(27,79,138,0.25);">登入</button>
   <div style="font-size:11.5px;color:#9CA3AF;">密碼由系統管理員提供</div>
@@ -1052,14 +1053,18 @@ body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上�
   </div>
   <div class="btns">
     <button class="btn" onclick="showEventSelect()" id="btn-switch-event" style="border-color:#7C3AED;color:#7C3AED;background:#F0EAF9;display:none;">🔄 切換/建立活動</button>
-    <button class="btn" id="btn-login" onclick="handleAuth()" style="border-color:#FCA5A5;color:#B91C1C;background:#FEF2F2;">🔒 登入</button>
-    <button class="btn admin-only" id="btn-plan" title="名單或排好的座位表都可以，系統自己判斷" style="display:none;background:#0F6E46;border-color:#0F6E46;color:#fff;font-weight:700;" onclick="plOpenFile()">📋 上傳 Excel 排位</button>
     <button class="btn btn-setting admin-only" id="btn-setting" style="display:none;" onclick="openLayoutModal()">⚙️ 架構設定</button>
+    <div class="btn-stack">
+    <button class="btn admin-only" id="btn-plan" title="名單或排好的座位表都可以，系統自己判斷" style="display:none;background:#0F6E46;border-color:#0F6E46;color:#fff;font-weight:700;" onclick="plOpenFile()">📋 上傳 Excel 排位</button>
     <button class="btn btn-ex" id="exbtn" onclick="doExport()">⬇ 匯出 XLSX</button>
+    </div>
     <button class="btn" id="dcbtn" onclick="openDetailChart()" style="border-color:#1D3A6E;color:#1D3A6E;background:#EAF0FA;display:none;">🪑 圓桌細節圖</button>
+    <button class="btn btn-rst admin-only" style="display:none;" onclick="doReset()">⚠️ 徹底重置</button>
+    <span class="gone">
+    <button class="btn" id="btn-login" onclick="handleAuth()" style="border-color:#FCA5A5;color:#B91C1C;background:#FEF2F2;">🔒 登入</button>
     <button class="btn" id="btn-lookup" onclick="openLookup()"
       style="border-color:#1A6B4A;color:#1A6B4A;background:#E8F5EE;display:none;">🔍 手機查詢</button>
-    <button class="btn btn-rst admin-only" style="display:none;" onclick="doReset()">⚠️ 徹底重置</button>
+    </span>
   </div>
 </div>
 <div class="pbar"><div class="pfill" id="pf" style="width:0%"></div></div>
