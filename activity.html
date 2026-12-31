@@ -888,7 +888,7 @@ body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上�
 <div class="modal-bg" id="login-modal-bg" onclick="if(event.target===this)this.classList.remove('show')">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V84</span></div>
+    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V85</span></div>
     <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0;">
       <input type="password" id="login-pw" placeholder="請輸入管理密碼" style="font-size:14px;padding:10px;border-radius:8px;border:1px solid #D1D5DB;outline:none;width:100%;" onkeydown="if(event.key==='Enter')doLogin()">
       <div id="login-err" style="font-size:12px;color:#B91C1C;min-height:16px;"></div>
@@ -1027,7 +1027,7 @@ body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上�
   <div id="header-sub" style="font-size:11px;color:rgba(255,255,255,0.6);margin-top:2px;">請登入並選擇活動</div>
 
 <div id="landing-page" style="min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px 20px;text-align:center;">
-  <div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;color:#6B7280;font-weight:700;">TAITRA<span class="ver-tag" style="cursor:default;letter-spacing:0;">V84</span></div>
+  <div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;color:#6B7280;font-weight:700;">TAITRA<span class="ver-tag" style="cursor:default;letter-spacing:0;">V85</span></div>
   <div style="font-size:28px;font-weight:800;color:#111;">活動座位管理系統</div>
   <button onclick="handleAuth()" style="margin-top:8px;width:100%;max-width:320px;padding:17px;background:#1B4F8A;color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(27,79,138,0.25);">登入</button>
   <div style="font-size:11.5px;color:#9CA3AF;">密碼由系統管理員提供</div>
@@ -1568,9 +1568,7 @@ window.handleAuth = function() {
     isAdmin = false; sessionStorage.removeItem('taitra_auth'); signOut(mainAuth).catch(()=>{});
     updateAuthUI();
     toast('已登出', 'tin');
-  } else if (authed()) {   // 這台登入過，不用再打密碼
-    enterAdmin();
-  } else {
+  } else {   // V85：按「登入」一律跳出打密碼的畫面；登入過的電腦可改用連點版號 5 下
     document.getElementById('login-modal-bg').classList.add('show');
     setTimeout(()=>document.getElementById('login-pw').focus(), 100);
   }
@@ -1957,8 +1955,12 @@ window.confirmEventSelect = async function() {
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
+  /* V85：瀏覽器設定「繼續上次開啟的分頁」時，關掉再開也要停在登入畫面；只有重新整理（1 分鐘內）才直接回到剛剛的活動 */
+  const fresh = Date.now() - (+sessionStorage.getItem('taitra_seen') || 0) < 60000;
+  const seen = () => { try{ sessionStorage.setItem('taitra_seen', Date.now()); }catch(e){} };
+  seen(); setInterval(seen, 10000); window.addEventListener('pagehide', seen);
   try{ await mainAuth.authStateReady(); }catch(e){}
-  if (sessionStorage.getItem('taitra_auth') === '1' && (authed() || await dbOpen())) {
+  if (fresh && sessionStorage.getItem('taitra_auth') === '1' && (authed() || await dbOpen())) {
     isAdmin = true;
     updateAuthUI();
     const savedId = sessionStorage.getItem('taitra_event_id');
