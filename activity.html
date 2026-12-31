@@ -888,7 +888,7 @@ body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上�
 <div class="modal-bg" id="login-modal-bg" onclick="if(event.target===this)this.classList.remove('show')">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V82</span></div>
+    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V84</span></div>
     <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0;">
       <input type="password" id="login-pw" placeholder="請輸入管理密碼" style="font-size:14px;padding:10px;border-radius:8px;border:1px solid #D1D5DB;outline:none;width:100%;" onkeydown="if(event.key==='Enter')doLogin()">
       <div id="login-err" style="font-size:12px;color:#B91C1C;min-height:16px;"></div>
@@ -1027,7 +1027,7 @@ body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上�
   <div id="header-sub" style="font-size:11px;color:rgba(255,255,255,0.6);margin-top:2px;">請登入並選擇活動</div>
 
 <div id="landing-page" style="min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px 20px;text-align:center;">
-  <div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;color:#6B7280;font-weight:700;">TAITRA<span class="ver-tag" style="cursor:default;letter-spacing:0;">V82</span></div>
+  <div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;color:#6B7280;font-weight:700;">TAITRA<span class="ver-tag" style="cursor:default;letter-spacing:0;">V84</span></div>
   <div style="font-size:28px;font-weight:800;color:#111;">活動座位管理系統</div>
   <button onclick="handleAuth()" style="margin-top:8px;width:100%;max-width:320px;padding:17px;background:#1B4F8A;color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(27,79,138,0.25);">登入</button>
   <div style="font-size:11.5px;color:#9CA3AF;">密碼由系統管理員提供</div>
@@ -1059,7 +1059,6 @@ body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上�
     <button class="btn" id="dcbtn" onclick="openDetailChart()" style="border-color:#1D3A6E;color:#1D3A6E;background:#EAF0FA;display:none;">🪑 圓桌細節圖</button>
     <button class="btn" id="btn-lookup" onclick="openLookup()"
       style="border-color:#1A6B4A;color:#1A6B4A;background:#E8F5EE;display:none;">🔍 手機查詢</button>
-    <button class="btn admin-only" id="btn-manage" onclick="openManage()" title="編輯照片、聯絡方式、報到號碼。只給後台用，不要把那頁的網址給別人" style="display:none;">👤 照片／號碼管理</button>
     <button class="btn btn-rst admin-only" style="display:none;" onclick="doReset()">⚠️ 徹底重置</button>
   </div>
 </div>
@@ -1415,7 +1414,7 @@ window.pubBtnClick = async function(ev){
     await set(ref(pdb, PROJECT_ID+'/public2026'), r.out); pubRemember(r.out);
     const prev = pubCurrent && pubCurrent.event;
     await set(ref(pdb, '_pub/current'), { event: PROJECT_ID, name, at: r.out.made });
-    if (prev && prev !== PROJECT_ID) await set(ref(pdb, prev+'/public2026'), null).catch(()=>{});   // V81：上一場的對外複本收掉，不留在外面
+    if (prev && prev !== PROJECT_ID) { await set(ref(pdb, prev+'/public2026'), null).catch(()=>{}); set(ref(pdb, '_edit/info/'+prev), null).catch(()=>{}); }   // V81：上一場的對外複本收掉，不留在外面
     toast('✅ 查詢網址現在顯示這場', 'tok');
   }catch(e){ alert('公開失敗：'+(e.code||e.message)); }
   finally{ b.disabled = false; paintPubBtn(); }
@@ -1430,7 +1429,8 @@ function pubMenu(){
     x.style.cssText = `border:none;background:transparent;text-align:left;padding:8px 10px;border-radius:7px;cursor:pointer;color:${color};font-weight:600`;
     x.onmouseenter = () => x.style.background = '#F3F4F6'; x.onmouseleave = () => x.style.background = 'transparent';
     x.onclick = () => { m.remove(); fn(); }; m.appendChild(x); };
-  item('🔄 重新同步（含照片）', '#065F46', pubResync);
+  item('🔄 重新同步（平常不用按）', '#065F46', pubResync);
+  item('👤 報到號碼／進階管理', '#374151', () => openManage());
   item('⛔ 取消公開', '#B91C1C', pubCancel);
   document.body.appendChild(m);
   setTimeout(() => document.addEventListener('click', function off(e){ if(!m.contains(e.target) && e.target!==b){ m.remove(); document.removeEventListener('click', off); } }), 0);
@@ -1468,16 +1468,73 @@ function pubLiveSync(){
     let first = true;
     pubLiveUnsubs.push(onValue(ref(db, want+'/'+k), s => {
       raw[k] = s.val() ?? null;
-      if (first){ first = false; if (++ready === PUB_NODES.length) pubRaw = raw; return; }   // 剛接上時的那一次不算變動
+      if (first){ first = false; if (++ready === PUB_NODES.length){ pubRaw = raw; edStart(); try{ if (localStorage.getItem('seatPubCred')) ckLogin().then(async ok => { if (ok && pubLiveFor === want) edInfo(pubDerive(raw, await pubPhotoSrc(false))); }); }catch(e){} } return; }   // 剛接上時的那一次不算變動
       pubRaw = raw; clearTimeout(pubTimer); pubTimer = setTimeout(pubFlush, 1500);
     }));
   });
+  pubLiveUnsubs.push(onValue(ref(db, 'vip_contacts_rev2026'), s => { const v = s.val(); if (v) pubPhotoChanged(want, v); }, () => {}));
+}
+/* V83：照片管理頁一存檔就送一個時間戳，後台收到才重抓本系統的照片並同步出去（不用再按重新同步） */
+const PHOTO_REV = 'pubPhotoRev';
+/* V84：查詢頁打密碼編輯的東西，先放在報到小庫的 _edit/in，後台開著就收進主資料庫。查詢頁不知道主資料庫在哪 */
+let edUnsub = null, edBusy = false, edInfoLast = '', edWarned = false;
+const edKey = n => pubWn(n).replace(/[.$#\[\]\/]/g, '');
+const edMatch = (seat, L) => { const h = pubWn(seat); return Object.keys(L).filter(k => k.length >= 2 && h.includes(k)).sort((a, b) => b.length - a.length)[0] || ''; };
+async function edStart(){
+  if (edUnsub || !isAdmin) return; try{ if (!localStorage.getItem('seatPubCred')) return; }catch(e){ return; }
+  if (!(await ckLogin()) || edUnsub) return;
+  edUnsub = onValue(ref(pdb, '_edit/in'), s => { if (s.val()) edTake(s.val()); }, () => { edUnsub = null; });
+}
+async function edTake(all){
+  if (edBusy) return; edBusy = true; let done = 0;
+  try{
+    const src = await pubPhotoSrc(false), r = await fetch(`${PUB_DBU}/vip_contacts2026.json`); if (!r.ok) throw Error('讀不到聯絡人');
+    const L = await r.json() || {};
+    for (const [id, e] of Object.entries(all).sort((a, b) => (a[1].at || 0) - (b[1].at || 0))){
+      if (e && e.seat && e.n){
+        /* 拿掉照片只影響這個座位的寫法，不會動到同名的別人；其他的沿用原本那筆 */
+        const mk = edMatch(e.seat, L), nk = edKey(e.n), k = e.rm ? edKey(e.seat) : nk.length > mk.length ? nk : mk; if (!k) continue;   // 「李二 夫人」不會蓋到「李二」
+        const o = L[k] || {}, rec = { ...o, name: e.rm ? (o.name || e.seat) : e.n, contact: e.c || '', phone: e.t || '', note: e.m || '', photo: e.rm ? null : (e.photo || o.photo || null), updated: Date.now() };
+        if (e.rm) rec.noWiki = true;
+        await set(ref(db, 'vip_contacts2026/' + k), rec); L[k] = rec; done++;
+      }
+      await set(ref(pdb, '_edit/in/' + id), null);
+    }
+    if (done){ pubSrc = { LOCAL: L, WIKI: src.WIKI }; delete pubLast.pic; delete pubLast.face; const rev = Date.now();
+      try{ if (pubLiveFor) localStorage.setItem(PHOTO_REV, pubLiveFor + '|' + rev); }catch(e){}
+      set(ref(db, 'vip_contacts_rev2026'), rev).catch(()=>{}); await pubFlush(); toast('📥 收到查詢頁改的 ' + done + ' 筆照片／聯絡方式', 'tok'); }
+  }catch(e){ console.warn('收編輯失敗', e); if (!edWarned){ edWarned = true; toast('查詢頁改的照片／電話還沒收進來，請確認已登入後台', 'ter'); } setTimeout(() => { if (pdb) get(ref(pdb, '_edit/in')).then(s => s.val() && edTake(s.val())).catch(()=>{}); }, 15000); }
+  finally{ edBusy = false; }
+}
+/* 電話、備註另外送到要登入才讀得到的地方 */
+async function edInfo(d){
+  try{
+    const L = (await pubPhotoSrc(false)).LOCAL, out = {}, add = (c, n) => { const k = n && edMatch(n, L), v = k && L[k]; if (v && (v.phone || v.contact || v.note || v.name)) out[c] = { n: pubWn(n).includes(pubWn(v.name || '')) && v.name !== n ? (v.name || '') : '', c: v.contact || '', t: v.phone || '', m: v.note || '' }; };
+    Object.entries(d.seat).forEach(([c, n]) => add(c, n)); d.stand.forEach(n => add(pubStandKey(n), n));
+    const j = pubLiveFor + JSON.stringify(out); if (j === edInfoLast) return;
+    await set(ref(pdb, '_edit/info/' + pubLiveFor), out); edInfoLast = j;
+  }catch(e){ console.warn('聯絡方式沒送出', e); }
+}
+async function pubPhotoChanged(pid, rev, n = 0){
+  const tag = pid + '|' + rev; try{ if (localStorage.getItem(PHOTO_REV) === tag || !localStorage.getItem('seatPubCred')) return; }catch(e){}
+  await new Promise(ok => setTimeout(ok, 1200)); if (pubLiveFor !== pid) return;
+  const retry = () => { if (n < 5) setTimeout(() => pubPhotoChanged(pid, rev, n + 1), 8000); };
+  if (!pubRaw) return retry();
+  try{
+    const r = await fetch(`${PUB_DBU}/vip_contacts2026.json`); if (!r.ok) throw 0;
+    const LOCAL = await r.json() || {}, src = await pubPhotoSrc(false);
+    pubSrc = { LOCAL, WIKI: src.WIKI };   // 抓失敗就沿用原本的照片，不會把外面的照片洗掉
+  }catch(e){ return retry(); }
+  await pubFlush();
+  if (!Object.keys(pubLast).length) return retry();
+  try{ localStorage.setItem(PHOTO_REV, tag); }catch(e){}
 }
 async function pubFlush(){
   const pid = pubLiveFor; if (!pid || !pubRaw) return;
   if (!(await ckLogin())) return;
   try{
     const d = pubDerive(pubRaw, await pubPhotoSrc(false));
+    edInfo(d);
     const upd = {};
     Object.entries(d).forEach(([k,v])=>{ const j=JSON.stringify(v); if (pubLast[k] !== j){ upd[k] = v; pubLast[k] = j; } });
     if (!Object.keys(upd).length) return;
@@ -1895,6 +1952,7 @@ window.confirmEventSelect = async function() {
   activeListeners.push(onValue(ref(db, PROJECT_ID+'/detail_chart2026'), snap => { dcSaved = snap.val() || {}; rebuildHeadRank(); if (masterLoaded) refreshAll(); }));
   activeListeners.push(onValue(ref(db, PROJECT_ID+'/head_rank2026'), snap => { headRankSaved = JSON.stringify(snap.val() || {}); }));
 
+  edStart();
   toast('✅ 成功進入活動資料庫', 'tok');
 }
 
