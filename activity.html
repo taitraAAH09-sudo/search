@@ -888,7 +888,7 @@ body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上�
 <div class="modal-bg" id="login-modal-bg" onclick="if(event.target===this)this.classList.remove('show')">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V79</span></div>
+    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V80</span></div>
     <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0;">
       <input type="password" id="login-pw" placeholder="請輸入管理密碼" style="font-size:14px;padding:10px;border-radius:8px;border:1px solid #D1D5DB;outline:none;width:100%;" onkeydown="if(event.key==='Enter')doLogin()">
       <div id="login-err" style="font-size:12px;color:#B91C1C;min-height:16px;"></div>
@@ -1027,7 +1027,7 @@ body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上�
   <div id="header-sub" style="font-size:11px;color:rgba(255,255,255,0.6);margin-top:2px;">請登入並選擇活動</div>
 
 <div id="landing-page" style="min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px 20px;text-align:center;">
-  <div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;color:#6B7280;font-weight:700;">TAITRA<span class="ver-tag" style="cursor:default;letter-spacing:0;">V79</span></div>
+  <div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;color:#6B7280;font-weight:700;">TAITRA<span class="ver-tag" style="cursor:default;letter-spacing:0;">V80</span></div>
   <div style="font-size:28px;font-weight:800;color:#111;">活動座位管理系統</div>
   <button onclick="handleAuth()" style="margin-top:8px;width:100%;max-width:320px;padding:17px;background:#1B4F8A;color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(27,79,138,0.25);">登入</button>
   <div style="font-size:11.5px;color:#9CA3AF;">密碼由系統管理員提供</div>
@@ -2055,6 +2055,28 @@ window.toggleStandCheckin=async function(name){
   }catch(e){ toast('報到失敗，請檢查網路','ter'); }
   refreshAll();
 };
+/* V80：報到跟著人走。報到記在座位碼底下，所以任何會改「誰坐哪」的操作，都要先拍下改之前的座位（ciSnap），改完再搬報到（ciFollow）。
+   換位、互換→報到跟到新座位；離開座位變站票→搬到站票報到；站票排進座位→搬到座位；換成別人坐→新的人不會變成已報到。 */
+const ciSnap=()=>({...asgn});
+function ciFollow(before){
+  if(!isAdmin||!PROJECT_ID) return;   // 沒登入時座位不會寫進資料庫，報到也不能動
+  const ci=window.checkins||(window.checkins={}), nm=v=>String(v||'').trim();
+  const changed=[...new Set([...Object.keys(before),...Object.keys(asgn)])].filter(c=>nm(before[c])!==nm(asgn[c]));
+  if(!changed.length) return;
+  const bag={}, patch={};
+  changed.forEach(c=>{ if(!ci[c]) return; const n=nm(before[c]); if(n) (bag[n]=bag[n]||[]).push(ci[c]); patch[c]=null; });
+  changed.forEach(c=>{
+    const n=nm(asgn[c]); if(!n) return;
+    let d=bag[n]&&bag[n].shift();
+    if(!d){ const k=standKey(asgn[c]); if(ci[k]&&patch[k]===undefined){ d=ci[k]; patch[k]=null; } }
+    if(d){ d={...d,name:asgn[c]}; delete d.standing; patch[c]=d; }
+  });
+  const seated=new Set(Object.values(asgn).map(nm)), people=allPeople();
+  Object.entries(bag).forEach(([n,l])=>{ if(!l.length||seated.has(n)) return; const g=people.find(x=>nm(x)===n); if(g) patch[standKey(g)]={...l[0],name:g,standing:true}; });
+  if(!Object.keys(patch).length) return;
+  Object.entries(patch).forEach(([k,v])=>{ if(v) ci[k]=v; else delete ci[k]; });
+  update(ref(cdb, PROJECT_ID+'/checkins2026'), patch).catch(()=>toast('報到紀錄沒有跟著搬，請檢查網路，並核對剛才換的座位','ter'));
+}
 let dragGuest=null, dragFrom=null, masterLoaded=false, saveTimer=null;
 let modalCode=null; 
 let currentTableCode=null;
@@ -3665,12 +3687,12 @@ function onDO(e){if(!dragFrom)return;e.preventDefault();e.dataTransfer.dropEffec
 function onDL(){clearDO();}
 function onDP(e){
   e.preventDefault();const toId=this.dataset.id;if(!dragFrom){clearDO();return;}
-  const toG=asgn[toId]||null;
+  const toG=asgn[toId]||null, ciB=ciSnap();
   if(dragGuest){
     if(toG){asgn[dragFrom]=toG;asgn[toId]=dragGuest;{const sf=srch[dragFrom],st=srch[toId];if(st)srch[dragFrom]=st;else delete srch[dragFrom];if(sf)srch[toId]=sf;else delete srch[toId];}const tf=tags[dragFrom];if(tags[toId])tags[dragFrom]=tags[toId];else delete tags[dragFrom];if(tf)tags[toId]=tf;else delete tags[toId];toast('↔ 互換完成','tin');}
     else{const tf=tags[dragFrom];const sf=srch[dragFrom];delete srch[dragFrom];delete srch[toId];if(sf)srch[toId]=sf;delete asgn[dragFrom];delete tags[dragFrom];asgn[toId]=dragGuest;if(tf)tags[toId]=tf;else delete tags[toId];toast('✓ 移動完成','tok');}
   }
-  dragGuest=null;dragFrom=null;hideTip();clearDO();refreshAll();scheduleSave();
+  dragGuest=null;dragFrom=null;hideTip();clearDO();ciFollow(ciB);refreshAll();scheduleSave();
 }
 
 function chipDrag(chip,g){
@@ -3776,6 +3798,7 @@ window.saveNameEdit=function(){
 
   // 只改這一格：其他同名座位（如整排「國際媒體」）不受影響
   const dupAt=Object.keys(asgn).find(c=>c!==code&&asgn[c]===newName);
+  const ciB=ciSnap(), hadCi=!!(oldName&&window.checkins&&window.checkins[code]); let other=!!oldName&&standingList().includes(newName), asked=other;   // V80：新名字本來就是站票上的人＝換人
   // 把「中文＋英文」縮成乾淨名稱時，舊的完整字串自動搬到搜尋欄，不用重打
   let movedToSrch=false;
   if(oldName && !srch[code] && oldName.length>newName.length && normQ(oldName).includes(normQ(newName))){
@@ -3784,8 +3807,10 @@ window.saveNameEdit=function(){
   // 原本這個人已經有報到號碼／信箱：問是不是同一個人改名字（是＝號碼和信箱跟過去；不是＝換人，新的人之後另外補號）
   if(oldName && !Object.keys(asgn).some(c=>c!==code&&asgn[c]===oldName) && (emailOf(oldName)||codeOf(oldName)) && !emailOf(newName) && !codeOf(newName)){
     const has=[codeOf(oldName)?'報到號碼 '+codeOf(oldName):'', emailOf(oldName)?'信箱':''].filter(Boolean).join('和');
-    if(confirm('「'+oldName.replace(/\n/g,' ')+'」已經有'+has+'。\n\n這是「同一個人」只是修改名字嗎？\n\n確定＝同一個人：號碼和信箱跟著改過去\n取消＝換了另一個人：原本的號碼留給原本的人，新的人之後再補一個新號碼')) migratePerson(oldName,newName);
+    if(confirm('「'+oldName.replace(/\n/g,' ')+'」已經有'+has+'。\n\n這是「同一個人」只是修改名字嗎？\n\n確定＝同一個人：號碼和信箱跟著改過去\n取消＝換了另一個人：原本的號碼留給原本的人，新的人之後再補一個新號碼')) migratePerson(oldName,newName); else other=true;
+    asked=true;
   }
+  if(hadCi&&!asked&&!movedToSrch) other=!confirm('「'+oldName.replace(/\n/g,' ')+'」已經報到。\n\n這是「同一個人」只是修改名字嗎？\n\n確定＝同一個人：報到紀錄留著\n取消＝換了另一個人：新的人算未報到');
   asgn[code]=newName; delete occupied[code];
   if(!guests.includes(newName)) guests.push(newName);
   if(oldName && !Object.values(asgn).includes(oldName)){
@@ -3795,7 +3820,8 @@ window.saveNameEdit=function(){
   }
   guests.sort();
   const ci=window.checkins&&window.checkins[code];
-  if(ci){ ci.name=newName; set(ref(cdb, PROJECT_ID+'/checkins2026/'+code+'/name'), newName).catch(()=>{}); }
+  if(other||!oldName) ciFollow(ciB);
+  else if(ci){ ci.name=newName; set(ref(cdb, PROJECT_ID+'/checkins2026/'+code+'/name'), newName).catch(()=>{}); }
   toast(dupAt?('已更新（座位 '+dupAt+' 也叫這個名字）'):movedToSrch?'已更名，原本的完整名稱已放進搜尋欄':(oldName?'已更名':'已新增並指派'), dupAt?'tin':'tok');
   refreshAll(); scheduleSave(); openModal(code);
 };
@@ -4092,10 +4118,11 @@ window.closeBg=function(e){ /* 點旁邊不關，只能按下方「關閉」，�
 window.closeModal=function(){try{saveSrch();}catch(e){} /* 打完直接按關閉也會存 */ document.getElementById('modal-bg').classList.remove('show');modalCode=null;};
 window.doAssignModal=function(g){
   if(!modalCode)return;
+  const ciB=ciSnap();
   if(g!==(asgn[modalCode]||'')) delete srch[modalCode]; // 換人了，舊的搜尋字不跟著留
   if(g===''){delete asgn[modalCode];delete tags[modalCode];}else{asgn[modalCode]=g;delete occupied[modalCode];
     if(standInit&&stand.includes(g)){ stand.splice(stand.indexOf(g),1); saveStand(); } }   // 站票排進座位＝離開站票
-  refreshAll();scheduleSave();openModal(modalCode);
+  ciFollow(ciB);refreshAll();scheduleSave();openModal(modalCode);
 };
 window.toggleModalCheckin=async function(){
   if(!modalCode||!asgn[modalCode]) return;
@@ -4108,7 +4135,7 @@ window.toggleModalCheckin=async function(){
   refreshAll(); openModal(code);
 };
 
-window.clearSeat=function(){ if(!modalCode)return; delete asgn[modalCode]; delete tags[modalCode]; delete srch[modalCode];  refreshAll();scheduleSave();openModal(modalCode); };
+window.clearSeat=function(){ if(!modalCode)return; const ciB=ciSnap(); delete asgn[modalCode]; delete tags[modalCode]; delete srch[modalCode]; ciFollow(ciB); refreshAll();scheduleSave();openModal(modalCode); };
 // 三顆燈依階層亮：揭幕→三顆全亮；合影→合影＋唱名；唱名→只亮唱名
 function paintTagBtns(code){
   const lv=tagLv(code);
@@ -4128,9 +4155,10 @@ window.toggleTag=function(t){
 };
 window.toggleOccupied=function(){
   if(!modalCode)return;
+  const ciB=ciSnap();
   if(occupied[modalCode]){delete occupied[modalCode];toast('已取消佔用','tin');}
   else{occupied[modalCode]=true;delete asgn[modalCode];delete tags[modalCode];delete srch[modalCode];toast('🪑 已標記佔用','tok');}
-  refreshAll();scheduleSave();openModal(modalCode);
+  ciFollow(ciB);refreshAll();scheduleSave();openModal(modalCode);
 };
 
 // ── ⚙️ 架構設定 Modal 專屬邏輯 ──
@@ -4823,11 +4851,12 @@ function standChip(g){
   chip.onclick=()=>{
     if(modalCode&&!occupied[modalCode]&&document.getElementById('modal-bg').classList.contains('show')){
       if(!isAdmin) return toast('請先登入才能指派座位','ter');
+      const ciB=ciSnap();
       if(asgn[modalCode]!==g)delete srch[modalCode];asgn[modalCode]=g;delete occupied[modalCode];
       if(!guests.includes(g)){guests.push(g);guests.sort();}
       if(!standInit){ standingLegacy().forEach(x=>{ if(!stand.includes(x)) stand.push(x); }); standInit=true; }
       { const i=stand.indexOf(g); if(i>-1) stand.splice(i,1); } saveStand();   // 排進座位＝離開站票
-      refreshAll();scheduleSave();openModal(modalCode);
+      ciFollow(ciB);refreshAll();scheduleSave();openModal(modalCode);
     } else toggleStandCheckin(g);
   };
   if(isAdmin){
@@ -4882,10 +4911,10 @@ function renderStandOld(){
 
 function removeGuest(g){
   if (!isAdmin) return;
-  const idx=guests.indexOf(g);if(idx===-1)return;guests.splice(idx,1);
+  const idx=guests.indexOf(g);if(idx===-1)return;const ciB=ciSnap();guests.splice(idx,1);
   Object.entries(asgn).forEach(([c,n])=>{if(n===g){delete asgn[c];delete tags[c];delete srch[c];}});
   Object.entries(seatMap).forEach(([c,n])=>{if(n===g){seatMap[c]='';}});
-  refreshAll();scheduleSave();toast('已移除：'+g.substring(0,15)+'...','tin');
+  ciFollow(ciB);refreshAll();scheduleSave();toast('已移除：'+g.substring(0,15)+'...','tin');
 }
 window.addGuest=function(){
   const inp=document.getElementById('gi');
@@ -5887,7 +5916,7 @@ function dcBuildPanel(tCode, seats) {
         const take = (nm, code) => { const b = bag[nm]; if (!b || !b.length) return null; const k = code ? b.findIndex(x => x.code === code) : 0; return k < 0 ? null : b.splice(k, 1)[0]; };
         seats.forEach((code, si) => { if (newNames[si]) carry[si] = take(newNames[si], code); });
         seats.forEach((code, si) => { if (newNames[si] && !carry[si]) carry[si] = take(newNames[si]); });
-        let changed = 0, standHit = false;
+        let changed = 0, standHit = false; const ciB = ciSnap();
         seats.forEach((code, si) => {
             const nm = newNames[si], k = carry[si];
             if (oldOf(code) !== nm) changed++;
@@ -5907,7 +5936,7 @@ function dcBuildPanel(tCode, seats) {
         dcAssignRoles(st, n);
         dcRefreshBoard(board, tCode); dcSave();
         if (standHit) saveStand();
-        refreshAll(); clearTimeout(saveTimer); saveAll();
+        ciFollow(ciB); refreshAll(); clearTimeout(saveTimer); saveAll();
         toast(changed ? '📤 已寫回前方，' + changed + ' 個座位有變動' : '✓ 前方本來就和這張圖一樣，沒有需要改的', changed ? 'tok' : 'tin');
     });
     mk('⬆ 套用名單到圓桌', '', applyList);
