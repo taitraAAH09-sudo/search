@@ -389,7 +389,7 @@ body.dkm .dk-main{background:#2B4A75;color:#fff;}
 
 <div class="header">
   <div class="top-row">
-    <div class="header-tag">TAITRA · Event Lookup · V19</div>
+    <div class="header-tag">TAITRA · Event Lookup · V21</div>
 <div class="sw-col">
     <div class="lang-switch">
       <button type="button" class="lang-btn" data-lang="zh-TW" onclick="setLang('zh-TW')">中文</button>
@@ -852,6 +852,7 @@ applyI18n();
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import{getDatabase,ref,onValue}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
+import{getAuth}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 /* 一覽表只讀不寫：這裡刻意只匯入讀取用的函式，程式裡沒有任何寫回 Firestore 的路徑 */
 import{getFirestore,collection,onSnapshot}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
@@ -863,8 +864,13 @@ const fb=initializeApp({
   storageBucket:"taitra-table.firebasestorage.app",
   messagingSenderId:"802855818617",
   appId:"1:802855818617:web:b7cf3b45e13b70ae660ba8"
-},'lookup-dynamic');
+});   // V20：跟後台用同一個登入，後台登入過這裡就不用再登入
 
+const mainAuth=getAuth(fb), MAIN_URL='https://taitra-table-default-rtdb.firebaseio.com', rawFetch=window.fetch.bind(window);
+window.fetch=async(u,o)=>{ if(typeof u==='string'&&u.startsWith(MAIN_URL+'/')){ try{ await mainAuth.authStateReady(); if(mainAuth.currentUser) u+=(u.includes('?')?'&':'?')+'auth='+encodeURIComponent(await mainAuth.currentUser.getIdToken()); }catch(e){} } return rawFetch(u,o); };
+await mainAuth.authStateReady().catch(()=>{});
+if(!mainAuth.currentUser){ let ok=false; try{ ok=(await rawFetch(MAIN_URL+'/event_registry.json?shallow=true')).ok; }catch(e){}
+  if(!ok){ document.getElementById('main').innerHTML='<div class="error-box"><div class="error-icon">🔒</div><div class="error-title">這頁只給後台用</div><div class="error-msg">請先在這台電腦登入活動座位管理系統，再打開這頁。<br>要查座位請用主辦單位提供的查詢網址。</div></div>'; document.getElementById('conn-lbl').textContent='未登入'; throw new Error('login required'); } }
 const db=getDatabase(fb);
 const DB_URL="https://taitra-table-default-rtdb.firebaseio.com";
 /* V9：報到改放獨立的報到小庫，A 席次系統／A 查詢頁／B 對外頁三邊共用、即時連動 */
@@ -2749,6 +2755,8 @@ async function wikiAutoSave(){
 window.wikiAutoSave=wikiAutoSave;
 
 /* 實際寫檔。auto=true 是自動存（留在表單上），false 是按儲存鈕（存完回清單） */
+/* V21：照片一有變動就通知後台，查詢頁會自動更新 */
+function photoRev(){ fetch(`${DB_URL}/vip_contacts_rev2026.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:'{".sv":"timestamp"}'}).catch(()=>{}); }
 async function _wikiPersist(auto){
   const name=document.getElementById('wk-name-zh').value.trim();
   if(!name){ if(!auto) alert(t('wk_need_name')); return false; }
@@ -2779,6 +2787,7 @@ async function _wikiPersist(auto){
     const r=await fetch(`${DB_URL}/${LOCAL_PATH}/${encodeURIComponent(key)}.json`,
       {method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec)});
     if(!r.ok) throw new Error('HTTP '+r.status);
+    photoRev();
     LOCAL[key]=rec; _wkKey=key; _cached.add(key); _wikiCache={};
     if(loaded) refreshMain();
     const d=new Date();
@@ -2824,6 +2833,7 @@ window.wikiUnlink=async function(){
     const r=await fetch(`${DB_URL}/${LOCAL_PATH}/${encodeURIComponent(key)}.json`,
       {method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec)});
     if(!r.ok) throw new Error('HTTP '+r.status);
+    photoRev();
     LOCAL[key]=rec; _wikiCache={}; _cached.add(key);
     if(loaded) refreshMain();
     const seat=_wkSeat;
@@ -2842,6 +2852,7 @@ window.wikiDeleteRecord=async function(){
   try{
     const r=await fetch(`${DB_URL}/${LOCAL_PATH}/${encodeURIComponent(_wkKey)}.json`,{method:'DELETE'});
     if(!r.ok) throw new Error('HTTP '+r.status);
+    photoRev();
     delete LOCAL[_wkKey]; _wikiCache={};
     if(loaded) refreshMain();
     wikiBackToList();
