@@ -888,7 +888,7 @@ body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上�
 <div class="modal-bg" id="login-modal-bg" onclick="if(event.target===this)this.classList.remove('show')">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V80</span></div>
+    <div class="modal-code" style="display:flex;align-items:center;justify-content:space-between;"><span>🔒 管理員登入</span><span class="ver-tag" onclick="verTap(this)">V82</span></div>
     <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0;">
       <input type="password" id="login-pw" placeholder="請輸入管理密碼" style="font-size:14px;padding:10px;border-radius:8px;border:1px solid #D1D5DB;outline:none;width:100%;" onkeydown="if(event.key==='Enter')doLogin()">
       <div id="login-err" style="font-size:12px;color:#B91C1C;min-height:16px;"></div>
@@ -1027,7 +1027,7 @@ body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上�
   <div id="header-sub" style="font-size:11px;color:rgba(255,255,255,0.6);margin-top:2px;">請登入並選擇活動</div>
 
 <div id="landing-page" style="min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px 20px;text-align:center;">
-  <div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;color:#6B7280;font-weight:700;">TAITRA<span class="ver-tag" style="cursor:default;letter-spacing:0;">V80</span></div>
+  <div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;color:#6B7280;font-weight:700;">TAITRA<span class="ver-tag" style="cursor:default;letter-spacing:0;">V82</span></div>
   <div style="font-size:28px;font-weight:800;color:#111;">活動座位管理系統</div>
   <button onclick="handleAuth()" style="margin-top:8px;width:100%;max-width:320px;padding:17px;background:#1B4F8A;color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(27,79,138,0.25);">登入</button>
   <div style="font-size:11.5px;color:#9CA3AF;">密碼由系統管理員提供</div>
@@ -1042,8 +1042,8 @@ body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上�
     <div class="stat"><span class="sv" id="sg">0</span><span class="sl">賓客</span></div>
     <div class="stat"><span class="sv" id="sst" style="color:#7C3AED;">0</span><span class="sl">站票</span></div>
     <div class="pubbox">
-      <button class="btn pub-ex" id="pub-btn" onclick="pubBtnClick(event)" title="把這場設為對外查詢頁顯示的活動（之後每次存檔，外部頁幾秒內自動更新）。Shift+點＝下載備用 data.json">📢 設為對外活動</button>
-      <div class="pub-url"><a id="pub-link" href="#" target="_blank" rel="noopener" onclick="return openPublicUrl()">🌐 對外查詢網址</a><span class="pub-edit" onclick="editPublicUrl()" title="改網址">✏️</span></div>
+      <button class="btn pub-ex" id="pub-btn" onclick="pubBtnClick(event)" title="把這場設為查詢網址顯示的活動，內部、外部都看同一頁（之後每次存檔，幾秒內自動更新）。Shift+點＝下載備用 data.json">📢 設為查詢活動</button>
+      <div class="pub-url"><a id="pub-link" href="#" target="_blank" rel="noopener" onclick="return openPublicUrl()">🌐 查詢網址（內外共用）</a><span class="pub-edit" onclick="editPublicUrl()" title="改網址">✏️</span></div>
     </div>
   </div>
   <div style="flex:1;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
@@ -1059,6 +1059,7 @@ body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上�
     <button class="btn" id="dcbtn" onclick="openDetailChart()" style="border-color:#1D3A6E;color:#1D3A6E;background:#EAF0FA;display:none;">🪑 圓桌細節圖</button>
     <button class="btn" id="btn-lookup" onclick="openLookup()"
       style="border-color:#1A6B4A;color:#1A6B4A;background:#E8F5EE;display:none;">🔍 手機查詢</button>
+    <button class="btn admin-only" id="btn-manage" onclick="openManage()" title="編輯照片、聯絡方式、報到號碼。只給後台用，不要把那頁的網址給別人" style="display:none;">👤 照片／號碼管理</button>
     <button class="btn btn-rst admin-only" style="display:none;" onclick="doReset()">⚠️ 徹底重置</button>
   </div>
 </div>
@@ -1200,7 +1201,7 @@ body.no-seats #btn-plan{display:none!important;}   /* 中間已經有大的上�
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import{getDatabase,ref,onValue,set,remove,update,get}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
-import{getAuth,signInWithEmailAndPassword}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+import{getAuth,signInWithEmailAndPassword,signOut}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 
 const fb=initializeApp({
     apiKey: "AIzaSyCo2eMHEHEfBQfWiVmQ6PhUsdeIM6eb57Q",
@@ -1211,6 +1212,16 @@ const fb=initializeApp({
     messagingSenderId: "802855818617",
     appId: "1:802855818617:web:b7cf3b45e13b70ae660ba8"
 });
+/* V81：主資料庫要登入。登入一次這台電腦會記住；沒上鎖以前，舊密碼也還能用，換檔案的順序不會卡住人 */
+const mainAuth = getAuth(fb), MAIN_EMAIL = 'admin@taitra-table.app', MAIN_URL = 'https://taitra-table-default-rtdb.firebaseio.com';
+const authed = () => !!(mainAuth.currentUser && mainAuth.currentUser.email === MAIN_EMAIL);
+/* 直接用網址讀主資料庫的地方，一律帶上登入憑證（其他網址照舊） */
+const rawFetch = window.fetch.bind(window);
+window.fetch = async (u, o) => {
+  if (typeof u === 'string' && u.startsWith(MAIN_URL + '/')) { try{ await mainAuth.authStateReady(); if (mainAuth.currentUser) u += (u.includes('?') ? '&' : '?') + 'auth=' + encodeURIComponent(await mainAuth.currentUser.getIdToken()); }catch(e){} }
+  return rawFetch(u, o);
+};
+const dbOpen = async () => { try{ return (await rawFetch(MAIN_URL + '/event_registry.json?shallow=true')).ok; }catch(e){ return false; } };
 const db = getDatabase(fb);
 /* V52/V53：報到改放獨立的報到小庫（A 席次系統、A 查詢頁、B 對外頁三邊共用、即時連動；B 只看得到報到，碰不到主庫） */
 const CK_URL = "https://seat-checkin-default-rtdb.asia-southeast1.firebasedatabase.app";
@@ -1222,7 +1233,7 @@ const CK_APIKEY_DEFAULT = "AIzaSyAjiqZOznVjj6kQvbqpH_C48lvVskDlmPs";   /* V54：
 /* 重建席次圖時把要保留的報到（站票）寫進報到小庫；主庫那格清掉不再使用 */
 function __ciReset(ci){ try{ set(ref(cdb, PROJECT_ID+'/checkins2026'), ci||null).catch(()=>{}); }catch(e){} return null; }
 let PROJECT_ID = "EVENT_DEFAULT"; 
-const ADMIN_PWD = "taitra2026";
+const OLD_HASH = 'eee362740bb402605b6eb3b0486f97bb295e65a4b02a2c462893f0198fe5fc75';   // 舊管理密碼（只存雜湊），主資料庫上鎖後就失效
 let isAdmin = false;
 let activeListeners = [];
 
@@ -1385,7 +1396,7 @@ function paintPubBtn(){
   const b = document.getElementById('pub-btn'); if(!b) return;
   const on = pubCurrent && pubCurrent.event === PROJECT_ID && PROJECT_ID !== 'EVENT_DEFAULT';
   b.classList.toggle('on', !!on);
-  b.textContent = on ? '✅ 已公開，下方為對外網址' : '📢 設為對外活動';
+  b.textContent = on ? '✅ 查詢中，下方為網址' : '📢 設為查詢活動';
   b.title = on ? ('外部頁正在顯示這場；每次存檔幾秒內自動更新。點一下可「重新同步」或「取消公開」。\n最後同步：'+(pubCurrent.at||''))
                : ('按了之後，外部頁改顯示這場' + (pubCurrent && pubCurrent.name ? '（目前對外：'+pubCurrent.name+'）' : '') + '。Shift+點＝下載備用 data.json');
 }
@@ -1395,15 +1406,17 @@ window.pubBtnClick = async function(ev){
   if (!PROJECT_ID || PROJECT_ID==='EVENT_DEFAULT'){ alert('先選好活動。'); return; }
   const on = pubCurrent && pubCurrent.event === PROJECT_ID;
   const name = sessionStorage.getItem('taitra_event_name') || PROJECT_ID.replace(/^EVENT_/,'');
-  if (!on && pubCurrent && pubCurrent.event && !confirm('外部頁目前顯示「'+(pubCurrent.name||pubCurrent.event)+'」。\n改成顯示「'+name+'」？')) return;
+  if (!on && pubCurrent && pubCurrent.event && !confirm('查詢網址目前顯示「'+(pubCurrent.name||pubCurrent.event)+'」。\n改成顯示「'+name+'」？')) return;
   if (on){ pubMenu(); return; }
   if (!(await ckLogin())) return;
   const b = document.getElementById('pub-btn'); b.disabled = true; b.textContent = '⏳ 公開中…';
   try{
     const r = await buildPublicSnapshot(); if(!r) return;
     await set(ref(pdb, PROJECT_ID+'/public2026'), r.out); pubRemember(r.out);
+    const prev = pubCurrent && pubCurrent.event;
     await set(ref(pdb, '_pub/current'), { event: PROJECT_ID, name, at: r.out.made });
-    toast('✅ 已公開，外部頁現在顯示這場', 'tok');
+    if (prev && prev !== PROJECT_ID) await set(ref(pdb, prev+'/public2026'), null).catch(()=>{});   // V81：上一場的對外複本收掉，不留在外面
+    toast('✅ 查詢網址現在顯示這場', 'tok');
   }catch(e){ alert('公開失敗：'+(e.code||e.message)); }
   finally{ b.disabled = false; paintPubBtn(); }
 };
@@ -1470,7 +1483,7 @@ async function pubFlush(){
     if (!Object.keys(upd).length) return;
     const at = pubStamp(); upd.made = at;
     await update(ref(pdb, pid+'/public2026'), upd); await update(ref(pdb, '_pub/current'), { at });
-  }catch(e){ pubLast = {}; console.warn('對外同步失敗', e); toast('對外頁同步失敗，請檢查網路或重新按「已公開」', 'ter'); }
+  }catch(e){ pubLast = {}; console.warn('對外同步失敗', e); toast('對外頁同步失敗，請檢查網路或重新按「查詢中」', 'ter'); }
 }
 
 function updateAuthUI() {
@@ -1495,45 +1508,56 @@ function updateAuthUI() {
 
 window.handleAuth = function() {
   if (isAdmin) {
-    isAdmin = false;
+    isAdmin = false; sessionStorage.removeItem('taitra_auth'); signOut(mainAuth).catch(()=>{});
     updateAuthUI();
     toast('已登出', 'tin');
+  } else if (authed()) {   // 這台登入過，不用再打密碼
+    enterAdmin();
   } else {
     document.getElementById('login-modal-bg').classList.add('show');
     setTimeout(()=>document.getElementById('login-pw').focus(), 100);
   }
 };
 
-// 版本標籤連點 5 下（2 秒內）直接登入，免輸入密碼
+function enterAdmin(msg){
+  isAdmin = true;
+  sessionStorage.setItem('taitra_auth', '1');
+  document.getElementById('login-modal-bg').classList.remove('show');
+  document.getElementById('login-pw').value = '';
+  document.getElementById('login-err').textContent = '';
+  updateAuthUI(); loadRecentEvents();
+  if (document.getElementById('main-content').style.display === 'none') showEventSelect();
+  toast(msg || '✅ 請選擇或建立活動', 'tok');
+}
+// 版本標籤連點 5 下（2 秒內）直接登入。主資料庫上鎖後：這台登入過的照樣免密碼，沒登入過的要先打一次密碼
 let _verTaps=0, _verTimer=null;
-window.verTap=function(el){
+window.verTap=async function(el){
   if(isAdmin) return;
   _verTaps++; el.classList.add('hit');
   clearTimeout(_verTimer);
-  _verTimer=setTimeout(()=>{ _verTaps=0; document.querySelectorAll('.ver-tag').forEach(t=>t.classList.remove('hit')); },2000);
+  const reset=()=>{ _verTaps=0; document.querySelectorAll('.ver-tag').forEach(t=>t.classList.remove('hit')); };
+  _verTimer=setTimeout(reset,2000);
   if(_verTaps>=5){
-    _verTaps=0; clearTimeout(_verTimer);
-    document.querySelectorAll('.ver-tag').forEach(t=>t.classList.remove('hit'));
-    document.getElementById('login-pw').value=ADMIN_PWD;
-    doLogin();
+    clearTimeout(_verTimer); reset();
+    if(authed()||await dbOpen()) enterAdmin();
+    else { document.getElementById('login-err').textContent='這台電腦第一次使用，請先輸入一次密碼'; document.getElementById('login-pw').focus(); }
   }
 };
-
-window.doLogin = function() {
-  const pw = document.getElementById('login-pw').value;
-  const errEl = document.getElementById('login-err');
-  if (pw === ADMIN_PWD) {
-    isAdmin = true;
-    sessionStorage.setItem('taitra_auth', '1');
-    document.getElementById('login-modal-bg').classList.remove('show');
-    document.getElementById('login-pw').value = '';
-    errEl.textContent = '';
-    updateAuthUI();
-    showEventSelect(); 
-    toast('✅ 請選擇或建立活動', 'tok');
-  } else {
-    errEl.textContent = '密碼錯誤';
-  }
+let loginBusy = false;
+window.doLogin = async function() {
+  if (loginBusy) return;
+  const pw = document.getElementById('login-pw').value, errEl = document.getElementById('login-err');
+  if (!pw) { errEl.textContent = '請輸入密碼'; return; }
+  loginBusy = true; errEl.textContent = '登入中…';
+  try{
+    await signInWithEmailAndPassword(mainAuth, MAIN_EMAIL, pw);
+    enterAdmin();
+  }catch(e){
+    const c = e.code || '';
+    const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('taitra-seat:' + pw)))].map(x => x.toString(16).padStart(2, '0')).join('');
+    if (h === OLD_HASH && await dbOpen()) enterAdmin('✅ 已用舊密碼登入（主資料庫還沒上鎖）');
+    else errEl.textContent = /network/.test(c) ? '連不上網路，請再試一次' : /too-many/.test(c) ? '試太多次了，請等幾分鐘再試' : '密碼錯誤';
+  }finally{ loginBusy = false; }
 };
 
 let selectedLayout = 'grid';
@@ -1641,8 +1665,8 @@ window.toggleAllEvents=function(){
 async function loadRecentEvents(){
   try{
     const [regRes, rootRes]=await Promise.all([
-      fetch(DB_ROOT_URL+'/event_registry.json').then(r=>r.json()).catch(()=>null),
-      fetch(DB_ROOT_URL+'/.json?shallow=true').then(r=>r.json()).catch(()=>null)
+      fetch(DB_ROOT_URL+'/event_registry.json').then(r=>r.ok?r.json():null).catch(()=>null),
+      fetch(DB_ROOT_URL+'/.json?shallow=true').then(r=>r.ok?r.json():null).catch(()=>null)
     ]);
     const reg=regRes||{};
     const nodes=Object.keys(rootRes||{}).filter(k=>k.startsWith('EVENT_')&&k!=='EVENT_DEFAULT');
@@ -1654,7 +1678,7 @@ async function loadRecentEvents(){
     esRender(); esPaint();
     /* 一般／圓桌：跟進入活動時同一套規則（座位碼含 _T、T、H 開頭＝圓桌） */
     await Promise.all(_esList.filter(e=>!_esLayout[e.node]).map(e=>
-      fetch(DB_ROOT_URL+'/'+encodeURIComponent(e.node)+'/seats_master2026.json?shallow=true').then(r=>r.json()).then(d=>{
+      fetch(DB_ROOT_URL+'/'+encodeURIComponent(e.node)+'/seats_master2026.json?shallow=true').then(r=>r.ok?r.json():null).then(d=>{
         const ks=Object.keys(d||{}); _esLayout[e.node]=ks.some(k=>k.includes('_T')||k.startsWith('T')||k.startsWith('H'))?'round':'grid';
       }).catch(()=>{})));
     esRender();
@@ -1874,8 +1898,9 @@ window.confirmEventSelect = async function() {
   toast('✅ 成功進入活動資料庫', 'tok');
 }
 
-window.addEventListener('DOMContentLoaded', () => {
-  if (sessionStorage.getItem('taitra_auth') === '1') {
+window.addEventListener('DOMContentLoaded', async () => {
+  try{ await mainAuth.authStateReady(); }catch(e){}
+  if (sessionStorage.getItem('taitra_auth') === '1' && (authed() || await dbOpen())) {
     isAdmin = true;
     updateAuthUI();
     const savedId = sessionStorage.getItem('taitra_event_id');
@@ -4163,13 +4188,20 @@ window.toggleOccupied=function(){
 
 // ── ⚙️ 架構設定 Modal 專屬邏輯 ──
 // ── 分頁切換 ──
-window.openLookup = function() {
+/* V81：內部、外部都用同一個查詢網址。這場還沒公開就先切換 */
+window.openLookup = async function() {
   if (!PROJECT_ID || PROJECT_ID === 'EVENT_DEFAULT') {
     toast('請先選擇活動', 'ter');
     return;
   }
-  const url = 'lookup_dynamic.html?event=' + encodeURIComponent(PROJECT_ID);
-  window.open(url, '_blank');
+  if (pubCurrent && pubCurrent.event === PROJECT_ID) { openPublicUrl(); return; }
+  await pubBtnClick();
+  if (pubCurrent && pubCurrent.event === PROJECT_ID) toast('✅ 查詢網址已換成這場，再按一次「手機查詢」就會打開', 'tok');
+};
+/* 只給後台：照片、聯絡方式、報到號碼的編輯 */
+window.openManage = function() {
+  if (!PROJECT_ID || PROJECT_ID === 'EVENT_DEFAULT') { toast('請先選擇活動', 'ter'); return; }
+  window.open('lookup_dynamic.html?event=' + encodeURIComponent(PROJECT_ID), '_blank');
 };
 
 function showExcelStatus(msg, type) { toast(msg, type === 'ok' ? 'tok' : type === 'err' ? 'ter' : 'tin'); }
